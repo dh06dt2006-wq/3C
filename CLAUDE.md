@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"3C Coach" — a carom billiards coaching app for Vietnamese players. No framework: vanilla ES modules, a tiny Node HTTP server, Three.js for the 3D scene, `node:test` for tests. All UI text and most feature docs are in Vietnamese. This directory is **not a git repository** — there is no history or diff baseline; audits are done by direct file inspection.
+"3C Coach" — a carom billiards coaching app for Vietnamese players. No framework: vanilla ES modules, a tiny Node HTTP server, Three.js for the 3D scene, `node:test` for tests. All UI text and most feature docs are in Vietnamese. The git repository is `https://github.com/dh06dt2006-wq/3C` (public), default branch `main`; history starts at the initial import, so earlier changes are only recorded in the feature docs. `data/profile.json`, `data/systems.json` and `dist/` are gitignored — never commit them.
 
 ## Commands
 
