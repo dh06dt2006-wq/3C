@@ -1,0 +1,24 @@
+{
+  "name": "3c-billiards-coach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "NODE_ENV=test node --test tests/*.test.mjs",
+    "test:golden": "NODE_ENV=test node --test tests/engine.test.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "format:check": "prettier --check ui tests/game3d.test.mjs tests/coach.test.mjs physics/coach.mjs scripts/verify-build.mjs",
+    "build": "node scripts/build.mjs && node scripts/verify-build.mjs"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.186.0",
+    "eslint": "^10.13.0",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2"
+  }
+}

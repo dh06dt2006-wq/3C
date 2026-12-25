@@ -1,0 +1,1 @@
+export default [{ignores:['node_modules/**','dist/**']},{files:['**/*.js','**/*.mjs'],languageOptions:{ecmaVersion:'latest',sourceType:'module'},rules:{'no-unreachable':'error','no-dupe-args':'error','no-dupe-keys':'error','no-duplicate-case':'error','no-unsafe-finally':'error','valid-typeof':'error','constructor-super':'error','no-constant-condition':'error'}}];

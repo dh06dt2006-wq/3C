@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+.idea/
+*.log
+.env
+.env.*
+
+# Dữ liệu cá nhân sinh ra khi chạy app (server tự tạo lại)
+data/profile.json
+data/systems.json

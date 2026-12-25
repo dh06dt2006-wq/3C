@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "systems": [
+    {
+      "id": "boso-0-3-6",
+      "version": "1.0.0",
+      "name": "Hệ 0-3-6",
+      "category": "Băng trước",
+      "difficulty": "Trung cấp",
+      "description": "Hệ kinh điển tính điểm đến trên băng ngắn đối diện: xuất phát − ngắm = đến.",
+      "rule": "Điểm xuất phát − điểm ngắm = điểm đến",
+      "legacy": { "diamonds": [10, 20, 30, 40, 50], "aim": 45 },
+      "railLabels": [
+        { "rail": "long-top", "position": 8, "value": "0", "role": "startPoint" },
+        { "rail": "long-top", "position": 6, "value": "2", "role": "startPoint" },
+        { "rail": "long-top", "position": 4, "value": "4", "role": "startPoint" },
+        { "rail": "long-top", "position": 2, "value": "6", "role": "startPoint" },
+        { "rail": "long-top", "position": 0, "value": "8", "role": "startPoint" },
+        { "rail": "short-right", "position": 4, "value": "0", "role": "aimPoint" },
+        { "rail": "short-right", "position": 3, "value": "2", "role": "aimPoint" },
+        { "rail": "short-right", "position": 2, "value": "4", "role": "aimPoint" },
+        { "rail": "short-right", "position": 1, "value": "6", "role": "aimPoint" },
+        { "rail": "short-right", "position": 0, "value": "8", "role": "aimPoint" },
+        { "rail": "short-left", "position": 0, "value": "0", "role": "arrivalPoint" },
+        { "rail": "short-left", "position": 1, "value": "2", "role": "arrivalPoint" },
+        { "rail": "short-left", "position": 2, "value": "4", "role": "arrivalPoint" },
+        { "rail": "short-left", "position": 3, "value": "6", "role": "arrivalPoint" },
+        { "rail": "short-left", "position": 4, "value": "8", "role": "arrivalPoint" }
+      ],
+      "formulaTemplate": [
+        { "kind": "value", "roleId": "startPoint" },
+        { "kind": "operator", "op": "−" },
+        { "kind": "value", "roleId": "aimPoint" },
+        { "kind": "operator", "op": "=" },
+        { "kind": "value", "roleId": "arrivalPoint" }
+      ],
+      "english": { "side": 0, "vertical": 0 },
+      "force": "50–65/100",
+      "lesson": {
+        "theory": "Đánh băng dài trước rồi hai băng ngắn: điểm xuất phát trên băng dài trừ điểm ngắm trên băng ngắn phải cho điểm đến trên băng ngắn kia.",
+        "setup": "Bi chủ ở nửa dưới, chọn băng dài đầu tiên; bi ca-de mở để có đường bi qua giữa bàn.",
+        "execution": "Ra cơ vừa, giữ đường bi chủ đi băng đầu ở điểm ngắm đã tính; chỉ tăng ép phê khi cần mở góc bật.",
+        "errors": "Nhầm hướng đánh số trên băng ngắn; dùng lực quá mạnh làm góc bật mở thêm.",
+        "drill": "10 thế với điểm xuất phát từ 2 đến 8, ghi lại điểm đến thực tế so với tính toán."
+      },
+      "examples": [
+        {
+          "id": "boso-0-3-6-ex1",
+          "name": "Xuất phát 5 · ngắm 4 · đến 1",
+          "notes": "Thế chuẩn giữa bàn, công thức 5 − 4 = 1. Lực 60, không ép phê.",
+          "balls": { "cue": { "x": 18, "y": 52 }, "one": { "x": 70, "y": 34 }, "two": { "x": 82, "y": 70 } },
+          "aimPoint": { "x": 45, "y": 0 },
+          "formula": { "startPoint": "5", "aimPoint": "4", "arrivalPoint": "1" },
+          "shot": { "force": 60, "side": 0, "vertical": 0, "delivery": "Vừa", "targetBall": "one" },
+          "expected": { "scored": true, "cushions": 3 }
+        },
+        {
+          "id": "boso-0-3-6-ex2",
+          "name": "Ép phê trái · chỉnh góc đến",
+          "notes": "Cùng thế trên, ép phê trái 2 để bi chủ đến sát điểm 1 hơn sau ba băng.",
+          "balls": { "cue": { "x": 18, "y": 52 }, "one": { "x": 70, "y": 34 }, "two": { "x": 82, "y": 70 } },
+          "aimPoint": { "x": 45, "y": 0 },
+          "formula": { "startPoint": "5", "aimPoint": "4", "arrivalPoint": "1" },
+          "shot": { "force": 60, "side": -2, "vertical": 0, "delivery": "Vừa", "targetBall": "one" },
+          "expected": { "scored": true, "cushions": 3 }
+        }
+      ]
+    },
+    {
+      "id": "boso-system-50",
+      "version": "1.0.0",
+      "name": "System 50",
+      "category": "Đường 3 băng",
+      "difficulty": "Trung cấp",
+      "description": "Tổng xuất phát + điểm đến luôn bằng 50; điểm ngắm là hiệu còn lại.",
+      "rule": "Điểm xuất phát + điểm đến = 50 → điểm ngắm = 50 − xuất phát − đến (hiệu chỉnh theo bảng)",
+      "legacy": { "diamonds": [10, 20, 30, 40, 50], "aim": 35 },
+      "railLabels": [
+        { "rail": "long-top", "position": 4, "value": "10", "role": "startPoint" },
+        { "rail": "long-top", "position": 5, "value": "12.5", "role": "startPoint" },
+        { "rail": "long-top", "position": 6, "value": "15", "role": "startPoint" },
+        { "rail": "long-top", "position": 7, "value": "17.5", "role": "startPoint" },
+        { "rail": "long-bottom", "position": 3, "value": "12.5", "role": "aimPoint" },
+        { "rail": "long-bottom", "position": 4, "value": "15", "role": "aimPoint" },
+        { "rail": "long-bottom", "position": 5, "value": "17.5", "role": "aimPoint" },
+        { "rail": "short-left", "position": 2, "value": "25", "role": "arrivalPoint" },
+        { "rail": "short-left", "position": 3, "value": "31", "role": "arrivalPoint" },
+        { "rail": "short-right", "position": 2, "value": "25", "role": "arrivalPoint" },
+        { "rail": "short-right", "position": 3, "value": "31", "role": "arrivalPoint" }
+      ],
+      "formulaTemplate": [
+        { "kind": "value", "roleId": "startPoint" },
+        { "kind": "operator", "op": "+" },
+        { "kind": "value", "roleId": "arrivalPoint" },
+        { "kind": "operator", "op": "=" },
+        { "kind": "value", "roleId": "tong", "value": "50" }
+      ],
+      "english": { "side": 2, "vertical": 0 },
+      "force": "55–70/100",
+      "lesson": {
+        "theory": "Hệ chuẩn giải đấu: trên đường ba băng đi qua góc, tổng điểm xuất phát và điểm đến bất biến bằng 50; điểm ngắm đọc theo bảng hiệu chỉnh.",
+        "setup": "Bi chủ cách băng dài ít nhất một diamond, chọn đường băng dài–ngắn–ngắn.",
+        "execution": "Ép phê phải nhẹ giúp giữ góc; ra cơ dứt khoát, không giảm tốc giữa chừng.",
+        "errors": "Quên hiệu chỉnh khi bi chủ không nằm đúng trục xuất phát.",
+        "drill": "Chọn 8 cặp xuất phát/đến có tổng 50, đánh và so điểm ngắm thực tế."
+      },
+      "examples": [
+        {
+          "id": "boso-50-ex1",
+          "name": "Xuất phát 25 · đến 25",
+          "notes": "Thế góc dưới, công thức 25 + 25 = 50. Lực 90, không ép phê để giữ đường.",
+          "balls": { "cue": { "x": 25, "y": 85 }, "one": { "x": 60, "y": 12 }, "two": { "x": 40, "y": 50 } },
+          "aimPoint": { "x": 45, "y": 100 },
+          "formula": { "startPoint": "25", "arrivalPoint": "25" },
+          "shot": { "force": 90, "side": 0, "vertical": 0, "delivery": "Vừa", "targetBall": "one" },
+          "expected": { "scored": true, "cushions": 3 }
+        }
+      ]
+    },
+    {
+      "id": "boso-corner",
+      "version": "1.0.0",
+      "name": "Hệ góc 4 băng",
+      "category": "Hệ thống góc",
+      "difficulty": "Nâng cao",
+      "description": "Đường bốn băng qua hai góc: ép phê phải giữ bi chủ đi trọn vòng.",
+      "rule": "Xuất phát trên băng dài, ngắm băng ngắn gần góc; ép phê phải 3",
+      "legacy": { "diamonds": [10, 20, 30, 40, 50], "aim": 60 },
+      "railLabels": [
+        { "rail": "long-bottom", "position": 2, "value": "2", "role": "startPoint" },
+        { "rail": "long-bottom", "position": 3, "value": "3", "role": "startPoint" },
+        { "rail": "long-bottom", "position": 4, "value": "4", "role": "startPoint" },
+        { "rail": "short-right", "position": 2, "value": "4", "role": "aimPoint" },
+        { "rail": "short-right", "position": 3, "value": "6", "role": "aimPoint" }
+      ],
+      "formulaTemplate": [
+        { "kind": "value", "roleId": "startPoint" },
+        { "kind": "operator", "op": "×" },
+        { "kind": "value", "roleId": "heso", "value": "2" },
+        { "kind": "operator", "op": "=" },
+        { "kind": "value", "roleId": "aimPoint" }
+      ],
+      "english": { "side": 3, "vertical": 0 },
+      "force": "75–90/100",
+      "lesson": {
+        "theory": "Khi đường bi phải đi hai góc liên tiếp, hệ số nhân 2 giữa xuất phát và điểm ngắm; ép phê phải là điều kiện để giữ góc.",
+        "setup": "Bi chủ sát góc dưới, đường bi hướng lên góc đối diện.",
+        "execution": "Lực mạnh vừa phải, ra cơ xuyên; thiếu lực làm bi chủ dừng trước băng thứ tư.",
+        "errors": "Thiếu ép phê khiến đường băng thứ hai mở sớm.",
+        "drill": "Năm thế từ xuất phát 2 đến 4, đếm đủ bốn băng mới tính đạt."
+      },
+      "examples": [
+        {
+          "id": "boso-corner-ex1",
+          "name": "Xuất phát 3 · ngắm 6 · bốn băng",
+          "notes": "Công thức 3 × 2 = 6. Ép phê phải 3, lực 85.",
+          "balls": { "cue": { "x": 15, "y": 85 }, "one": { "x": 45, "y": 20 }, "two": { "x": 85, "y": 75 } },
+          "aimPoint": { "x": 60, "y": 0 },
+          "formula": { "startPoint": "3", "aimPoint": "6" },
+          "shot": { "force": 85, "side": 3, "vertical": 0, "delivery": "Vừa", "targetBall": "one" },
+          "expected": { "scored": true, "cushions": 4 }
+        }
+      ]
+    },
+    {
+      "id": "boso-parallel",
+      "version": "1.0.0",
+      "name": "Hệ song song ép trái",
+      "category": "Điều bi",
+      "difficulty": "Nâng cao",
+      "description": "Đường ba băng vòng ngược: ép phê trái giữ góc băng hẹp để quay về bi ca-de.",
+      "rule": "Ngắm băng ngắn dưới, ép phê trái 2–3, lực mạnh",
+      "legacy": { "diamonds": [10, 20, 30, 40, 50], "aim": 65 },
+      "railLabels": [
+        { "rail": "short-left", "position": 3, "value": "3", "role": "startPoint" },
+        { "rail": "short-right", "position": 3, "value": "3", "role": "aimPoint" },
+        { "rail": "long-top", "position": 5, "value": "5", "role": "arrivalPoint" }
+      ],
+      "formulaTemplate": [
+        { "kind": "value", "roleId": "startPoint" },
+        { "kind": "operator", "op": "+" },
+        { "kind": "value", "roleId": "aimPoint" },
+        { "kind": "operator", "op": "+" },
+        { "kind": "value", "roleId": "arrivalPoint" },
+        { "kind": "operator", "op": "=" },
+        { "kind": "value", "roleId": "tong", "value": "11" }
+      ],
+      "english": { "side": -2.5, "vertical": 0 },
+      "force": "70–80/100",
+      "lesson": {
+        "theory": "Ép phê trái làm bi chủ bật băng với góc hẹp: tổng ba điểm trên ba băng gần như không đổi.",
+        "setup": "Bi chủ nửa dưới, bi mục tiêu mở về phía băng ngắn.",
+        "execution": "Ra cơ mạnh dứt khoát; giữ ép phê trái đều giữa các cú.",
+        "errors": "Lực thiếu làm mất băng thứ ba; ép phê dư làm bi chủ đi vòng kín.",
+        "drill": "Sáu thế cùng xuất phát, thay điểm ngắm 2.5 đến 3.5."
+      },
+      "examples": [
+        {
+          "id": "boso-parallel-ex1",
+          "name": "3 + 3 + 5 · ép trái",
+          "notes": "Công thức 3 + 3 + 5 = 11. Ép phê trái 2.5, lực 75.",
+          "balls": { "cue": { "x": 30, "y": 80 }, "one": { "x": 55, "y": 15 }, "two": { "x": 75, "y": 60 } },
+          "aimPoint": { "x": 65, "y": 100 },
+          "formula": { "startPoint": "3", "aimPoint": "3", "arrivalPoint": "5" },
+          "shot": { "force": 75, "side": -2.5, "vertical": 0, "delivery": "Vừa", "targetBall": "one" },
+          "expected": { "scored": true, "cushions": 3 }
+        }
+      ]
+    },
+    {
+      "id": "boso-long-rail",
+      "version": "1.0.0",
+      "name": "Hệ băng dài ngược",
+      "category": "Băng trước",
+      "difficulty": "Trung cấp",
+      "description": "Đánh băng dài phía trước, ép phê trái để vòng về hai bi nửa trên.",
+      "rule": "Ngắm băng dài trên, ép phê trái 3, lực vừa–mạnh",
+      "legacy": { "diamonds": [10, 20, 30, 40, 50], "aim": 40 },
+      "railLabels": [
+        { "rail": "long-bottom", "position": 3, "value": "3", "role": "startPoint" },
+        { "rail": "long-top", "position": 3, "value": "3", "role": "aimPoint" },
+        { "rail": "short-left", "position": 4, "value": "4", "role": "arrivalPoint" }
+      ],
+      "formulaTemplate": [
+        { "kind": "value", "roleId": "startPoint" },
+        { "kind": "operator", "op": "+" },
+        { "kind": "value", "roleId": "arrivalPoint" },
+        { "kind": "operator", "op": "=" },
+        { "kind": "value", "roleId": "tong", "value": "7" }
+      ],
+      "english": { "side": -3, "vertical": 0 },
+      "force": "50–60/100",
+      "lesson": {
+        "theory": "Đường băng dài trước rồi ngược lên: tổng xuất phát và điểm đến cố định, ép phê trái giữ góc băng hẹp.",
+        "setup": "Bi chủ lệch trái nửa bàn, bi ca-de hai nửa bàn.",
+        "execution": "Lực vừa, đường bi chủ song song trục dài trước khi chạm băng.",
+        "errors": "Ép phê phải làm mở băng thứ hai, mất bi ca-de.",
+        "drill": "Tám cú cùng thế, đổi lực 50–60 và so điểm đến."
+      },
+      "examples": [
+        {
+          "id": "boso-long-rail-ex1",
+          "name": "3 + 4 · ép trái 3",
+          "notes": "Công thức 3 + 4 = 7. Lực 55, ép phê trái 3.",
+          "balls": { "cue": { "x": 12, "y": 70 }, "one": { "x": 48, "y": 30 }, "two": { "x": 85, "y": 45 } },
+          "aimPoint": { "x": 40, "y": 100 },
+          "formula": { "startPoint": "3", "arrivalPoint": "4" },
+          "shot": { "force": 55, "side": -3, "vertical": 0, "delivery": "Vừa", "targetBall": "one" },
+          "expected": { "scored": true, "cushions": 3 }
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-doc-diamond",
+      "category": "Hệ thống",
+      "title": "Cách đọc diamond và điểm băng",
+      "summary": "Nguyên tắc chung: mỗi băng dài chia 8 khoảng, băng ngắn chia 4; đánh số theo hướng nhất định cho từng hệ.",
+      "systemId": "boso-0-3-6",
+      "blocks": [
+        {
+          "kind": "text",
+          "heading": "Diamond là gì",
+          "body": "Diamond (hay \"băng\") là mấu trên thành bàn dùng làm mốc ngắm. Bàn 3C tiêu chuẩn có 8 khoảng trên băng dài và 4 khoảng trên băng ngắn. Mỗi hệ bộ số quy ước hướng đánh số riêng — đọc kỹ quy ước trước khi tính."
+        },
+        {
+          "kind": "diagram",
+          "caption": "Ba vai trò điểm trên hệ 0-3-6: xuất phát (xanh lá), ngắm (vàng), đến (đỏ)",
+          "balls": { "cue": { "x": 18, "y": 52 }, "one": { "x": 70, "y": 34 }, "two": { "x": 82, "y": 70 } },
+          "aimPoint": { "x": 45, "y": 0 }
+        },
+        {
+          "kind": "callout",
+          "variant": "tip",
+          "body": "Mẹo: đứng thẳng trục bi chủ, nhìn mốc diamond gần nhất rồi nội suy — đừng cố đo trực tiếp điểm cần ngắm."
+        }
+      ]
+    },
+    {
+      "id": "lesson-ne-da-thu-tu",
+      "category": "Né đá",
+      "title": "Né đá bằng thứ tự băng",
+      "summary": "Khi bi đối thủ chắn đường bi trực tiếp, đổi thứ tự băng để vòng qua.",
+      "systemId": "boso-long-rail",
+      "blocks": [
+        {
+          "kind": "text",
+          "heading": "Nguyên tắc",
+          "body": "Đá (kiss) xảy ra khi bi chủ chạm bi không mong muốn trước. Đổi băng đầu tiên — ví dụ từ băng ngắn sang băng dài — làm đường bi chủ vòng khác hẳn trong khi điểm đến gần như giữ nguyên."
+        },
+        {
+          "kind": "diagram",
+          "caption": "Băng dài trước giúp vòng qua bi giữa",
+          "balls": { "cue": { "x": 12, "y": 70 }, "one": { "x": 48, "y": 30 }, "two": { "x": 85, "y": 45 } },
+          "aimPoint": { "x": 40, "y": 100 }
+        },
+        {
+          "kind": "callout",
+          "variant": "warning",
+          "body": "Lưu ý: đổi băng trước thường cần tăng lực một bậc và chỉnh ép phê theo chiều vòng."
+        }
+      ]
+    },
+    {
+      "id": "lesson-gai-suon",
+      "category": "Gài sườn",
+      "title": "Gài sườn: khóa bi đối thủ vào thành",
+      "summary": "Thế nào là gài sườn tốt và cách đánh để bi đối thủ dán băng.",
+      "systemId": "boso-parallel",
+      "blocks": [
+        {
+          "kind": "text",
+          "heading": "Mục tiêu",
+          "body": "Gài sườn là đánh để bi của đối thủ dừng sát thành, khó mở đường tiếp theo. Sau cú của mình, bi đối thủ nên nằm giữa thành và bi của bạn."
+        },
+        {
+          "kind": "text",
+          "heading": "Cách đánh",
+          "body": "Chọn lực mềm, đường bi chủ chạm bi đối thủ ở phần dày rồi dừng nhờ retro hoặc stun. Không cần ghi điểm trong cú gài."
+        },
+        {
+          "kind": "callout",
+          "variant": "tip",
+          "body": "Mẹo: sau khi gài, để ý cú tiếp của đối thủ — nếu họ phải đánh băng trước thì thế gài đã đạt."
+        }
+      ]
+    },
+    {
+      "id": "lesson-tip-nhip-co",
+      "category": "Tips",
+      "title": "Nhịp ra cơ và pre-shot routine",
+      "summary": "Ba bước trước mỗi cú: nhìn thế — tính điểm — ra cơ đúng nhịp.",
+      "systemId": "boso-0-3-6",
+      "blocks": [
+        {
+          "kind": "text",
+          "heading": "Routine 20 giây",
+          "body": "Đứng sau bi chủ 5 giây nhìn thế và tính công thức. Vào tư thế, đảo cơ 2–3 nhịp đều, dừng lại 1 giây ở điểm ngắm rồi đánh. Nhịp đều quan trọng hơn lực mạnh."
+        },
+        {
+          "kind": "callout",
+          "variant": "tip",
+          "body": "Tập với bộ đếm 30 giây mỗi cú trong một tuần — việc tính toán sẽ thành phản xạ."
+        }
+      ]
+    }
+  ]
+}
