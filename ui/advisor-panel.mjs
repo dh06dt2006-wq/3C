@@ -1,5 +1,5 @@
 /**
- * Bảng "Thế này dùng bộ nào?" trên Bàn tập. Chế độ học bắt người học chọn trước
+ * Bảng "Thế này dùng bộ nào?" trên trang Đánh tự do. Chế độ học bắt người học chọn trước
  * rồi mới hiện đáp án; chế độ tra cứu hiện ngay.
  */
 import { positionKey } from "../physics/coach.mjs";

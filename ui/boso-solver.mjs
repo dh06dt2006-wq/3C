@@ -113,14 +113,22 @@ export function scaleRange(segments) {
 }
 /** Nhãn số tại từng nút của mọi thang, theo hướng đang đánh. */
 export function scaleLabels(system, orientation = ORIENTATIONS[0]) {
+  const starts = system.scales?.start || [];
   return Object.entries(system.scales || {}).flatMap(([role, segments]) =>
     segments.flatMap((s) => {
+      // Điểm trúng chung hàng nút với điểm đầu (Plus System) thì viết phía trong
+      // băng, nếu không hai hàng số chồng khít lên nhau.
+      const inside =
+        s.read === "edge" ||
+        (role === "arrival" &&
+          starts.some((o) => o.rail === s.rail && o.read === s.read));
       const direction = Math.sign(s.to - s.from),
         labels = [];
       for (let k = 0; k <= Math.abs(s.to - s.from); k++)
         labels.push({
           role,
           read: s.read,
+          inside,
           rail: flipRail(s.rail, orientation),
           value: s.value + k * s.step,
           point: flipPoint(
@@ -200,6 +208,52 @@ function rayFor(system, origin, aim) {
   return start
     ? { start: start.value, from: start.point, to: target, edge: edge.point }
     : null;
+}
+
+/**
+ * Ngắm từ `origin` vào đúng số `aim`: điểm đầu đọc được, tia và chỗ chạm băng.
+ * Null khi từ đó không có đường thẳng tới số này mà vẫn đọc được điểm đầu.
+ */
+export function aimAt({ system, origin, aim, orientation = ORIENTATIONS[0] }) {
+  const ray = rayFor(system, toMeters(flipPoint(origin, orientation)), aim);
+  if (!ray) return null;
+  const back = (p) => flipPoint(toPercent(p), orientation);
+  return {
+    start: ray.start,
+    aim,
+    arrival: predict(system, ray.start, aim),
+    ray: { from: back(ray.from), to: back(ray.to) },
+    aimPoint: clampPoint(back(ray.edge)),
+  };
+}
+/** Đọc điểm đầu và điểm đánh của tia origin→at; null khi lệch khỏi thang số. */
+export function readAim(system, orientation, origin, at) {
+  const [o, first] = [origin, at].map((p) =>
+    toMeters(flipPoint(p, orientation)),
+  );
+  const start = readAlong(system.scales.start, first, o);
+  const aim = readAlong(system.scales.aim, o, first);
+  if (!start || !aim) return null;
+  const back = (p) => flipPoint(toPercent(p), orientation);
+  return {
+    start: start.value,
+    aim: aim.value,
+    arrival: predict(system, start.value, aim.value),
+    ray: { from: back(start.point), to: back(aim.point) },
+  };
+}
+/** Số của thang gần `point` nhất, tính theo bước `step`, kèm khoảng cách mét. */
+export function numberNear(segments, orientation, point, step) {
+  const p = toMeters(flipPoint(point, orientation));
+  const [low, high] = scaleRange(segments);
+  let best = null;
+  for (let value = low; value <= high + 1e-9; value += step) {
+    const mark = positionOf(segments, value);
+    const at = railMeters(mark.rail, mark.position, mark.read);
+    const distance = Math.hypot(at.x - p.x, at.y - p.y);
+    if (!best || distance < best.distance) best = { value, distance };
+  }
+  return best;
 }
 
 /**

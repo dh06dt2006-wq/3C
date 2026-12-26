@@ -70,7 +70,7 @@ ${step(
       : ""
   }<div class="lesson-table">${exampleTable(system, example, { id: "lessonTable", reveal: state.reveal })}${legendHtml()}</div>
 ${state.reveal ? `${equationHtml(system, example.numbers)}<p>${ctx.escape(example.notes)}</p>` : '<p class="hint">Tự đọc ba số trên bàn trước, rồi mới xem đáp án.</p>'}
-<div class="actions"><button type="button" class="button ghost" id="lessonReveal">${state.reveal ? "Ẩn đáp án" : "Xem đáp án"}</button><button type="button" class="button" id="lessonPlay">Chạy bi</button><button type="button" class="button ghost" id="lessonPractice">Đánh trên bàn 3D</button></div><p id="lessonStatus" role="status"></p>`,
+<div class="actions"><button type="button" class="button ghost" id="lessonReveal">${state.reveal ? "Ẩn đáp án" : "Xem đáp án"}</button><button type="button" class="button" id="lessonPlay">Chạy bi</button><button type="button" class="button ghost" id="lessonPractice">Đánh trên Bàn 3D</button></div><p id="lessonStatus" role="status"></p>`,
   "danh",
 )}
 ${step(

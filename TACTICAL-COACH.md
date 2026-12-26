@@ -2,7 +2,7 @@
 
 ## Sử dụng
 
-Mở Bàn tập → Gợi ý cách đánh. Trợ lý tự phân tích sau khi thế bi ổn định, trả tối đa ba phương án với bi chạm trước, dày/mỏng, lực, ép phê, retro và trình tự băng. Áp dụng & xem đường bi đồng bộ cấu hình và đường dự đoán; không tự đánh. Mỗi phương án có sơ đồ vị trí cuối và thông số cú tiếp theo nếu tìm được.
+Mở Đánh tự do → Gợi ý cách đánh. Trợ lý tự phân tích sau khi thế bi ổn định, trả tối đa ba phương án với bi chạm trước, dày/mỏng, lực, ép phê, retro và trình tự băng. Áp dụng & xem đường bi đồng bộ cấu hình và đường dự đoán; không tự đánh. Mỗi phương án có sơ đồ vị trí cuối và thông số cú tiếp theo nếu tìm được.
 
 ## Cách phân tích
 

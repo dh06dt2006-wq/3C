@@ -9,7 +9,7 @@
     "test:golden": "NODE_ENV=test node --test tests/engine.test.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "format:check": "prettier --check ui tests/game3d.test.mjs tests/coach.test.mjs tests/advisor.test.mjs tests/boso-solver.test.mjs tests/learning-models.test.mjs tests/pages.test.mjs tests/physics-v6.test.mjs physics/coach.mjs physics/route.mjs physics/system-advisor.mjs scripts/verify-build.mjs scripts/calibrate-50.mjs scripts/check-videos.mjs scripts/generate-layouts.mjs",
+    "format:check": "prettier --check ui tests/game3d.test.mjs tests/coach.test.mjs tests/advisor.test.mjs tests/boso-solver.test.mjs tests/learning-models.test.mjs tests/pages.test.mjs tests/physics-v6.test.mjs tests/table3d.test.mjs physics/coach.mjs physics/layouts.mjs physics/route.mjs physics/system-advisor.mjs scripts/verify-build.mjs scripts/calibrate-50.mjs scripts/check-videos.mjs scripts/generate-layouts.mjs",
     "check:videos": "node scripts/check-videos.mjs",
     "calibrate": "node scripts/calibrate-50.mjs",
     "build": "node scripts/build.mjs && node scripts/verify-build.mjs"

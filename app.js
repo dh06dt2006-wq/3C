@@ -44,6 +44,7 @@ import * as learnPage from "./ui/pages/learn.mjs";
 import * as managePage from "./ui/pages/manage.mjs";
 import * as progressPage from "./ui/pages/progress.mjs";
 import * as quizPage from "./ui/pages/quiz.mjs";
+import * as table3dPage from "./ui/pages/table3d.mjs";
 import * as techniquePage from "./ui/pages/technique.mjs";
 // Các bộ viết sẵn dưới đây chưa có nguồn nên luôn mang nhãn "Chưa kiểm chứng".
 // Bộ số có nguồn nằm trong data/boso.json và được thêm vào khi mở app.
@@ -668,21 +669,19 @@ const ctx = {
     recordGamification("lessonsDone");
   },
   openInPractice,
+  /**
+   * Mở thế bi trên Bàn 3D. Thế mẫu có địa chỉ riêng theo mã; thế khác, như câu
+   * luyện mắt, mở thẳng lên bàn.
+   */
   openExample(system, example) {
-    const marks = numberMarks(
-      system,
-      example.numbers,
-      orientationById(example.orientation),
-    );
-    openInPractice({
-      balls: example.balls,
-      shot: example.shot,
-      guide: {
-        system: system.name,
-        marks,
-        ray: { from: marks[0].point, to: marks[1].point },
-      },
-    });
+    const listed = system ? system.examples : state.content.layouts;
+    if (system && !system.scales) openInPractice(example);
+    else if (listed?.some((item) => item.id === example.id))
+      location.hash = `#ban/${example.id}`;
+    else {
+      table3dPage.openDrill(state, system, example);
+      location.hash = "#ban/the";
+    }
   },
   openCalculator(systemId) {
     state.calc = calculatorPage.calcState(systemId);
@@ -724,9 +723,11 @@ function addCustomSystems(systems) {
   }
 }
 /** Trang trong ui/pages: dựng HTML rồi gắn sự kiện. */
+let leavePage = null;
 const showPage = (page) => (param) => {
   layout(page.render(ctx, param));
-  page.bind(ctx, param);
+  // Trang giữ tài nguyên (bàn 3D) trả về hàm dọn, chạy trước khi đổi trang.
+  leavePage = page.bind(ctx, param) || null;
 };
 function home() {
   layout(
@@ -984,7 +985,7 @@ function practice() {
   const drill = drills.find((d) => d.id === state.activeDrillId) || drills[0];
   const guide = currentGuide();
   layout(
-    `<section class="page-head practice-head"><h1>Bàn tập</h1><p>Chọn điểm chạm, chỉnh cú đánh và xem đường bi ngay trên bàn.</p><span class="streak-chip">Chuỗi ngày tập: ${streak.current}</span><label class="drill-select">Đang tập<select id="activeDrill">${drills.map((d) => `<option value="${d.id}"${d.id === drill.id ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><p class="hint">${drill.goal}. Kết quả tính vào kỹ năng ${SKILLS[drill.skill].toLowerCase()}.</p>${guide ? `<p class="calc-note" role="status">Đang vẽ đường ngắm theo ${escape(guide.system)}: ${guide.marks.map((m) => `${{ start: "điểm đầu", aim: "đánh", arrival: "trúng" }[m.role]} ${escape(m.text)}`).join(", ")}. Dời bi thì đường này tự ẩn.</p>` : ""}</section><section class="shot-layout"><article class="card shot-table">${tableMarkup({ interactive: true, preview: true })}<div id="previewMeta" class="preview-meta">${preview.warnings.length ? preview.warnings.map((w) => `<span>⚠ ${w}</span>`).join("") : `✓ Dự đoán đường cơ ~${preview.travel} đơn vị`}</div></article><aside class="card shot-controls"><h2>Thông số cú đánh</h2><label>Ép phê trái / phải <output id="englishValue">${draft.english}</output><input data-shot="english" type="range" min="-5" max="5" value="${draft.english}"/></label><label>Retro / đầu bi <output id="verticalValue">${draft.vertical}</output><input data-shot="vertical" type="range" min="-5" max="5" value="${draft.vertical}"/></label><label>Lực đánh <output id="forceValue">${draft.force}/100</output><input data-shot="force" type="range" min="1" max="100" value="${draft.force}"/></label><label>Hệ số lực <select data-shot="delivery">${Object.entries(DELIVERY_NAMES).map(([id, name]) => `<option value="${id}"${draft.delivery === id ? " selected" : ""}>${name}</option>`).join("")}</select><small class="control-help">Chỉ nhân thêm lực. Kiểu ra cơ thật xem ở trang <a href="#technique">Kỹ thuật</a>.</small></label><label>Điểm ngắm Diamond <output id="aimValue">${draft.aim}</output><input data-shot="aim" type="range" min="0" max="50" step="1" value="${draft.aim}"/></label><button class="button" id="lockShot">Khóa thông số cú đánh</button>${state.lockedShot ? `<div class="locked-shot">✓ Đã khóa: ép phê ${state.lockedShot.english}, lực ${state.lockedShot.force}/100, ${DELIVERY_NAMES[state.lockedShot.delivery]}</div>` : ""}</aside></section>${state.lockedShot ? `<section class="card result-card"><p class="eyebrow">SAU KHI ĐÁNH</p><h2>Ghi kết quả lượt bi</h2><form id="shotResultForm"><label>Tập ở đâu <select name="source"><option value="sim">Mô phỏng trong app</option><option value="table">Bàn thật</option></select></label><label>Kết quả <select name="outcome"><option value="score">Có điểm — đủ 3 băng</option><option value="position">Có điểm, điều bi chưa đạt</option><option value="miss">Trượt / thiếu đường</option></select></label><label>Ghi chú kỹ thuật<textarea name="note" placeholder="Ví dụ: bi chủ chạy dài do ép phê phải nhiều."></textarea></label><div class="result-actions"><button class="button">Lưu lượt bi</button><button type="button" class="button ghost" id="saveToNotebook">Lưu vào sổ tay</button></div></form><form id="notebookQuickSave" hidden><label>Tên thế bi<input name="name" required placeholder="Thế mỏng 3 băng"/></label><label>Bộ<input name="setId" list="practiceSets" placeholder="Bộ của tôi"/><datalist id="practiceSets">${(state.notebook.sets || []).map((set) => `<option value="${set.id}">${escape(set.name)}</option>`).join("")}</datalist></label><label>Tags<input name="tags" placeholder="mỏng, 3 băng"/></label><button class="button">Lưu vào sổ tay</button></form></section>` : ""}`,
+    `<section class="page-head practice-head"><h1>Đánh tự do</h1><p>Chọn điểm chạm, chỉnh cú đánh và xem đường bi ngay trên bàn.</p><span class="streak-chip">Chuỗi ngày tập: ${streak.current}</span><label class="drill-select">Đang tập<select id="activeDrill">${drills.map((d) => `<option value="${d.id}"${d.id === drill.id ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><p class="hint">${drill.goal}. Kết quả tính vào kỹ năng ${SKILLS[drill.skill].toLowerCase()}.</p>${guide ? `<p class="calc-note" role="status">Đang vẽ đường ngắm theo ${escape(guide.system)}: ${guide.marks.map((m) => `${{ start: "điểm đầu", aim: "đánh", arrival: "trúng" }[m.role]} ${escape(m.text)}`).join(", ")}. Dời bi thì đường này tự ẩn.</p>` : ""}</section><section class="shot-layout"><article class="card shot-table">${tableMarkup({ interactive: true, preview: true })}<div id="previewMeta" class="preview-meta">${preview.warnings.length ? preview.warnings.map((w) => `<span>⚠ ${w}</span>`).join("") : `✓ Dự đoán đường cơ ~${preview.travel} đơn vị`}</div></article><aside class="card shot-controls"><h2>Thông số cú đánh</h2><label>Ép phê trái / phải <output id="englishValue">${draft.english}</output><input data-shot="english" type="range" min="-5" max="5" value="${draft.english}"/></label><label>Retro / đầu bi <output id="verticalValue">${draft.vertical}</output><input data-shot="vertical" type="range" min="-5" max="5" value="${draft.vertical}"/></label><label>Lực đánh <output id="forceValue">${draft.force}/100</output><input data-shot="force" type="range" min="1" max="100" value="${draft.force}"/></label><label>Hệ số lực <select data-shot="delivery">${Object.entries(DELIVERY_NAMES).map(([id, name]) => `<option value="${id}"${draft.delivery === id ? " selected" : ""}>${name}</option>`).join("")}</select><small class="control-help">Chỉ nhân thêm lực. Kiểu ra cơ thật xem ở trang <a href="#technique">Kỹ thuật</a>.</small></label><label>Điểm ngắm Diamond <output id="aimValue">${draft.aim}</output><input data-shot="aim" type="range" min="0" max="50" step="1" value="${draft.aim}"/></label><button class="button" id="lockShot">Khóa thông số cú đánh</button>${state.lockedShot ? `<div class="locked-shot">✓ Đã khóa: ép phê ${state.lockedShot.english}, lực ${state.lockedShot.force}/100, ${DELIVERY_NAMES[state.lockedShot.delivery]}</div>` : ""}</aside></section>${state.lockedShot ? `<section class="card result-card"><p class="eyebrow">SAU KHI ĐÁNH</p><h2>Ghi kết quả lượt bi</h2><form id="shotResultForm"><label>Tập ở đâu <select name="source"><option value="sim">Mô phỏng trong app</option><option value="table">Bàn thật</option></select></label><label>Kết quả <select name="outcome"><option value="score">Có điểm — đủ 3 băng</option><option value="position">Có điểm, điều bi chưa đạt</option><option value="miss">Trượt / thiếu đường</option></select></label><label>Ghi chú kỹ thuật<textarea name="note" placeholder="Ví dụ: bi chủ chạy dài do ép phê phải nhiều."></textarea></label><div class="result-actions"><button class="button">Lưu lượt bi</button><button type="button" class="button ghost" id="saveToNotebook">Lưu vào sổ tay</button></div></form><form id="notebookQuickSave" hidden><label>Tên thế bi<input name="name" required placeholder="Thế mỏng 3 băng"/></label><label>Bộ<input name="setId" list="practiceSets" placeholder="Bộ của tôi"/><datalist id="practiceSets">${(state.notebook.sets || []).map((set) => `<option value="${set.id}">${escape(set.name)}</option>`).join("")}</datalist></label><label>Tags<input name="tags" placeholder="mỏng, 3 băng"/></label><button class="button">Lưu vào sổ tay</button></form></section>` : ""}`,
   );
   bindPractice();
 }
@@ -1865,11 +1866,12 @@ const PAGES = {
   learn: showPage(learnPage),
   course: showPage(coursePage),
   calc: showPage(calculatorPage),
+  ban: showPage(table3dPage),
   quiz: showPage(quizPage),
   technique: showPage(techniquePage),
   library,
   practice,
-  // Địa chỉ cũ của bàn 2D; bàn đó nay nằm chung trong Bàn tập.
+  // Địa chỉ cũ của bàn 2D; bàn đó nay nằm chung trong trang Đánh tự do.
   table: practice,
   review,
   analytics,
@@ -1882,6 +1884,8 @@ function render() {
   game3D = null;
   advisor?.dispose();
   advisor = null;
+  leavePage?.();
+  leavePage = null;
   // "#technique/tu-the" → trang technique, tham số tu-the.
   const [page, param] = (location.hash || "#home").slice(1).split("/");
   const scroll = scrollY;

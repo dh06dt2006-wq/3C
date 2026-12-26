@@ -1,7 +1,11 @@
 import { mountCoachPanel } from "./coach-panel.mjs";
 import { simulatePhysicsShot } from "../physics/engine.mjs";
-import { ballSurfacePixels } from "./ball-surface.mjs";
-import { DIAMOND_INSET } from "./boso-solver.mjs";
+import {
+  buildBall,
+  buildCue,
+  buildEnvironment,
+  buildTable,
+} from "./table-mesh.mjs";
 
 import {
   TABLE_WORLD,
@@ -231,12 +235,27 @@ export async function mountGame3D(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#101820");
   const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 30);
-  const ambient = new THREE.HemisphereLight(0xd9efff, 0x34200f, 2);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const environment = buildEnvironment(THREE, renderer);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.55;
+  const ambient = new THREE.HemisphereLight(0xe9f2ff, 0x2a1d12, 0.7);
   scene.add(ambient);
   const light = new THREE.DirectionalLight(0xffffff, 3);
-  light.position.set(0, 4, 1);
+  light.position.set(0.5, 3.4, 0.7);
   light.castShadow = true;
-  light.shadow.mapSize.set(1024, 1024);
+  light.shadow.mapSize.set(2048, 2048);
+  light.shadow.bias = -0.0004;
+  light.shadow.normalBias = 0.006;
+  Object.assign(light.shadow.camera, {
+    left: -2,
+    right: 2,
+    top: 1.5,
+    bottom: -1.5,
+    near: 0.5,
+    far: 6,
+  });
   scene.add(light);
   const mesh = (geometry, color, x, y, z) => {
     const result = new THREE.Mesh(
@@ -249,113 +268,19 @@ export async function mountGame3D(
     scene.add(result);
     return result;
   };
-  const frame = (
-    outerWidth,
-    outerLength,
-    innerWidth,
-    innerLength,
-    depth,
-    color,
-    bottom,
-  ) => {
-    const shape = new THREE.Shape();
-    shape.moveTo(-outerWidth / 2, -outerLength / 2);
-    shape.lineTo(outerWidth / 2, -outerLength / 2);
-    shape.lineTo(outerWidth / 2, outerLength / 2);
-    shape.lineTo(-outerWidth / 2, outerLength / 2);
-    shape.closePath();
-    const hole = new THREE.Path();
-    hole.moveTo(-innerWidth / 2, -innerLength / 2);
-    hole.lineTo(-innerWidth / 2, innerLength / 2);
-    hole.lineTo(innerWidth / 2, innerLength / 2);
-    hole.lineTo(innerWidth / 2, -innerLength / 2);
-    hole.closePath();
-    shape.holes.push(hole);
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      steps: 1,
-    });
-    geometry.rotateX(-Math.PI / 2);
-    return mesh(geometry, color, 0, bottom, 0);
-  };
-  mesh(new THREE.BoxGeometry(3.32, 0.19, 1.9), 0x3c241b, 0, -0.12, 0);
-  frame(3.32, 1.9, 2.95, 1.53, 0.12, 0x754a30, -0.065);
-  const cloth = mesh(
-    new THREE.BoxGeometry(2.84, 0.03, 1.42),
-    0x1952ba,
-    0,
-    -0.015,
-    0,
-  );
-  cloth.material.roughness = 0.95;
-  frame(2.95, 1.53, 2.84, 1.42, 0.09, 0x1643a0, -0.03);
-  mesh(new THREE.BoxGeometry(8, 0.05, 8), 0x22201d, 0, -0.8, 0);
-  for (let i = 0; i < 20; i++)
-    mesh(
-      new THREE.BoxGeometry(0.39, 0.015, 8),
-      i % 2 ? 0x49372a : 0x403025,
-      (i - 9.5) * 0.4,
-      -0.765,
-      0,
-    );
-  for (const x of [-1.2, 1.2])
-    for (const z of [-0.55, 0.55])
-      mesh(new THREE.BoxGeometry(0.15, 0.65, 0.15), 0x30231c, x, -0.45, z);
-  for (let i = 1; i < 8; i++)
-    for (const z of [-0.71 - DIAMOND_INSET, 0.71 + DIAMOND_INSET])
-      mesh(
-        new THREE.SphereGeometry(0.012, 8, 6),
-        0xf4e9c8,
-        (i / 8 - 0.5) * 2.84,
-        0.06,
-        z,
-      );
-  for (let i = 1; i < 4; i++)
-    for (const x of [-1.42 - DIAMOND_INSET, 1.42 + DIAMOND_INSET])
-      mesh(
-        new THREE.SphereGeometry(0.012, 8, 6),
-        0xf4e9c8,
-        x,
-        0.06,
-        (i / 4 - 0.5) * 1.42,
-      );
+  const table = buildTable(THREE, { cloth: SCENE_PRESETS.tournament.cloth });
+  scene.add(table.group);
   const ballMeshes = {};
-  for (const [id, color] of Object.entries({
-    cue: 0xfff8e7,
-    one: 0xffcd25,
-    two: 0xcf2434,
-  })) {
-    const ball = mesh(
-      new THREE.SphereGeometry(TABLE_WORLD.radius, 32, 20),
-      color,
-      0,
-      0,
-      0,
-    );
-    ball.material.roughness = 0.8;
-    const surface = new THREE.DataTexture(
-      ballSurfacePixels(color),
-      512,
-      256,
-      THREE.RGBAFormat,
-    );
-    surface.colorSpace = THREE.SRGBColorSpace;
-    surface.magFilter = THREE.LinearFilter;
-    surface.minFilter = THREE.LinearMipmapLinearFilter;
-    surface.generateMipmaps = true;
-    surface.needsUpdate = true;
-    ball.material.color.setHex(0xffffff);
-    ball.material.map = surface;
-    ballMeshes[id] = ball;
+  for (const id of ["cue", "one", "two"]) {
+    ballMeshes[id] = buildBall(THREE, id);
+    scene.add(ballMeshes[id]);
   }
-  const cue = mesh(
-    new THREE.CylinderGeometry(0.003, 0.009, 1.1, 12),
-    0xc99c58,
-    0,
-    0,
-    0,
-  );
+  // Vị trí cơ bên dưới tính theo điểm giữa cây cơ dài 1,1 m.
+  const cue = new THREE.Group();
+  const stick = buildCue(THREE);
+  stick.position.y = 0.55;
+  cue.add(stick);
+  scene.add(cue);
   const ghost = mesh(
     new THREE.SphereGeometry(TABLE_WORLD.radius, 24, 16),
     0xffffff,
@@ -941,7 +866,7 @@ export async function mountGame3D(
   host.querySelector("[data-environment]").onchange = (event) => {
     const preset = SCENE_PRESETS[event.target.value];
     scene.background.setHex(preset.background);
-    cloth.material.color.setHex(preset.cloth);
+    table.setCloth(preset.cloth);
     light.intensity = preset.light;
   };
   host.querySelector("[data-quality]").onchange = (event) => {
@@ -1568,6 +1493,7 @@ export async function mountGame3D(
           object.material.dispose();
         }
       });
+      environment.dispose();
       renderer.dispose();
     },
   };

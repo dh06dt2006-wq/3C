@@ -31,11 +31,11 @@ function diamonds() {
     .map(([x, y]) => `<circle class="tv-nut" cx="${x}" cy="${y}" r="1.5"/>`)
     .join("");
 }
-/** Số nằm ngoài hàng nút (đọc theo tia) hoặc trong mép băng (đọc tại mép). */
-function label({ role, read, rail, value, point }, active) {
+/** Số nằm ngoài hàng nút, hoặc phía trong mép băng khi `inside`. */
+function label({ role, read, inside, rail, value, point }, active) {
   let x = px(point),
     y = py(point);
-  const push = read === "edge" ? -8 : 8;
+  const push = inside ? (read === "edge" ? -8 : -8 - INSET) : 8;
   if (rail === "long-top") y -= push;
   if (rail === "long-bottom") y += push;
   if (rail === "short-left") x -= push;
@@ -138,16 +138,19 @@ export function bindTable(svg, balls, onMove) {
   });
 }
 
-/** Đường của bi chủ: khung hình cộng các điểm chạm, để góc bật không bị cắt. */
-export function cuePath(shot, until = Infinity) {
+/** Đường của bi chủ kèm thời điểm: khung hình cộng các điểm chạm băng, chạm bi. */
+export function timedCuePath(shot, until = Infinity) {
   const touches = shot.events
     .filter((e) => e.at && (e.ball === 0 || e.balls?.includes(0)))
     .map((e) => ({ time: e.time, ...e.at }));
   return [...shot.frames, ...touches]
     .filter((point) => point.time <= until)
     .sort((a, b) => a.time - b.time)
-    .map(({ x, y }) => ({ x, y }));
+    .map(({ x, y, time }) => ({ x, y, time }));
 }
+/** Như trên, chỉ lấy tọa độ; có điểm chạm nên góc bật không bị cắt. */
+export const cuePath = (shot, until) =>
+  timedCuePath(shot, until).map(({ x, y }) => ({ x, y }));
 /** Chạy bi trên bàn SVG theo khung hình engine; trả hàm dừng. */
 export function animateShot(svg, shot, interpolate, onDone = () => {}) {
   const nodes = {

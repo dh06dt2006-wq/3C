@@ -110,7 +110,12 @@ export function measureRoute(system, route) {
   };
 }
 
-export function runShot(balls, config, tableProfile = "tournament") {
+export function runShot(
+  balls,
+  config,
+  tableProfile = "tournament",
+  { maxSeconds = 30, frameStride = 12 } = {},
+) {
   return simulatePhysicsShot({
     balls,
     ...CURRENT_SHOT,
@@ -119,8 +124,8 @@ export function runShot(balls, config, tableProfile = "tournament") {
     ...config,
     tableProfile,
     ...WORLD_PHYSICS,
-    maxSeconds: 30,
-    frameStride: 12,
+    maxSeconds,
+    frameStride,
   });
 }
 

@@ -150,8 +150,8 @@ export function dueReviews(queue, day) {
 
 const PRACTICE = {
   read: { title: "Luyện mắt 10 thế", href: "#quiz" },
-  calculate: { title: "Máy tính bộ số: tự tính trước khi xem", href: "#calc" },
-  aim: { title: "Luyện độ dày trên bàn 3D", href: "#practice" },
+  calculate: { title: "Tự tính điểm đánh trên Bàn 3D", href: "#ban" },
+  aim: { title: "Luyện độ dày với thế tự do", href: "#ban/tu-do" },
   force: { title: "Thang lực 1–4 lượt bàn", href: "#technique/thang-luc" },
   posture: { title: "Checklist tư thế", href: "#technique/tu-the" },
   position: { title: "Điều bi vòng sau", href: "#practice" },

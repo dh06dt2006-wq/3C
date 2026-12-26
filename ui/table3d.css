@@ -1,0 +1,339 @@
+/* Trang Bàn 3D: bàn chiếm phần lớn màn hình, khung bài tập bên cạnh. */
+main:has(.ban) {
+  max-width: 1640px;
+  padding-top: 14px;
+}
+main:has(.ban) .search {
+  display: none;
+}
+.ban {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  gap: 28px;
+  align-items: start;
+}
+.ban-stage {
+  position: sticky;
+  top: 12px;
+  height: clamp(440px, calc(100dvh - 112px), 900px);
+}
+.ban-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ban-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  touch-action: pan-y;
+  cursor: move;
+}
+.ban-canvas canvas.is-grabbing {
+  cursor: grabbing;
+}
+.ban-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+}
+.is-flat .ban-canvas {
+  display: grid;
+  align-content: center;
+}
+.is-flat [data-view],
+.is-flat .ban-stage > .ban-tabs {
+  display: none;
+}
+.ban-stage > .ban-tabs {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+.ban-tip {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  margin: 0;
+  max-width: calc(100% - 24px);
+  font-size: 14px;
+  color: #c9d2cb;
+  text-shadow: 0 1px 6px #000;
+  pointer-events: none;
+}
+.ban-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #06120ecc;
+}
+.ban-tabs button {
+  min-height: 38px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ban-tabs button:hover {
+  color: var(--ink);
+}
+.ban-tabs button[aria-pressed="true"] {
+  background: #21443a;
+  color: var(--ink);
+}
+.ban-panel h1 {
+  margin: 0 0 12px;
+  font:
+    400 34px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.01em;
+}
+.ban-panel > .ban-tabs,
+.ban-help .ban-tabs {
+  display: flex;
+}
+.ban-panel > .ban-tabs button,
+.ban-help .ban-tabs button {
+  flex: 1;
+  padding-inline: 6px;
+}
+.ban-system,
+.ban-ep {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.ban-system select,
+.ban-ep select {
+  width: 100%;
+  min-height: 44px;
+}
+.ban-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 18px;
+}
+.ban-pick b {
+  font-size: 18px;
+}
+.ban-step {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ban-step:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+.ban-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ban-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ban-dots button {
+  min-width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ban-dots .is-done {
+  border-color: transparent;
+  background: #1d4a35;
+  color: var(--start);
+}
+.ban-dots [aria-current="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.ban-task {
+  margin: 18px 0 8px;
+  font-size: 19px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.ban-task b {
+  color: var(--role);
+  font-size: 1.25em;
+}
+.ban-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 15px;
+}
+.ban-aim {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 16px;
+}
+.ban-aim > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ban-aim output {
+  min-width: 2.2ch;
+  text-align: center;
+  font:
+    400 44px/1 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--role, var(--aim));
+}
+.ban-aim.is-free {
+  grid-template-columns: 1fr;
+}
+.ban-aim.is-free output {
+  flex: 1;
+  font:
+    600 17px/1.3 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+.ban-aim input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.ban-panel .actions {
+  margin: 12px 0;
+}
+.ban-panel .actions .button:first-child {
+  flex: 1;
+}
+.ban-result {
+  margin: 6px 0 4px;
+  padding: 14px 16px 4px;
+  border-radius: 12px;
+  background: #143328;
+}
+.ban-result.is-bad {
+  background: #38211f;
+}
+.ban-result h2 {
+  margin: 0 0 4px;
+  font:
+    700 19px/1.3 Inter,
+    system-ui,
+    sans-serif;
+}
+.is-good h2 {
+  color: var(--start);
+}
+.is-bad h2 {
+  color: var(--arrival);
+}
+.ban-result p {
+  margin: 0;
+}
+.ban-help {
+  margin-top: 20px;
+}
+.ban-help > span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.ban-help .hint {
+  margin: 8px 0 0;
+}
+.ban-ep {
+  grid-template-columns: 1fr 120px;
+  align-items: center;
+  margin: 10px 0 0;
+}
+.ban-panel .tv-legend {
+  margin: 20px 0 0;
+}
+@media (max-width: 1020px) {
+  main:has(.ban) {
+    padding: 0 16px 48px;
+  }
+  .ban {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .ban-stage {
+    top: 0;
+    z-index: 2;
+    height: clamp(320px, 52dvh, 560px);
+    margin-inline: -16px;
+    background: var(--dark);
+  }
+  .ban-canvas canvas {
+    border-radius: 0;
+  }
+  .ban-panel h1 {
+    display: none;
+  }
+  .ban-task {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .ban-system {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .ban-pick {
+    margin-top: 10px;
+  }
+  .ban-dots {
+    display: none;
+  }
+  .ban-task {
+    margin: 8px 0 4px;
+  }
+  .ban-aim {
+    margin-top: 8px;
+  }
+  .ban-panel .actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    margin: 6px 0 12px;
+  }
+  .ban-panel .actions .button {
+    width: auto;
+  }
+}

@@ -31,7 +31,7 @@ export function exampleCard(ctx, system, example) {
   const table = system
     ? exampleTable(system, example)
     : tableSvg({ balls: example.balls, title: `Thế bi ${example.name}` });
-  return `<article class="card example-card" data-example="${example.id}">${table}<p class="eyebrow">${ctx.escape(system?.name || "Thế tự do")}</p><h3>${ctx.escape(example.name)}</h3><p>${ctx.escape(example.notes || "")}</p><p class="example-status" role="status"></p><div class="actions"><button type="button" data-play-example="${example.id}" class="button ghost">Xem bi chạy</button><button type="button" data-load-example="${example.id}" class="text-button">Đánh trên bàn 3D</button></div></article>`;
+  return `<article class="card example-card" data-example="${example.id}">${table}<p class="eyebrow">${ctx.escape(system?.name || "Thế tự do")}</p><h3>${ctx.escape(example.name)}</h3><p>${ctx.escape(example.notes || "")}</p><p class="example-status" role="status"></p><div class="actions"><button type="button" data-play-example="${example.id}" class="button ghost">Xem bi chạy</button><button type="button" data-load-example="${example.id}" class="text-button">Đánh trên Bàn 3D</button></div></article>`;
 }
 export function findExample(ctx, id) {
   const { systems, layouts } = ctx.state.content;
@@ -69,8 +69,7 @@ export function bindExamples(ctx) {
   document.querySelectorAll("[data-load-example]").forEach((button) => {
     button.onclick = () => {
       const { system, example } = findExample(ctx, button.dataset.loadExample);
-      if (system) ctx.openExample(system, example);
-      else ctx.openInPractice(example);
+      ctx.openExample(system, example);
     };
   });
 }
@@ -105,7 +104,7 @@ function detailHtml(ctx, system) {
   return `<div class="detail-head"><div><h2>${ctx.escape(system.name)}</h2><p class="detail-subtitle">${ctx.escape(system.description || system.notes || "")}</p>${badgeHtml(ctx, system)}</div><button type="button" data-bookmark="${system.id}" class="bookmark" aria-pressed="${saved}">${saved ? "★ Đã lưu" : "☆ Lưu"}</button></div>
 ${status === "draft" ? '<p class="calc-note is-warning">Chưa tìm được tài liệu xác nhận bộ này. Chỉ nên đọc để tham khảo, đừng dùng để ngắm ngoài bàn.</p>' : ""}
 <div class="formula"><span>CÔNG THỨC</span>${ctx.escape(system.rule || "")}</div>
-${system.scales ? `<div class="actions"><button type="button" class="button" data-open-calc="${system.id}">Mở máy tính trên bàn</button>${state.content.courses.some((c) => c.systemId === system.id) ? '<a class="button ghost" href="#course">Học theo giáo trình</a>' : ""}</div>` : draftFormula(ctx, system)}
+${system.scales ? `<div class="actions"><a class="button" href="#ban/${system.id}">Luyện trên Bàn 3D</a><button type="button" class="button ghost" data-open-calc="${system.id}">Mở máy tính</button>${state.content.courses.some((c) => c.systemId === system.id) ? '<a class="button ghost" href="#course">Học theo giáo trình</a>' : ""}</div>` : draftFormula(ctx, system)}
 ${system.conditions?.notes ? `<h3>Khi nào dùng</h3><ul>${system.conditions.notes.map((n) => `<li>${ctx.escape(n)}</li>`).join("")}</ul>` : ""}
 <div class="lesson-grid">${part("Đọc hệ thống", lesson.theory)}${part("Trước khi vào cơ", lesson.setup)}${part("Thực hiện", lesson.execution)}${part("Lực", system.force)}${part("Sai số thường gặp", lesson.errors)}${part("Bài tập", lesson.drill)}</div>
 ${system.examples?.length ? `<h3>Thế bi mẫu</h3>${legendHtml()}<div class="grid cards">${system.examples.map((e) => exampleCard(ctx, system, e)).join("")}</div>` : ""}
