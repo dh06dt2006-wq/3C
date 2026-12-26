@@ -40,6 +40,18 @@ Video người học tự quay chỉ mở tại chỗ bằng `URL.createObjectUR
 
 Chỉ nghe trên máy này (`127.0.0.1`). Muốn thử trên điện thoại cùng mạng: `HOST=0.0.0.0 npm start`, khi đó mọi máy trong mạng mở được app và hồ sơ. Server chỉ phục vụ danh sách file app cần; trước đây phục vụ cả thư mục, gồm `data/profile.json` và `.git`.
 
+## Bản chạy trên GitHub Pages
+
+`.github/workflows/pages.yml` chạy đủ test, lint, typecheck, format và build mỗi khi `main` thay đổi; đạt hết mới đưa `dist/` lên `https://dh06dt2006-wq.github.io/3C/`. Phải bật một lần trong repo: Settings → Pages → Source: GitHub Actions.
+
+Trên Pages không có server nên khác bản chạy trên máy:
+
+- Dữ liệu chỉ nằm trong trình duyệt của từng người, không ai thấy của ai. Đổi máy hoặc xóa dữ liệu trình duyệt là mất, trừ khi đã xuất file ở `#profile`.
+- Bộ số tự thêm lưu trong hồ sơ (`customSystems`) thay vì `data/systems.json`, và đi theo file xuất.
+- App biết không có server khi `api/profile` trả 404 lúc mở, nên thấy một lỗi 404 trong console là bình thường.
+
+Mọi đường dẫn trong app phải là tương đối, vì trang nằm dưới `/3C/`; có test giữ điều này.
+
 ## Việc cần người làm
 
 Phần mềm đã có chỗ cho các việc này, nhưng dữ liệu phải đến từ người thật:
@@ -62,7 +74,7 @@ Phần mềm đã có chỗ cho các việc này, nhưng dữ liệu phải đ�
 
 ## Kiểm chứng
 
-- `npm test`: 187 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
+- `npm test`: 189 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
 - Trình duyệt Chromium ở bề ngang 1280 và 360 px, mỗi cỡ 25 bước: kéo bi và phím mũi tên ở máy tính, chạy thử mô phỏng, bù theo bàn, mở sang bàn 3D có tia và ba số, chọn bộ số, trọn 10 thế luyện mắt, học xong một bài, thang lực, so ba mức lực, checklist, duyệt nội dung, gắn đáp án, thêm video, thêm bộ số, xuất và nhập dữ liệu, tải lại trang. Không có lỗi console. Mọi trang không tràn ngang ở 360 px.
 - Video tự quay: mở hai video cùng lúc, đổi tốc độ và tua từng nấc; không có yêu cầu mạng nào. Rời trang là video biến mất.
 - Chọn bộ số cho 50 thế luyện mắt: trùng đáp án dựng sẵn 48/50. Đáp án này do cùng engine dựng, **không thay được** đáp án của huấn luyện viên. Mỗi thế mất khoảng 5 giây trên máy kiểm tra.

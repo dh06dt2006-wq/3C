@@ -254,6 +254,27 @@ test("import refuses broken files, other apps and newer versions", () => {
   assert.equal(importProfile(withScript).ok, false);
 });
 
+test("systems added without a server travel in the exported profile", () => {
+  const own = {
+    ...boso.systems[0],
+    id: "bo-50-cua-toi",
+    name: "Bộ 50 của tôi",
+  };
+  const state = { ...emptyProfile(), customSystems: [own] };
+  const { ok, profile } = importProfile(exportProfile(state));
+  assert.equal(ok, true);
+  assert.deepEqual(profile.customSystems, [own]);
+  // Hồ sơ lưu từ trước chưa có trường này vẫn dùng được.
+  const { customSystems, ...old } = emptyProfile();
+  assert.deepEqual(customSystems, []);
+  assert.deepEqual(validateProfile(old), []);
+  for (const bad of [[{ id: "x" }], [null], "x"])
+    assert.match(
+      validateProfile({ ...emptyProfile(), customSystems: bad }).join(),
+      /Bộ số tự thêm/,
+    );
+});
+
 test("profile validation names the broken part", () => {
   assert.deepEqual(validateProfile(emptyProfile()), []);
   assert.deepEqual(

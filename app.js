@@ -531,6 +531,11 @@ const state = {
 };
 const app =
   typeof document !== "undefined" ? document.querySelector("#app") : null;
+/**
+ * null: chưa biết; false: trang tĩnh như GitHub Pages, chỉ có localStorage.
+ * Mọi đường dẫn fetch phải tương đối để app chạy được dưới thư mục con.
+ */
+let hasServer = null;
 const save = () => {
   if (typeof localStorage === "undefined") return;
   const profile = Object.fromEntries(
@@ -538,7 +543,8 @@ const save = () => {
   );
   for (const [key, value] of Object.entries(profile))
     localStorage.setItem(storageKey(key), JSON.stringify(value));
-  fetch("/api/profile", {
+  if (hasServer === false) return;
+  fetch("api/profile", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(profile),
@@ -687,8 +693,14 @@ const ctx = {
     location.hash = "#learn";
   },
   async saveSystem(system) {
+    if (hasServer === false) {
+      state.customSystems = [...state.customSystems, system];
+      addCustomSystems([system]);
+      save();
+      return system;
+    }
     try {
-      const response = await fetch("/api/systems", {
+      const response = await fetch("api/systems", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(system),
@@ -702,6 +714,15 @@ const ctx = {
     }
   },
 };
+function addCustomSystems(systems) {
+  for (const system of systems || []) {
+    if (allSystems().some((item) => item.id === system.id)) continue;
+    // Bộ thêm bằng form cũ chỉ có mô tả, không có thang số để tính.
+    if (system.scales)
+      state.content.systems = [...state.content.systems, system];
+    else SYSTEMS.push(system);
+  }
+}
 /** Trang trong ui/pages: dựng HTML rồi gắn sự kiện. */
 const showPage = (page) => (param) => {
   layout(page.render(ctx, param));
@@ -988,7 +1009,7 @@ function profile() {
   const streak = streakSummary(state.gamification.streak, localDay());
   const counters = state.gamification.counters || {};
   layout(
-    `<section class="page-head"><p class="eyebrow">TÀI KHOẢN</p><h1>Hồ sơ luyện tập</h1><p>Đăng nhập demo: Duyen Le · dữ liệu được lưu trên trình duyệt này.</p></section><section class="stats"><div><b>${Object.keys(state.progress).length}</b><span>Bài đã học</span></div><div><b>${state.bookmarks.length}</b><span>Nội dung đã lưu</span></div><div><b>${state.attempts.length ? Math.round(state.attempts.reduce((a, b) => a + b.score, 0) / state.attempts.length) : "—"}</b><span>Điểm trung bình</span></div><div><b>🔥 ${streak.current}</b><span>Streak (kỷ lục ${streak.best})</span></div></section><section class="stats"><div><b>${counters.shots || 0}</b><span>Cú đã lưu</span></div><div><b>${counters.scores || 0}</b><span>Cú có điểm</span></div><div><b>${counters.examplesPlayed || 0}</b><span>Ví dụ đã xem</span></div><div><b>${(state.notebook.entries || []).length}</b><span>Sổ tay</span></div></section><section class="card"><h2>Bookmarks</h2>${state.bookmarks.length ? state.bookmarks.map((id) => `<p>★ ${escape(allSystems().find((s) => s.id === id)?.name || id)}</p>`).join("") : "<p>Chưa lưu bài học nào.</p>"}</section><section class="card prefs-card"><h2>Tùy chọn luyện tập</h2><label class="pref-toggle"><input type="checkbox" id="countdownPref" ${state.gamification.countdown !== false ? "checked" : ""}/> Đếm ngược 3-2-1 trước khi bi chạy</label></section><section class="card"><h2>Sao lưu dữ liệu</h2><p>Dữ liệu chỉ nằm trên máy này. Xuất ra file để giữ lại hoặc chuyển sang máy khác.</p><div class="actions"><button type="button" class="button" id="exportProfile">Xuất dữ liệu</button><label class="button ghost">Nhập từ file<input type="file" id="importProfile" accept="application/json,.json" class="visually-hidden"/></label></div><p id="backupStatus" role="status"></p><p><a href="#admin">Quản trị nội dung</a></p></section>`,
+    `<section class="page-head"><p class="eyebrow">TÀI KHOẢN</p><h1>Hồ sơ luyện tập</h1><p>Dữ liệu được lưu trên trình duyệt này.</p></section><section class="stats"><div><b>${Object.keys(state.progress).length}</b><span>Bài đã học</span></div><div><b>${state.bookmarks.length}</b><span>Nội dung đã lưu</span></div><div><b>${state.attempts.length ? Math.round(state.attempts.reduce((a, b) => a + b.score, 0) / state.attempts.length) : "—"}</b><span>Điểm trung bình</span></div><div><b>🔥 ${streak.current}</b><span>Streak (kỷ lục ${streak.best})</span></div></section><section class="stats"><div><b>${counters.shots || 0}</b><span>Cú đã lưu</span></div><div><b>${counters.scores || 0}</b><span>Cú có điểm</span></div><div><b>${counters.examplesPlayed || 0}</b><span>Ví dụ đã xem</span></div><div><b>${(state.notebook.entries || []).length}</b><span>Sổ tay</span></div></section><section class="card"><h2>Bookmarks</h2>${state.bookmarks.length ? state.bookmarks.map((id) => `<p>★ ${escape(allSystems().find((s) => s.id === id)?.name || id)}</p>`).join("") : "<p>Chưa lưu bài học nào.</p>"}</section><section class="card prefs-card"><h2>Tùy chọn luyện tập</h2><label class="pref-toggle"><input type="checkbox" id="countdownPref" ${state.gamification.countdown !== false ? "checked" : ""}/> Đếm ngược 3-2-1 trước khi bi chạy</label></section><section class="card"><h2>Sao lưu dữ liệu</h2><p>Dữ liệu chỉ nằm trên máy này. Xuất ra file để giữ lại hoặc chuyển sang máy khác.</p><div class="actions"><button type="button" class="button" id="exportProfile">Xuất dữ liệu</button><label class="button ghost">Nhập từ file<input type="file" id="importProfile" accept="application/json,.json" class="visually-hidden"/></label></div><p id="backupStatus" role="status"></p><p><a href="#admin">Quản trị nội dung</a></p></section>`,
   );
   document.querySelector("#countdownPref")?.addEventListener("change", (event) => {
     state.gamification.countdown = event.target.checked;
@@ -1031,6 +1052,7 @@ function bindBackup() {
       return;
     localStorage.setItem("3c-backup-import", exportProfile(state));
     Object.assign(state, result.profile);
+    addCustomSystems(state.customSystems);
     save();
     render();
     toast(`Đã nhập ${summary}`);
@@ -1897,16 +1919,20 @@ if (app) {
     if (errors.length) console.warn("Bỏ qua nội dung lỗi:", errors);
     else apply(doc);
   };
-  Promise.all(
-    [
-      "/api/profile",
-      "/api/systems",
-      "/data/boso.json",
-      "/data/videos.json",
-      "/data/technique.json",
-      "/data/quiz.json",
+  // Server luôn trả hồ sơ, kể cả khi chưa lưu gì; không có là trang tĩnh.
+  const fromServer = load("api/profile").then(async (profile) => {
+    hasServer = Boolean(profile);
+    return [profile, profile && (await load("api/systems"))];
+  });
+  Promise.all([
+    fromServer,
+    ...[
+      "data/boso.json",
+      "data/videos.json",
+      "data/technique.json",
+      "data/quiz.json",
     ].map(load),
-  ).then(([profile, custom, boso, videos, technique, quiz]) => {
+  ]).then(([[profile, custom], boso, videos, technique, quiz]) => {
     if (profile) Object.assign(state, pickProfile(profile));
     useContent(boso, validateBosoDoc, (doc) => {
       state.content.systems = doc.systems;
@@ -1915,12 +1941,8 @@ if (app) {
       state.content.layouts = doc.layouts || [];
       SYSTEMS.push(...mergeBosoSystems(SYSTEMS, doc.systems));
     });
-    for (const system of custom || []) {
-      if (allSystems().some((item) => item.id === system.id)) continue;
-      // Bộ thêm bằng form cũ chỉ có mô tả, không có thang số để tính.
-      if (system.scales) state.content.systems.push(system);
-      else SYSTEMS.push(system);
-    }
+    addCustomSystems(custom);
+    addCustomSystems(state.customSystems);
     useContent(videos, validateVideoDoc, (doc) => {
       state.content.videos = doc.videos;
     });

@@ -1,4 +1,5 @@
 /** Hồ sơ người học: nâng cấp dữ liệu cũ, xuất và nhập file. Thuần, không DOM. */
+import { validateBosoSystem } from "./boso-model.mjs";
 import { validateVideo } from "./content-model.mjs";
 import { validateAttempt } from "./skill-model.mjs";
 
@@ -31,6 +32,8 @@ export function emptyProfile() {
     reviewQueue: [],
     contentReviews: {},
     customVideos: [],
+    // Bộ số tự thêm khi app chạy không có server; có server thì ở systems.json.
+    customSystems: [],
     quizLabels: {},
   };
 }
@@ -109,6 +112,13 @@ export function validateProfile(profile) {
     (profile.customVideos || []).some((video) => validateVideo(video).length)
   )
     errors.push("Video không hợp lệ");
+  if (
+    !isList(profile.customSystems || []) ||
+    (profile.customSystems || []).some(
+      (system) => !isObject(system) || validateBosoSystem(system).length,
+    )
+  )
+    errors.push("Bộ số tự thêm không hợp lệ");
   for (const key of ["contentReviews", "quizLabels"])
     if (profile[key] !== undefined && !isObject(profile[key]))
       errors.push("Dữ liệu duyệt nội dung không hợp lệ");

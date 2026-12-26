@@ -576,6 +576,18 @@ test("the review list covers systems, course and technique, and counts approvals
   assert.match(html, /Đã duyệt bởi Anh Tư/);
 });
 
+test("the app only uses relative urls, so it runs under a sub-path", async () => {
+  for (const name of ["app.js", "index.html", "ui/game3d.mjs"]) {
+    const source = await readFile(
+      new URL(`../${name}`, import.meta.url),
+      "utf8",
+    );
+    assert.doesNotMatch(source, /fetch\(\s*["'`]\//, name);
+    assert.doesNotMatch(source, /["'`]\/(api|data|ui|physics)\//, name);
+    assert.doesNotMatch(source, /(src|href)="\//, name);
+  }
+});
+
 test("the old search-page videos and unsourced duplicate systems are gone", async () => {
   const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /youtube\.com\/results/);

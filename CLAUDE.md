@@ -56,11 +56,11 @@ Never mark content as coach-reviewed in the repo: `contentStatus` is draft (no s
 
 ### Persistence
 
-`ui/profile-model.mjs` owns the profile shape (`PROFILE_VERSION` 2, `PROFILE_KEYS`, migration, validation, export/import); add new persisted fields there. Dual-layer: `localStorage` keys `3c-*` plus `PUT /api/profile` to `data/profile.json`; coach-created systems go to `data/systems.json` via `POST /api/systems`; boso content is read-only from `data/boso.json`. `server.mjs` serves an explicit allowlist (`publicPath`) + those two endpoints — a new top-level file or `data/*.json` must be added there; `createAppServer({storageDirectory})` lets tests isolate storage in a tmpdir. There is no DB or migration.
+`ui/profile-model.mjs` owns the profile shape (`PROFILE_VERSION` 2, `PROFILE_KEYS`, migration, validation, export/import); add new persisted fields there. Dual-layer: `localStorage` keys `3c-*` plus `PUT /api/profile` to `data/profile.json`; coach-created systems go to `data/systems.json` via `POST /api/systems`; boso content is read-only from `data/boso.json`. `server.mjs` serves an explicit allowlist (`publicPath`) + those two endpoints — a new top-level file or `data/*.json` must be added there; `createAppServer({storageDirectory})` lets tests isolate storage in a tmpdir. There is no DB or migration. On a static host (GitHub Pages) `api/profile` 404s, `hasServer` becomes false and everything stays in `localStorage`; coach-created systems then live in the profile's `customSystems`.
 
 ### Build
 
-`scripts/build.mjs` is a plain recursive copy into `dist/` (plus Three.js from node_modules). `scripts/verify-build.mjs` walks every import from `dist/app.js` and `dist/ui/coach-worker.mjs` and fails if any module is missing or escapes `dist/` — new source files are picked up automatically, but bare imports fail the build.
+`scripts/build.mjs` is a plain recursive copy into `dist/` (plus Three.js from node_modules). `scripts/verify-build.mjs` walks every import from `dist/app.js` and `dist/ui/coach-worker.mjs` and fails if any module is missing or escapes `dist/` — new source files are picked up automatically, but bare imports fail the build. `.github/workflows/pages.yml` runs the full gate on every push to `main` and deploys `dist/` to GitHub Pages under `/3C/` — keep every URL in the app relative (a test enforces it).
 
 ## Conventions
 
@@ -68,4 +68,4 @@ Never mark content as coach-reviewed in the repo: `contentStatus` is draft (no s
 - Feature work is documented in top-level `*.md` files (e.g. `SPIN-PHYSICS.md`, `DIRECT-CONTACT.md`, `TACTICAL-COACH.md` — newest last), each recording what changed, the physics basis, limits, and verification evidence (test counts, browser logs, `docs/qa/` screenshots). Update the relevant doc when changing a feature.
 - The engine is a simplified coaching model, **not** calibrated to a real table; docs state limits explicitly (no squirt/swerve/massé/3D cushion deformation). Don't claim real-world accuracy in code comments or docs.
 - ESLint intentionally has no style rules; Prettier covers only part of the tree; typecheck covers only `ui/replay-model.mjs` (JSDoc types). Don't widen these gates casually.
-- Current suite: 187 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.
+- Current suite: 189 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.
