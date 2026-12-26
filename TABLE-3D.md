@@ -43,6 +43,8 @@ Mọi đường bi đều từ `runShot` → `simulatePhysicsShot`, không tính
 
 Hai chỗ khác cũng đổi theo: trang "Bàn tập" nay tên là **Đánh tự do**, và ở Plus System số điểm trúng nằm phía trong băng (cả bàn 2D) vì trước đó chồng khít lên số điểm đầu.
 
+Trên mọi cỡ màn hình, thanh nút (Đánh, Thế tiếp) dính ở đáy. Khi xếp dọc, bàn dính ở trên và trang tự cuộn để khung kết quả không bị bàn che (`revealOffset`). Điện thoại xoay ngang thì bàn và bảng điều khiển nằm cạnh nhau.
+
 ## Giới hạn
 
 - Luôn dùng bàn thi đấu của engine v6, vì số của các thế mẫu được kiểm trên bàn đó. Chưa đo theo bàn thật.
@@ -52,7 +54,8 @@ Hai chỗ khác cũng đổi theo: trang "Bàn tập" nay tên là **Đánh tự
 
 ## Kiểm chứng
 
-- `tests/table3d.test.mjs`, 19 test: mọi thế mẫu đánh đúng số thì ghi điểm; mọi thế lật sang ba góc còn lại vẫn đúng; mọi số chọn được đều ra cú đánh; đáp án không lộ trước khi đánh; mọi kiểu tập vẽ được cả khi chưa tải xong dữ liệu.
+- `tests/table3d.test.mjs`, 20 test: mọi thế mẫu đánh đúng số thì ghi điểm; mọi thế lật sang ba góc còn lại vẫn đúng; mọi số chọn được đều ra cú đánh; đáp án không lộ trước khi đánh; mọi kiểu tập vẽ được cả khi chưa tải xong dữ liệu.
 - Bộ sinh thế sau khi tách ra `physics/layouts.mjs` cho lại đúng từng byte `boso.json` và `quiz.json`.
 - Chrome 1280, 1440, 1680, 820 và 390 px: kéo đĩa vàng, kéo bi bằng chuột và cảm ứng, vuốt chỗ trống vẫn cuộn trang, đổi góc nhìn, dùng phím, rời trang rồi quay lại, tắt WebGL. Không lỗi console, không tràn ngang. Chạy bằng bộ dựng hình phần mềm; chưa đo tốc độ trên điện thoại thật.
+- Đã đánh thử ở 390×844, 360×640, 844×390, 820×1180, 1280×720, mỗi cỡ bắt đầu từ ba vị trí cuộn khác nhau: lần nào cũng thấy dòng kết quả sau khi đánh.
 - Ảnh: `docs/qa/table3d-result.jpg`, `docs/qa/table3d-cue-view.jpg`, `docs/qa/table3d-mobile.jpg`.

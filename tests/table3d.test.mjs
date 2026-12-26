@@ -449,3 +449,18 @@ test("weak number reading sends the learner to the 3D table", () => {
   });
   assert.ok(plan.some((item) => item.href === "#ban"));
 });
+
+test("the result scrolls out from under the pinned table and button bar", () => {
+  const phone = { stage: 439, side: false, bar: 60, height: 844 };
+  const at = (top, bottom, patch) =>
+    table3d.revealOffset({ box: { top, bottom }, ...phone, ...patch });
+  // Đang nằm dưới bàn: cuộn ngược lên.
+  assert.equal(at(330, 500), 330 - 451);
+  // Đã thấy trọn thì đứng yên.
+  assert.equal(at(460, 700), 0);
+  // Khuất dưới thanh nút: cuộn vừa đủ, và không đẩy tiêu đề chui vào bàn.
+  assert.equal(at(600, 790), 790 - 772);
+  assert.equal(at(470, 1200), 470 - 451);
+  // Bàn nằm cạnh bảng thì không tính chiều cao của bàn.
+  assert.equal(at(100, 300, { side: true, bar: 0 }), 0);
+});

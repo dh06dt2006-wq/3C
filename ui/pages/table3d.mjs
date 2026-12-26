@@ -483,6 +483,18 @@ export function render(ctx, param) {
   return `<section class="ban"><div class="ban-stage"><div class="ban-canvas" id="banCanvas"><p class="ban-loading" role="status">Đang dựng bàn…</p></div>${tabs(VIEWS, v.view, "view", 'aria-label="Góc nhìn"')}<p class="ban-tip" id="banTip"></p></div><aside class="ban-panel" id="banPanel">${panelHtml(ctx)}</aside></section>`;
 }
 
+/**
+ * Cuộn thêm bao nhiêu px để thấy khung kết quả. Khi xếp dọc, bàn dính ở trên và
+ * thanh nút dính ở dưới nên chỉ còn khoảng giữa hai thứ đó.
+ */
+export function revealOffset({ box, stage, side, bar, height }) {
+  const gap = 12;
+  const top = (side ? 0 : stage) + gap,
+    bottom = height - bar - gap;
+  if (box.top < top) return box.top - top;
+  return box.bottom > bottom ? Math.min(box.bottom - bottom, box.top - top) : 0;
+}
+
 /** Bàn 2D thay thế, cùng các hàm mà trang gọi tới bàn 3D. */
 function flatTable(host, { onBallDrag }) {
   let stop = null,
@@ -633,6 +645,24 @@ export function bind(ctx) {
     panel.querySelector("[data-shoot]").disabled = !chosenShot(ctx).ok;
     paint();
   };
+  const reveal = () => {
+    const box = panel.querySelector(".ban-result")?.getBoundingClientRect();
+    if (!box) return;
+    const stage = canvasHost.closest(".ban-stage").getBoundingClientRect();
+    const actions = panel.querySelector("#banActions");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = revealOffset({
+      box,
+      stage: stage.height,
+      side: box.left >= stage.right,
+      bar:
+        getComputedStyle(actions).position === "sticky"
+          ? actions.offsetHeight
+          : 0,
+      height: innerHeight,
+    });
+    if (top) scrollBy({ top, behavior: calm ? "auto" : "smooth" });
+  };
   const search = () => {
     clearTimeout(timer);
     if (v.mode !== "ngau-nhien" || v.drill) return;
@@ -696,7 +726,9 @@ export function bind(ctx) {
     // Xem mẫu rồi thì đáp án đã lộ, các lần sau chỉ để tập.
     if (!placing) v.counted = true;
     drawPanel();
-    if (v.phase === "xong") paint();
+    if (v.phase !== "xong") return;
+    paint();
+    reveal();
   };
   const shoot = (sample = false) => {
     if (v.phase === "chay" || !table) return;
