@@ -147,12 +147,13 @@ export function gradeQuiz(item, reply, systems, labels) {
   const answer = quizAnswer(item, labels);
   const system = systems.find((s) => s.id === answer.systemId) || null;
   const systemOk = (reply.systemId ?? null) === (answer.systemId ?? null);
-  // Thế không thuộc bộ số nào thì không có phần tính số.
-  const numberOk = system
-    ? systemOk &&
-      Number.isFinite(reply.aim) &&
-      Math.abs(reply.aim - answer.numbers.aim) <= quizTolerance(system) + 1e-9
-    : null;
+  // Thế không thuộc bộ nào, hoặc huấn luyện viên chỉ chọn bộ, thì không chấm số.
+  const numberOk =
+    system && answer.numbers
+      ? systemOk &&
+        Number.isFinite(reply.aim) &&
+        Math.abs(reply.aim - answer.numbers.aim) <= quizTolerance(system) + 1e-9
+      : null;
   return { systemOk, numberOk, answer, system };
 }
 /** Tỷ lệ app trùng ý huấn luyện viên, chỉ tính các thế đã được gắn đáp án. */

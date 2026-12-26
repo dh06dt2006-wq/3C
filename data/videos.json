@@ -6,10 +6,7 @@
       "title": "Bộ nút số 50 đầy đủ, phần 1: điểm trúng băng 3 đến băng 6",
       "channel": "Dzungscor - Carom Billiards",
       "systemId": "bo-50",
-      "lessonIds": [
-        "bo-50-bai-2",
-        "bo-50-bai-6"
-      ],
+      "lessonIds": ["bo-50-bai-2", "bo-50-bai-6"],
       "markers": [
         {
           "seconds": 82,
@@ -38,9 +35,7 @@
       "title": "Bộ 50 tổng hợp và mẹo bắt tia",
       "channel": "Dzungscor - Carom Billiards",
       "systemId": "bo-50",
-      "lessonIds": [
-        "bo-50-bai-3"
-      ],
+      "lessonIds": ["bo-50-bai-3"],
       "markers": [
         {
           "seconds": 47,
@@ -73,9 +68,7 @@
       "title": "Nút số 3 băng Diamond System (Bộ số 50), buổi 1",
       "channel": "Lớp Học Thầy Cò Official",
       "systemId": "bo-50",
-      "lessonIds": [
-        "bo-50-bai-1"
-      ],
+      "lessonIds": ["bo-50-bai-1"],
       "markers": [],
       "checkedAt": "2026-12-26",
       "note": "Tác giả chưa ghi mốc thời gian."
@@ -85,9 +78,7 @@
       "title": "Xác định điểm trúng là tia hay thành băng trong Bộ số 50",
       "channel": "Carom 3C Billiard PASSION",
       "systemId": "bo-50",
-      "lessonIds": [
-        "bo-50-bai-4"
-      ],
+      "lessonIds": ["bo-50-bai-4"],
       "markers": [],
       "checkedAt": "2026-12-26",
       "note": "Tác giả chưa ghi mốc thời gian."
@@ -117,11 +108,7 @@
       "title": "Cách cầm cơ, tư thế đứng và cầu tay",
       "channel": "HT Billiards Channels",
       "systemId": null,
-      "lessonIds": [
-        "tu-the-chan",
-        "tu-the-cau-tay",
-        "tu-the-tay-cam"
-      ],
+      "lessonIds": ["tu-the-chan", "tu-the-cau-tay", "tu-the-tay-cam"],
       "markers": [],
       "checkedAt": "2026-12-26",
       "note": "Tác giả chưa ghi mốc thời gian."
@@ -131,10 +118,7 @@
       "title": "Tư thế đánh, cách cầm cơ và nhắm",
       "channel": "HT Billiards Channels",
       "systemId": null,
-      "lessonIds": [
-        "tu-the-than",
-        "tu-the-mat"
-      ],
+      "lessonIds": ["tu-the-than", "tu-the-mat"],
       "markers": [],
       "checkedAt": "2026-12-26",
       "note": "Tác giả chưa ghi mốc thời gian."
@@ -144,9 +128,7 @@
       "title": "Đặt ép phê 1, 2, 3, 4 cho chuẩn",
       "channel": "Mã Văn Tài Official",
       "systemId": null,
-      "lessonIds": [
-        "bo-50-bai-5"
-      ],
+      "lessonIds": ["bo-50-bai-5"],
       "checkedAt": "2026-12-26",
       "note": "Tiếng Việt, quay trên bàn 3 băng.",
       "markers": []
@@ -156,10 +138,7 @@
       "title": "Ra cơ trọn cú: tăng tốc và đi tiếp qua bi (tiếng Anh)",
       "channel": "DrDaveBilliards",
       "systemId": null,
-      "lessonIds": [
-        "ra-co-thuong",
-        "ra-co-cham"
-      ],
+      "lessonIds": ["ra-co-thuong", "ra-co-cham"],
       "checkedAt": "2026-12-26",
       "note": "Tiếng Anh, quay trên bàn pool. Mốc thời gian lấy từ mô tả của tác giả.",
       "markers": [
@@ -186,35 +165,61 @@
       "title": "Phân biệt cú ngắn và cú dài, đánh bi sống và bi chết (tiếng Hàn)",
       "channel": "밀끌당구tv",
       "systemId": null,
-      "lessonIds": [
-        "ra-co-chet",
-        "ra-co-ngan",
-        "ra-co-cham"
-      ],
+      "lessonIds": ["ra-co-chet", "ra-co-ngan", "ra-co-cham"],
       "checkedAt": "2026-12-26",
-      "note": "Tiếng Hàn, bàn 3 băng.",
-      "markers": []
+      "note": "Tiếng Hàn, bàn 3 băng. Bi sống là bi giữ đà và chạy dài sau khi chạm, bi chết thì chạy ngắn lại. Mốc lấy từ lời thoại tự động.",
+      "markers": [
+        {
+          "seconds": 52,
+          "label": "Đánh nhẹ, cần bi sống: ra cơ ngắn"
+        },
+        {
+          "seconds": 82,
+          "label": "Đánh nhẹ, cần bi chết: đưa cơ dài"
+        },
+        {
+          "seconds": 333,
+          "label": "Đánh có lực, cần bi sống: ra cơ dài và tăng tốc"
+        },
+        {
+          "seconds": 414,
+          "label": "Đánh có lực, cần bi chết: cơ ngắn, hãm gấp"
+        }
+      ]
     },
     {
       "youtubeId": "s73EfqmoAwI",
-      "title": "Tốc độ ra cơ và độ sâu của cơ khi đánh vòng dài quanh bàn (tiếng Hàn)",
+      "title": "Cú nhanh mà ngắn cho đường ép phê ngược quanh bàn (tiếng Hàn)",
       "channel": "초이스연구소",
       "systemId": null,
-      "lessonIds": [
-        "ra-co-nhanh"
-      ],
+      "lessonIds": ["ra-co-nhanh"],
       "checkedAt": "2026-12-26",
-      "note": "Tiếng Hàn, bàn 3 băng.",
-      "markers": []
+      "note": "Tiếng Hàn, bàn 3 băng. Video cũng dạy đánh nhanh mà không gồng, nhưng ra cơ ngắn hơn bài này vì là đường ép phê ngược. Mốc lấy từ lời thoại tự động.",
+      "markers": [
+        {
+          "seconds": 72,
+          "label": "Khi nào nên chọn đường ép phê ngược"
+        },
+        {
+          "seconds": 184,
+          "label": "Lỗi hay gặp: ra cơ quá dài nên mất lực"
+        },
+        {
+          "seconds": 199,
+          "label": "Cú nhẹ, nhanh, không đẩy cơ xa"
+        },
+        {
+          "seconds": 315,
+          "label": "Khi cần ra cơ dài hơn một chút"
+        }
+      ]
     },
     {
       "youtubeId": "VmTcPDxWUWE",
       "title": "Tư thế cơ bản cho 3 băng (tiếng Hàn, phụ đề Việt)",
       "channel": "나랑당구",
       "systemId": null,
-      "lessonIds": [
-        "tu-the-than"
-      ],
+      "lessonIds": ["tu-the-than"],
       "checkedAt": "2026-12-26",
       "note": "Tên video ghi có phụ đề tiếng Việt.",
       "markers": []

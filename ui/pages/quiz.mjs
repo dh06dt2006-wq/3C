@@ -91,7 +91,10 @@ export function submitReply(ctx, reply) {
 function questionTable(ctx, item, answer) {
   const system = systemsOf(ctx).find((s) => s.id === answer?.systemId);
   const orientation = orientationById(answer?.orientation);
-  const marks = system ? numberMarks(system, answer.numbers, orientation) : [];
+  const marks =
+    system && answer.numbers
+      ? numberMarks(system, answer.numbers, orientation)
+      : [];
   return tableSvg({
     balls: item.balls,
     labels: system ? scaleLabels(system, orientation) : [],
@@ -123,7 +126,7 @@ function questionHtml(ctx) {
     const { grade, reply } = last;
     const { answer, system } = grade;
     return `<section class="quiz"><p class="crumb">Thế ${quiz.index + 1}/${quiz.items.length} · ${firstContact(item)}</p>${questionTable(ctx, item, answer)}
-<div class="quiz-result" role="status"><p class="${grade.systemOk ? "is-ok" : "is-wrong"}">${reply.timeout ? "Hết giờ. " : ""}${grade.systemOk ? "Chọn đúng" : "Chưa đúng, đáp án là"}: ${ctx.escape(nameOf(ctx, answer.systemId))}</p>${grade.numberOk === null ? "" : `<p class="${grade.numberOk ? "is-ok" : "is-wrong"}">${grade.numberOk ? "Tính số đúng" : "Tính số chưa đúng"}${Number.isFinite(reply.aim) ? `: bạn chọn ${vi(reply.aim, 1)}` : ""}. Đáp án ${vi(answer.numbers.aim, system.decimals)}, cho phép lệch ${vi(quizTolerance(system), 1)}.</p>`}${system ? equationHtml(system, answer.numbers) : ""}<p>${ctx.escape(answer.why || "")}</p>${answer.byCoach ? '<span class="status-badge is-reviewed">Huấn luyện viên xác nhận</span>' : ""}</div>
+<div class="quiz-result" role="status"><p class="${grade.systemOk ? "is-ok" : "is-wrong"}">${reply.timeout ? "Hết giờ. " : ""}${grade.systemOk ? "Chọn đúng" : "Chưa đúng, đáp án là"}: ${ctx.escape(nameOf(ctx, answer.systemId))}</p>${grade.numberOk === null ? "" : `<p class="${grade.numberOk ? "is-ok" : "is-wrong"}">${grade.numberOk ? "Tính số đúng" : "Tính số chưa đúng"}${Number.isFinite(reply.aim) ? `: bạn chọn ${vi(reply.aim, 1)}` : ""}. Đáp án ${vi(answer.numbers.aim, system.decimals)}, cho phép lệch ${vi(quizTolerance(system), 1)}.</p>`}${system && answer.numbers ? equationHtml(system, answer.numbers) : ""}<p>${ctx.escape(answer.why || "")}</p>${answer.byCoach ? '<span class="status-badge is-reviewed">Bộ số do huấn luyện viên xác nhận</span>' : ""}</div>
 <div class="actions"><button type="button" class="button" id="quizNext">${quiz.index + 1 < quiz.items.length ? "Thế tiếp" : "Xem tổng kết"}</button><button type="button" class="button ghost" id="quizTry">Đánh thử thế này</button></div></section>`;
   }
   const chosen = systemsOf(ctx).find((s) => s.id === quiz.choice);

@@ -66,6 +66,28 @@ export function validateAttempt(attempt) {
   return errors;
 }
 
+/** Tự chấm lệch huấn luyện viên tối đa ngần này mục thì coi là sát. */
+export const MAX_CHECK_GAP = 1;
+/**
+ * Lần tự chấm và lần huấn luyện viên chấm gần nhất của một bài.
+ * `gap` đếm từng mục hai bên chấm khác nhau, không phải hiệu hai tổng.
+ */
+export function checklistGap(attempts, drillId) {
+  const own = (attempts || []).filter(
+    (a) => a.kind === "checklist" && a.drillId === drillId,
+  );
+  const self = own.filter((a) => a.metrics?.by !== "coach").at(-1) || null;
+  const coach = own.filter((a) => a.metrics?.by === "coach").at(-1) || null;
+  const a = self?.metrics.items,
+    b = coach?.metrics.items;
+  const gap =
+    a && b
+      ? a.filter((i) => !b.includes(i)).length +
+        b.filter((i) => !a.includes(i)).length
+      : null;
+  return { self, coach, gap };
+}
+
 /** Điểm từng kỹ năng; dưới 5 kết quả thì `score` là null. */
 export function skillSummary(attempts) {
   return Object.entries(SKILLS).map(([id, name]) => {

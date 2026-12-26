@@ -9,12 +9,14 @@ import {
   youtubeIdFrom,
 } from "../content-model.mjs";
 import {
+  orientationById,
+  runningSide,
   scaleLabels,
   solveSystem,
-  orientationById,
   suggestOrientation,
 } from "../boso-solver.mjs";
 import { localDay } from "../skill-model.mjs";
+import { solveBallFirst } from "../../physics/route.mjs";
 import { tableSvg } from "../table-view.mjs";
 import { badgeHtml, numberMarks, vi } from "./shared.mjs";
 
@@ -67,18 +69,22 @@ function labelHtml(ctx) {
   if (!item) return '<p class="empty-note">Chưa tải được kho thế bi.</p>';
   const labels = ctx.state.quizLabels;
   const label = labels[item.id];
-  const answer = { ...item.answer, ...label };
+  // Chưa gắn thì giấu câu trả lời của app, nếu không tỷ lệ trùng ý vô nghĩa.
+  const answer = label ? { ...item.answer, ...label } : {};
   const usable = systems.filter((s) => s.scales);
   const system = usable.find((s) => s.id === answer.systemId);
   const orientation = orientationById(answer.orientation);
   const agree = coachAgreement(quiz, labels);
   return `<section class="card"><h2>Gắn đáp án của huấn luyện viên</h2><p>Đã gắn ${agree.labeled}/${agree.total} thế. ${agree.rate === null ? "Tỷ lệ trùng ý với app hiện sau thế đầu tiên." : `App trùng ý ${agree.same}/${agree.labeled} thế (${Math.round(agree.rate * 100)}%). Mốc cần đạt là 80% trên 50 thế.`}</p>
-${tableSvg({ balls: item.balls, labels: system ? scaleLabels(system, orientation) : [], marks: system ? numberMarks(system, answer.numbers, orientation) : [], title: `Thế ${item.id}` })}
-<p><b>Thế ${v.quizIndex + 1}/${quiz.length}.</b> ${item.shot.aimPoint ? "Đánh băng trước" : "Chạm bi vàng trước"}. App trả lời: ${ctx.escape(usable.find((s) => s.id === item.answer.systemId)?.name || "Không bộ nào")}${item.answer.numbers ? `, đánh vào ${vi(item.answer.numbers.aim, 1)}` : ""}. ${label ? `Đã gắn bởi ${ctx.escape(label.labeledBy)}.` : "Chưa có đáp án của huấn luyện viên."}</p>
-<form id="labelForm" class="inline-form"><label>Tên người gắn<input name="by" required value="${ctx.escape(v.reviewer)}"/></label><label>Bộ số đúng<select name="systemId">${[...usable.map((s) => [s.id, s.name]), ["none", "Không bộ nào"]].map(([id, name]) => `<option value="${id}"${(answer.systemId || "none") === id ? " selected" : ""}>${ctx.escape(name)}</option>`).join("")}</select></label><label>Điểm trúng, nếu có<input name="arrival" type="number" step="0.5" value="${answer.numbers?.arrival ?? ""}"/></label><button class="button">Lưu và sang thế sau</button></form>
+${tableSvg({ balls: item.balls, labels: system ? scaleLabels(system, orientation) : [], marks: system && answer.numbers ? numberMarks(system, answer.numbers, orientation) : [], title: `Thế ${item.id}` })}
+<p><b>Thế ${v.quizIndex + 1}/${quiz.length}.</b> ${item.shot.aimPoint ? "Đánh băng trước" : "Chạm bi vàng trước"}. ${label ? `Đã gắn bởi ${ctx.escape(label.labeledBy)}. App trả lời: ${ctx.escape(usable.find((s) => s.id === item.answer.systemId)?.name || "Không bộ nào")}${item.answer.numbers ? `, đánh vào ${vi(item.answer.numbers.aim, 1)}` : ""}.` : "Chưa có đáp án của huấn luyện viên. Câu trả lời của app được giấu tới khi bạn lưu."}</p>
+<form id="labelForm" class="inline-form"><label>Tên người gắn<input name="by" required value="${ctx.escape(v.reviewer)}"/></label><label>Bộ số đúng<select name="systemId" required>${label ? "" : '<option value="">Chọn bộ số</option>'}${[...usable.map((s) => [s.id, s.name]), ["none", "Không bộ nào"]].map(([id, name]) => `<option value="${id}"${label && (answer.systemId || "none") === id ? " selected" : ""}>${ctx.escape(name)}</option>`).join("")}</select></label><label>Điểm trúng, nếu có<input name="arrival" type="number" step="0.5" value="${answer.numbers?.arrival ?? ""}"/></label><button class="button">Lưu và sang thế sau</button></form>
 <div class="actions"><button type="button" class="button ghost" data-quiz-step="-1">Thế trước</button><button type="button" class="button ghost" data-quiz-step="1">Thế sau</button></div><p id="labelStatus" role="status"></p></section>`;
 }
-/** Đáp án của huấn luyện viên; giữ số của app khi cùng bộ và cùng điểm trúng. */
+/**
+ * Đáp án của huấn luyện viên; giữ số của app khi cùng bộ và cùng điểm trúng.
+ * Bỏ trống điểm trúng mà khác bộ với app thì chỉ lưu bộ số, không có phần số.
+ */
 export function buildLabel(item, systems, { by, systemId, arrival }) {
   const stamp = { labeledBy: by.trim(), labeledAt: localDay() };
   if (!stamp.labeledBy) return { error: "Cần tên người gắn đáp án" };
@@ -91,24 +97,36 @@ export function buildLabel(item, systems, { by, systemId, arrival }) {
     (!Number.isFinite(arrival) || arrival === answer.numbers.arrival)
   )
     return { label: { ...stamp, systemId, numbers: answer.numbers } };
+  const why = `Đáp án của ${stamp.labeledBy}`;
   if (!Number.isFinite(arrival))
-    return { error: "Nhập điểm trúng để app tính điểm đánh" };
-  const orientation = suggestOrientation(system, item.balls.cue, arrival);
-  const solved = solveSystem({
-    system,
-    origin: item.balls.cue,
-    arrival,
-    orientation,
-  });
+    return { label: { ...stamp, systemId, numbers: null, why } };
+  // Chạm bi trước thì số tính từ chỗ chạm bi, không phải từ vị trí bi chủ.
+  const { shot, balls } = item;
+  const origin = shot.aimPoint ? balls.cue : balls[shot.targetBall];
+  const orientation =
+    answer.systemId === systemId
+      ? orientationById(answer.orientation)
+      : suggestOrientation(system, origin, arrival);
+  const input = { system, arrival, orientation };
+  const solved = shot.aimPoint
+    ? solveSystem({ ...input, origin })
+    : solveBallFirst({
+        ...input,
+        balls,
+        targetBall: shot.targetBall,
+        force: shot.force,
+        ep: Math.abs(shot.english) || 2,
+        spinSide: runningSide(system, orientation) || 1,
+      });
   if (!solved.ok) return { error: solved.reason };
-  const { start, aim } = solved;
+  const { start, aim } = solved.solution || solved;
   return {
     label: {
       ...stamp,
       systemId,
       orientation: orientation.id,
       numbers: { start, aim, arrival },
-      why: `Đáp án của ${stamp.labeledBy}`,
+      why,
     },
   };
 }

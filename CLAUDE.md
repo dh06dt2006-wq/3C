@@ -48,7 +48,7 @@ Each shot simulation runs under a `physicsVersion` (1–6). Version 6 is current
 
 ### Bộ số (diamond systems)
 
-`data/boso.json` is `schemaVersion: 2`, validated by `validateBosoDoc` (`ui/boso-model.mjs`). A computable system declares `scales` for start/aim/arrival in ONE orientation; `ui/boso-solver.mjs` flips the table for the other three and solves cue ball → aim. `read: "ray"` values are read at diamond centres (`DIAMOND_INSET`, 9 cm behind the cushion edge — an assumption), `read: "edge"` at the cushion edge. Examples, free layouts and `data/quiz.json` are generated and pinned by tests (scores, rail order, english side, numbers, no kiss) — a failing example breaks the suite; regenerate instead of hand-editing. See `BOSO-SYSTEMS.md`.
+`data/boso.json` is `schemaVersion: 2`, validated by `validateBosoDoc` (`ui/boso-model.mjs`). A computable system declares `scales` for start/aim/arrival in ONE orientation; `ui/boso-solver.mjs` flips the table for the other three and solves cue ball → aim. `read: "ray"` values are read at diamond centres (`DIAMOND_INSET`, 9 cm behind the cushion edge — an assumption, but 7.8–10 cm moves the aim number by ≤ 0.22; see `PHYSICS-V6.md`), `read: "edge"` at the cushion edge. Examples, free layouts and `data/quiz.json` are generated and pinned by tests (scores, rail order, english side, numbers, no kiss) — a failing example breaks the suite; regenerate instead of hand-editing. See `BOSO-SYSTEMS.md`.
 
 ### Content status
 
@@ -68,4 +68,4 @@ Never mark content as coach-reviewed in the repo: `contentStatus` is draft (no s
 - Feature work is documented in top-level `*.md` files (e.g. `SPIN-PHYSICS.md`, `DIRECT-CONTACT.md`, `TACTICAL-COACH.md` — newest last), each recording what changed, the physics basis, limits, and verification evidence (test counts, browser logs, `docs/qa/` screenshots). Update the relevant doc when changing a feature.
 - The engine is a simplified coaching model, **not** calibrated to a real table; docs state limits explicitly (no squirt/swerve/massé/3D cushion deformation). Don't claim real-world accuracy in code comments or docs.
 - ESLint intentionally has no style rules; Prettier covers only part of the tree; typecheck covers only `ui/replay-model.mjs` (JSDoc types). Don't widen these gates casually.
-- Current suite: 182 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.
+- Current suite: 187 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.

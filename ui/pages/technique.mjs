@@ -1,7 +1,12 @@
 /** Phát lực và tư thế: bài ra cơ, thang lực, ép phê, checklist, video tự quay. */
 import { runShot } from "../../physics/route.mjs";
 import { cuePath, tableSvg } from "../table-view.mjs";
-import { createAttempt, ladderStats } from "../skill-model.mjs";
+import {
+  MAX_CHECK_GAP,
+  checklistGap,
+  createAttempt,
+  ladderStats,
+} from "../skill-model.mjs";
 import { embedUrl } from "../content-model.mjs";
 import { followArt, postureArt, tipArt } from "./technique-art.mjs";
 import {
@@ -35,15 +40,19 @@ const view = (ctx) =>
   });
 
 function checklistHtml(ctx, item) {
-  const saved = ctx.state.attempts.filter((a) => a.drillId === item.id).at(-1);
-  return `<form class="checklist" data-checklist="${item.id}"><fieldset><legend>Tự chấm sau khi tập</legend>${item.checklist
+  const { self, coach, gap } = checklistGap(ctx.state.attempts, item.id);
+  const line = (saved, who) =>
+    saved
+      ? `<p class="hint">${who}: ${saved.metrics.passed}/${saved.metrics.total} mục, ngày ${saved.day.split("-").reverse().join("/")}.</p>`
+      : "";
+  return `<form class="checklist" data-checklist="${item.id}"><fieldset><legend>Chấm sau khi tập</legend>${item.checklist
     .map(
       (text, i) =>
         `<label class="choice"><input type="checkbox" name="muc" value="${i}"/> ${ctx.escape(text)}</label>`,
     )
     .join(
       "",
-    )}</fieldset><label>Tập ở đâu<select name="source"><option value="table">Bàn thật</option><option value="sim">Tập khô, không có bàn</option></select></label><button class="button ghost">Lưu kết quả</button>${saved ? `<p class="hint">Lần gần nhất: ${saved.metrics.passed}/${saved.metrics.total} mục, ngày ${saved.day.split("-").reverse().join("/")}.</p>` : ""}</form>`;
+    )}</fieldset><label>Người chấm<select name="by"><option value="self">Tự chấm</option><option value="coach">Huấn luyện viên chấm</option></select></label><label>Tập ở đâu<select name="source"><option value="table">Bàn thật</option><option value="sim">Tập khô, không có bàn</option></select></label><button class="button ghost">Lưu kết quả</button>${line(self, "Tự chấm gần nhất")}${line(coach, "Huấn luyện viên chấm")}${gap === null ? "" : `<p class="${gap > MAX_CHECK_GAP ? "is-wrong" : "is-ok"}">${gap ? `Hai bên lệch ${gap} mục.` : "Hai bên chấm giống nhau."}</p>`}</form>`;
 }
 const videoBlock = (ctx, item) => {
   const videos = videosFor(ctx, item.id);
@@ -61,8 +70,16 @@ function strokesHtml(ctx) {
     )
     .join("")}</div>`;
 }
+/** Người học tự chấm có sát huấn luyện viên không, tính trên mọi bài tư thế. */
+function gapHtml(ctx) {
+  const items = itemsOf(ctx, "posture");
+  const gaps = items
+    .map((item) => checklistGap(ctx.state.attempts, item.id).gap)
+    .filter((gap) => gap !== null);
+  return `<p class="calc-note">Nhờ huấn luyện viên chấm cùng lượt tập, mỗi người chấm riêng, để biết bạn tự chấm có sát không. ${gaps.length ? `Đã so ${gaps.length}/${items.length} bài, lệch nhiều nhất ${Math.max(...gaps)} mục.` : "Chưa so bài nào."} Mốc cần đạt là lệch tối đa ${MAX_CHECK_GAP} mục mỗi bài.</p>`;
+}
 function postureHtml(ctx) {
-  return `<div class="tech-list">${itemsOf(ctx, "posture")
+  return `${gapHtml(ctx)}<div class="tech-list">${itemsOf(ctx, "posture")
     .map(
       (item) =>
         `<article class="card" id="${item.id}"><div class="tech-head"><h2>${ctx.escape(item.name)}</h2>${badgeHtml(ctx, item)}</div><div class="right-wrong"><figure class="is-right">${postureArt(item.art, true)}<figcaption><b>Đúng.</b> ${ctx.escape(item.right)}</figcaption></figure><figure class="is-false">${postureArt(item.art, false)}<figcaption><b>Sai.</b> ${ctx.escape(item.wrong)}</figcaption></figure></div><dl><dt>Tự kiểm tra</dt><dd>${ctx.escape(item.test)}</dd></dl>${videoBlock(ctx, item)}${checklistHtml(ctx, item)}${sourcesHtml(ctx, item)}</article>`,
@@ -153,7 +170,8 @@ export function bind(ctx) {
         (t) => t.id === form.dataset.checklist,
       );
       const data = new FormData(form);
-      const passed = data.getAll("muc").length,
+      const items = data.getAll("muc").map(Number),
+        passed = items.length,
         total = item.checklist.length;
       ctx.recordAttempt(
         createAttempt({
@@ -161,7 +179,7 @@ export function bind(ctx) {
           skill: item.kind === "stroke" ? "force" : "posture",
           drillId: item.id,
           score: (passed / total) * 100,
-          metrics: { passed, total },
+          metrics: { passed, total, items, by: data.get("by") },
           source: data.get("source"),
         }),
       );

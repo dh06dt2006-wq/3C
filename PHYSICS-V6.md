@@ -34,8 +34,23 @@ Bộ số chỉ dạy được khi bi trong app chạy đúng theo công thức.
 ## Giới hạn
 
 - Hệ số được chỉnh cho **khớp công thức**, chưa đo trên bàn thật. Công thức cũng là xấp xỉ.
-- Tâm nút lấy cách mép băng 9 cm (`DIAMOND_INSET`), đây là giả định. Đo được số thật thì sửa hằng số này rồi chạy lại hiệu chỉnh.
+- Tâm nút lấy cách mép băng 9 cm (`DIAMOND_INSET`), đây là giả định nhưng ít ảnh hưởng, xem mục dưới.
 - Vẫn là mô phỏng phẳng: chưa có squirt, swerve, massé, bi nảy, biến dạng băng. Ba mức "Nhẹ, Vừa, Mạnh" chỉ nhân lực, không mô phỏng kiểu ra cơ.
+
+## Tâm nút cách mép băng bao nhiêu
+
+Không có một số đúng cho mọi bàn. Cơ thủ Murat Tüzül [đo nhiều bàn](https://tv.kozoom.com/en/billiard-carom/news/murat-tuezuel-the-diamonds-in-their-position) và thấy khoảng cách khác nhau theo hãng; ông đề xuất chuẩn 7,8 cm, cho phép lệch 0,5 cm. Bài không ghi số đo từng hãng.
+
+Thử thay hằng số rồi so với 9 cm, trên khoảng 590 tổ hợp vị trí bi chủ và điểm trúng trong vùng chuẩn:
+
+| Khoảng cách | Số đánh đổi nhiều nhất | Mô phỏng lệch công thức nhiều nhất, nhóm chuẩn |
+| --- | --- | --- |
+| 7,0 cm | 0,37 điểm | 2,18 |
+| 7,8 cm | 0,22 điểm | 1,88 |
+| 9,0 cm | mốc so | 1,61 |
+| 10,0 cm | 0,18 điểm | 1,88 |
+
+Từ 7,8 tới 10 cm, số app đưa ra gần như không đổi và mô phỏng vẫn trong mốc 2 điểm, nên không cần đo khoảng cách này trước khi dùng. Độ lệch riêng của từng bàn (nỉ, băng, độ ẩm) vẫn phải đo bằng cú mốc ở `#calc`.
 
 ## Khi đổi hệ số
 

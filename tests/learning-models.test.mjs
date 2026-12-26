@@ -5,6 +5,7 @@ import { checkVideos } from "../scripts/check-videos.mjs";
 import {
   MIN_RESULTS,
   addDays,
+  checklistGap,
   createAttempt,
   dailyPlan,
   dueReviews,
@@ -413,6 +414,25 @@ test("a coach label replaces the app answer and drives the agreement rate", () =
     rate: 0.5,
   });
   assert.equal(coachAgreement(quiz.items).rate, null);
+});
+
+test("checklist gap uses the latest rating of each side and skips old records", () => {
+  const rate = (metrics) =>
+    createAttempt({
+      kind: "checklist",
+      skill: "posture",
+      drillId: "x",
+      score: 1,
+      metrics,
+    });
+  // Kết quả lưu từ bản trước không ghi từng mục nên chưa so được.
+  const old = rate({ passed: 2, total: 3 });
+  const coach = rate({ passed: 1, total: 3, items: [2], by: "coach" });
+  assert.equal(checklistGap([old, coach], "x").gap, null);
+  assert.equal(checklistGap([old, coach], "x").self, old);
+  const self = rate({ passed: 2, total: 3, items: [1, 2], by: "self" });
+  assert.equal(checklistGap([old, coach, self], "x").gap, 1);
+  assert.equal(checklistGap([old, coach, self], "y").gap, null);
 });
 
 test("search finds systems, lessons and technique, with or without accents", () => {

@@ -468,12 +468,98 @@ test("coach labels keep the app numbers or recompute them", () => {
     build({ systemId: "bo-50" }).label.numbers,
     item.answer.numbers,
   );
-  assert.match(build({ systemId: "plus-system" }).error, /Nhập điểm trúng/);
+  // Khác bộ mà bỏ trống điểm trúng: lưu bộ số, không báo lỗi làm lộ đáp án app.
+  const systemOnly = build({ systemId: "plus-system" }).label;
+  assert.equal(systemOnly.systemId, "plus-system");
+  assert.equal(systemOnly.numbers, null);
   const other = build({ systemId: "bo-50", arrival: 15 });
   assert.equal(other.label.numbers.arrival, 15);
   assert.ok(
     Math.abs(other.label.numbers.start - other.label.numbers.aim - 15) < 1e-6,
   );
+});
+
+test("a coach label on a ball-first layout starts from the contact point", () => {
+  const ballFirst = quizItems.filter(
+    (i) => i.answer.systemId && !i.shot.aimPoint,
+  );
+  assert.ok(ballFirst.length >= 10);
+  for (const item of ballFirst.slice(0, 8)) {
+    const { numbers, systemId } = item.answer;
+    // Nhích điểm trúng một chút để app phải tính lại thay vì chép số cũ.
+    const { label, error } = manage.buildLabel(item, boso.systems, {
+      by: "Tư",
+      systemId,
+      arrival: numbers.arrival + 0.001,
+    });
+    assert.equal(error, undefined, item.id);
+    assert.ok(Math.abs(label.numbers.aim - numbers.aim) < 1, item.id);
+  }
+});
+
+test("the label form hides the app answer until the coach has saved one", () => {
+  const ctx = makeContext();
+  const item = quizItems.findIndex((i) => i.answer.systemId === "bo-50");
+  manage.render(ctx, "dap-an");
+  ctx.state.manage.quizIndex = item;
+  const blind = manage.render(ctx, "dap-an");
+  assert.doesNotMatch(blind, /App trả lời/);
+  assert.match(blind, /<option value="">Chọn bộ số<\/option>/);
+  assert.doesNotMatch(blind, / selected/);
+  assert.match(blind, /name="arrival"[^>]*value=""/);
+  ctx.state.quizLabels = {
+    [quizItems[item].id]: manage.buildLabel(quizItems[item], boso.systems, {
+      by: "Tư",
+      systemId: "plus-system",
+      arrival: NaN,
+    }).label,
+  };
+  const labeled = manage.render(ctx, "dap-an");
+  assert.match(labeled, /App trả lời: Bộ/);
+  assert.match(labeled, /value="plus-system" selected/);
+});
+
+test("a system-only label is graded on the system alone", () => {
+  const item = quizItems.find((i) => i.answer.systemId === "bo-50");
+  const { label } = manage.buildLabel(item, boso.systems, {
+    by: "Tư",
+    systemId: "plus-system",
+    arrival: NaN,
+  });
+  const ctx = makeContext({ quizLabels: { [item.id]: label } });
+  ctx.state.quiz = { items: [item], index: 0, replies: [], shown: false };
+  quizPage.submitReply(ctx, { systemId: "plus-system" });
+  const [reply] = ctx.state.quiz.replies;
+  assert.deepEqual([reply.grade.systemOk, reply.grade.numberOk], [true, null]);
+  assert.match(quizPage.render(ctx), /huấn luyện viên xác nhận/);
+  ctx.state.quiz.index = 1;
+  assert.match(quizPage.render(ctx), /Chọn đúng bộ 1\/1/);
+});
+
+test("posture page compares self rating with the coach rating item by item", () => {
+  const item = techniques.find((t) => t.kind === "posture");
+  const rate = (by, items) =>
+    createAttempt({
+      kind: "checklist",
+      skill: "posture",
+      drillId: item.id,
+      score: 100,
+      metrics: {
+        passed: items.length,
+        total: item.checklist.length,
+        items,
+        by,
+      },
+      source: "table",
+    });
+  const page = (attempts) =>
+    technique.render(makeContext({ attempts }), "tu-the");
+  assert.match(page([rate("self", [0, 1])]), /Chưa so bài nào/);
+  const same = page([rate("self", [0, 1]), rate("coach", [0, 1])]);
+  assert.match(same, /Đã so 1\/6 bài, lệch nhiều nhất 0 mục/);
+  // Cùng tổng 1 mục nhưng khác mục thì vẫn là lệch 2.
+  const crossed = page([rate("self", [0]), rate("coach", [1])]);
+  assert.match(crossed, /class="is-wrong">Hai bên lệch 2 mục/);
 });
 
 test("the review list covers systems, course and technique, and counts approvals", () => {
