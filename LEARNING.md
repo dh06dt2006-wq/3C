@@ -42,7 +42,7 @@ Chỉ nghe trên máy này (`127.0.0.1`). Muốn thử trên điện thoại cù
 
 ## Bản chạy trên GitHub Pages
 
-`.github/workflows/pages.yml` chạy đủ test, lint, typecheck, format và build mỗi khi `main` thay đổi; đạt hết mới đưa `dist/` lên `https://dh06dt2006-wq.github.io/3C/`. Phải bật một lần trong repo: Settings → Pages → Source: GitHub Actions.
+`.github/workflows/pages.yml` chạy đủ test, lint, typecheck, format và build mỗi khi `main` thay đổi; đạt hết mới đưa `dist/` lên `https://dh06dt2006-wq.github.io/3C/`. Pages đã bật ngày 26/12/2026 (Settings → Pages → Source: GitHub Actions); repo khác muốn dùng workflow này thì phải bật tương tự.
 
 Trên Pages không có server nên khác bản chạy trên máy:
 
