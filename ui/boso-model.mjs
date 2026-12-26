@@ -7,7 +7,7 @@
  * @typedef {{x:number,y:number}} Point
  * @typedef {{rail:string,position:number,value:string,roleId:string}} RailLabel
  * @typedef {{kind:'value'|'operator'|'result',roleId?:string,op?:string}} FormulaToken
- * @typedef {{systems:Array<Object>,lessons:Array<Object>}} BosoDoc
+ * @typedef {{systems:Array<Object>,lessons:Array<Object>,courses:Array<Object>,layouts:Array<Object>}} BosoDoc
  */
 
 export const RAILS = {
@@ -57,13 +57,11 @@ export function parseRailValue(text) {
 }
 
 /**
- * Evaluate a formula template. Classic boso templates are one equation,
- * e.g. `start − aim = arrival` (0-3-6) or `start − arrival = 50` (System 50).
- * Tokens: {kind:'value'|'result', roleId} and {kind:'operator', op}.
- * Values resolve from `values` (roleId → number | numeric string like "6½").
- * Exactly one token may be missing (the one to solve for) and it must sit
- * alone on its side of "=" (or as the only term after the last operator of
- * its side). Returns {ok:true, result, solved?} or {ok:false, error}.
+ * Evaluate a one-equation formula template, e.g. `start − aim = arrival`.
+ * Tokens: {kind:'value'|'result', roleId} and {kind:'operator', op}; operators
+ * apply left to right. Values resolve from `values` (roleId → number | "6½").
+ * Exactly one token may be missing, in any position; it is solved for.
+ * Returns {ok:true, result, solved?} or {ok:false, error}.
  * @param {FormulaToken[]} template
  */
 export function evaluateFormulaTemplate(template, values = {}) {
@@ -77,131 +75,70 @@ export function evaluateFormulaTemplate(template, values = {}) {
   const ops = normalized
     .filter((token) => token.kind === "operator")
     .map((token) => token.op);
-  const supported = ["+", "-", "×", "÷", "="];
-  if (ops.some((op) => !supported.includes(op)))
+  if (ops.some((op) => !["+", "-", "×", "÷", "="].includes(op)))
     return { ok: false, error: "Toán tử không hỗ trợ" };
   if (ops.filter((op) => op === "=").length > 1)
     return { ok: false, error: "Công thức chỉ có một dấu =" };
-  // Split into two sides at "=".
-  const sides = [[]];
-  for (const token of normalized) {
-    if (token.kind === "operator" && token.op === "=") sides.push([]);
-    else sides.at(-1).push(token);
-  }
-  if (sides.length !== 2) return { ok: false, error: "Công thức thiếu dấu =" };
   const resolve = (token) => {
-    // A token with an inline value (e.g. the fixed "50" in System 50) is a
-    // constant; otherwise it resolves from `values` by roleId.
-    if (token.value !== undefined) {
-      const fixed = parseRailValue(String(token.value));
-      return Number.isFinite(fixed) ? fixed : null;
-    }
-    const raw = values[token.roleId];
+    // Hằng số nằm ngay trong công thức có `value`; còn lại lấy theo vai trò.
+    const raw = token.value !== undefined ? token.value : values[token.roleId];
     const num =
       typeof raw === "number" ? raw : parseRailValue(String(raw ?? ""));
     return Number.isFinite(num) ? num : null;
   };
-  const fold = (tokens) => {
-    // Returns {value} when all operands known, or {unknownAt, pendingOp}
-    // where pendingOp is the operator directly before the unknown operand.
-    let total = null;
-    let pendingOp = "+";
-    for (const token of tokens) {
-      if (token.kind === "operator") {
-        pendingOp = token.op;
-        continue;
-      }
-      const num = resolve(token);
-      if (num === null) return { unknownAt: token, pendingOp, known: total };
-      total = total === null ? num : apply(total, pendingOp, num);
-      pendingOp = "+";
+  // Mỗi vế là danh sách {op, token, value}; phần tử đầu coi như cộng.
+  const sides = [[]];
+  let op = "+";
+  for (const token of normalized) {
+    if (token.kind === "operator") {
+      if (token.op === "=") {
+        sides.push([]);
+        op = "+";
+      } else op = token.op;
+      continue;
     }
-    return { value: total };
-  };
-  const missing = normalized.filter(
-    (token) =>
-      (token.kind === "value" || token.kind === "result") &&
-      resolve(token) === null,
-  );
+    sides.at(-1).push({ op, token, value: resolve(token) });
+    op = "+";
+  }
+  if (sides.length !== 2) return { ok: false, error: "Công thức thiếu dấu =" };
+  const missing = sides.flat().filter((term) => term.value === null);
   if (missing.length > 1)
     return { ok: false, error: `Còn ${missing.length} giá trị chưa điền` };
-  const [leftTokens, rightTokens] = sides;
+  const fold = (terms) =>
+    terms.reduce((total, term) => apply(total, term.op, term.value), 0);
   if (missing.length === 0) {
-    const left = fold(leftTokens);
-    const right = fold(rightTokens);
-    const resultToken = normalized.find((token) => token.kind === "result");
-    const value = resultToken
-      ? leftTokens.includes(resultToken)
-        ? left.value
-        : right.value
-      : (right.value ?? left.value);
-    return { ok: true, result: value };
+    const holder = sides.find((side) =>
+      side.some((term) => term.token.kind === "result"),
+    );
+    return { ok: true, result: fold(holder || sides[1]) };
   }
-  const unknownToken = missing[0];
-  const sideIndex = leftTokens.includes(unknownToken) ? 0 : 1;
-  const ownSide = sideIndex === 0 ? leftTokens : rightTokens;
-  const otherSide = sideIndex === 0 ? rightTokens : leftTokens;
-  const own = fold(ownSide);
-  const other = fold(otherSide);
-  if (!own.unknownAt || other.value === null)
-    return { ok: false, error: "Thiếu giá trị đầu vào" };
-  if (!["+", "-", "×", "÷"].includes(own.pendingOp))
-    return { ok: false, error: "Vị trí giá trị cần tính chưa được hỗ trợ" };
-  // Equation: (own.known ?? 0) OP x = other.value  →  solve for x.
-  // For a lone unknown with pendingOp "+": x = other.value.
-  const op = own.pendingOp;
-  const known =
-    own.unknownAt === ownSide[0] && own.known === null ? null : own.known;
-  let result;
-  if (known === null) {
-    if (sideIndex === 0) result = other.value;
-    else if (op === "+") result = other.value;
-    else if (op === "-") result = -other.value;
-    else if (op === "×") result = other.value;
-    else if (op === "÷") result = 1 / other.value;
-    else result = other.value;
-  } else if (sideIndex === 0) {
-    // known OP x = other
-    result =
-      op === "+"
-        ? other.value - known
-        : op === "-"
-          ? known - other.value
-          : op === "×"
-            ? other.value / known
-            : known / other.value;
-  } else {
-    // other = known OP x  →  x = inverse
-    result =
-      op === "+"
-        ? other.value - known
-        : op === "-"
-          ? other.value + known
-          : op === "×"
-            ? other.value / known
-            : known / other.value;
-  }
-  return { ok: true, result, solved: unknownToken.roleId };
+  const own = sides.find((side) => side.includes(missing[0]));
+  const at = own.indexOf(missing[0]);
+  // Gỡ các phép tính đứng sau ẩn số, rồi đảo phép tính ngay trước nó.
+  let target = fold(sides.find((side) => side !== own));
+  for (const term of own.slice(at + 1).reverse())
+    target = apply(target, INVERSE[term.op], term.value);
+  const known = fold(own.slice(0, at));
+  const result =
+    at === 0 || missing[0].op === "+"
+      ? target - known
+      : missing[0].op === "-"
+        ? known - target
+        : missing[0].op === "×"
+          ? target / known
+          : known / target;
+  if (!Number.isFinite(result))
+    return { ok: false, error: "Không chia được cho 0" };
+  return { ok: true, result, solved: missing[0].token.roleId };
 }
+const INVERSE = { "+": "-", "-": "+", "×": "÷", "÷": "×" };
 
 function apply(total, op, value) {
   if (op === "+") return total + value;
   if (op === "-") return total - value;
   if (op === "×") return total * value;
-  if (op === "÷") return total / value;
-  return value;
+  return total / value;
 }
-/** Find the aim coordinate for a role + value on a system's rail labels. */
-export function aimPointFromLabels(labels, roleId, value) {
-  const target = Number(value);
-  const candidates = (labels || []).filter(
-    (label) =>
-      (label.roleId ?? label.role) === roleId && Number(label.value) === target,
-  );
-  if (!candidates.length) return null;
-  return railToPoint(candidates[0].rail, candidates[0].position);
-}
-
 /** Merge boso systems into SYSTEMS without overwriting existing ids. */
 export function mergeBosoSystems(existing, bosoSystems) {
   const known = new Set((existing || []).map((system) => system.id));
@@ -234,7 +171,7 @@ export function sortSystemsByDifficulty(systems) {
 export function validateBosoDoc(doc) {
   const errors = [];
   if (!doc || typeof doc !== "object") return ["File boso không hợp lệ"];
-  if (doc.schemaVersion !== 1) errors.push("schemaVersion phải là 1");
+  if (doc.schemaVersion !== 2) errors.push("schemaVersion phải là 2");
   const systemIds = new Set();
   for (const system of doc.systems || []) {
     const systemErrors = validateBosoSystem(system);
@@ -250,10 +187,94 @@ export function validateBosoDoc(doc) {
     if (lesson?.systemId && !systemIds.has(lesson.systemId))
       errors.push(`${lesson.id}: systemId không tồn tại`);
   }
+  const systemById = new Map((doc.systems || []).map((s) => [s.id, s]));
+  for (const course of doc.courses || [])
+    errors.push(
+      ...validateCourse(course, systemById.get(course?.systemId)).map(
+        (e) => `${course?.id || "?"}: ${e}`,
+      ),
+    );
+  for (const layout of doc.layouts || [])
+    errors.push(
+      ...validateBosoExample(layout).map((e) => `${layout?.id || "?"}: ${e}`),
+    );
+  return errors;
+}
+
+/** Giáo trình: mỗi bài đủ năm bước hiểu, xem, tính, đánh thử, ghi kết quả. */
+export function validateCourse(course, system) {
+  const errors = [];
+  if (!system) return ["Bộ số của giáo trình không tồn tại"];
+  if (!course.sources?.length) errors.push("Thiếu nguồn");
+  for (const lesson of course.lessons || []) {
+    const at = lesson.id || "?";
+    if (!lesson.title?.trim() || !lesson.goal?.trim())
+      errors.push(`${at}: thiếu tên hoặc mục tiêu`);
+    if (!lesson.learn?.length) errors.push(`${at}: thiếu phần lý thuyết`);
+    if (!lesson.compute?.length) errors.push(`${at}: thiếu câu tính`);
+    for (const question of lesson.compute || [])
+      if (!question.ask?.trim() || !Number.isFinite(question.answer))
+        errors.push(`${at}: câu tính thiếu đề hoặc đáp án`);
+    if (!lesson.play?.length) errors.push(`${at}: thiếu thế bi đánh thử`);
+    for (const index of lesson.play || [])
+      if (!system.examples?.[index])
+        errors.push(`${at}: thế bi ${index} không tồn tại`);
+    if (!lesson.record?.trim()) errors.push(`${at}: thiếu phần ghi kết quả`);
+  }
+  if (!course.lessons?.length) errors.push("Chưa có bài học");
   return errors;
 }
 
 const ROLE_PATTERN = /^[a-zA-Z][a-zA-Z0-9-]*$/;
+
+const onRail = (rail, position) =>
+  Number.isFinite(position) && position >= 0 && position <= railMax(rail);
+/** Bộ số có thang phải đủ ba vai trò, đường băng, điều kiện, sai số và nguồn. */
+function validateScales(system) {
+  const errors = [];
+  for (const role of ["start", "aim", "arrival"]) {
+    const segments = system.scales[role];
+    if (!segments?.length) errors.push(`Thiếu thang ${role}`);
+    for (const s of segments || []) {
+      if (!RAILS[s?.rail]) errors.push(`Rail không hợp lệ: ${s?.rail}`);
+      else if (!onRail(s.rail, s.from) || !onRail(s.rail, s.to))
+        errors.push(`Thang ${role} vượt ngoài ${s.rail}`);
+      if (s?.from === s?.to) errors.push(`Thang ${role} chỉ có một nút`);
+      if (!["ray", "edge"].includes(s?.read))
+        errors.push(`Thang ${role} thiếu cách đọc`);
+      if (!Number.isFinite(s?.value) || !s?.step || !Number.isFinite(s.step))
+        errors.push(`Thang ${role} thiếu giá trị hoặc bước`);
+    }
+  }
+  if (
+    !Array.isArray(system.route) ||
+    system.route.length !== 3 ||
+    system.route.some((rail) => !RAILS[rail])
+  )
+    errors.push("Thiếu thứ tự ba băng");
+  const { fit, near, aim } = system.tolerance || {};
+  if (!(aim > 0 && fit > 0 && near >= fit)) errors.push("Thiếu mức sai số");
+  const { conditions } = system;
+  if (
+    conditions?.runningSide &&
+    !["left", "right"].includes(conditions.runningSide)
+  )
+    errors.push("Bên ép phê không hợp lệ");
+  for (const table of system.corrections || []) {
+    const points = table?.points || [];
+    if (
+      points.length < 2 ||
+      points.some(
+        (p, index) =>
+          !p.every(Number.isFinite) || (index && p[0] <= points[index - 1][0]),
+      )
+    )
+      errors.push("Bảng sai số phải có mốc tăng dần");
+    if (!system.sources?.[table?.source])
+      errors.push("Bảng sai số thiếu nguồn");
+  }
+  return errors;
+}
 
 export function validateBosoSystem(system) {
   const errors = [];
@@ -262,17 +283,11 @@ export function validateBosoSystem(system) {
   if (!/^\d+\.\d+\.\d+$/.test(system?.version || ""))
     errors.push("version phải theo semver");
   if (!system?.name?.trim()) errors.push("Thiếu tên hệ thống");
-  if (!Array.isArray(system?.railLabels) || !system.railLabels.length) {
-    errors.push("Thiếu railLabels");
-    return errors;
-  }
-  for (const label of system.railLabels) {
+  if (system?.scales) errors.push(...validateScales(system));
+  else if (!system?.railLabels?.length) errors.push("Thiếu thang số");
+  for (const label of system?.railLabels || []) {
     if (!RAILS[label?.rail]) errors.push(`Rail không hợp lệ: ${label?.rail}`);
-    else if (
-      !Number.isFinite(label.position) ||
-      label.position < 0 ||
-      label.position > railMax(label.rail)
-    )
+    else if (!onRail(label.rail, label.position))
       errors.push(`Position ngoài khoảng trên ${label.rail}`);
     if (parseRailValue(String(label?.value ?? "")) === null)
       errors.push(`Giá trị không hợp lệ: ${label?.value}`);
@@ -291,6 +306,9 @@ export function validateBosoSystem(system) {
     .map((token) => token.op);
   if (ops.some((op) => !["+", "-", "−", "×", "÷", "="].includes(op)))
     errors.push("Toán tử không hỗ trợ");
+  for (const source of system?.sources || [])
+    if (!source?.title?.trim() || !/^https?:\/\//.test(source?.url || ""))
+      errors.push("Nguồn cần tên và đường dẫn");
   const english = system?.english;
   if (
     english &&
@@ -323,9 +341,7 @@ export function validateBosoExample(example) {
     )
       errors.push(`Bi ${id} ngoài mặt bàn`);
   }
-  if (
-    !["cue", "one", "two"].filter((id) => example?.balls?.[id]).every(Boolean)
-  )
+  if (!example?.balls?.cue || !example?.balls?.one)
     errors.push("Ví dụ thiếu bi");
   if (
     example?.shot &&

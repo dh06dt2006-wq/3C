@@ -21,3 +21,9 @@ Browser: thế mặc định tìm 32 cú ghi điểm; áp dụng phương án l�
 ## Giới hạn
 
 Đây là trợ lý tìm kiếm bằng engine hiện tại, chưa có giải thích ngôn ngữ tự nhiên từ LLM. Chưa hiệu chuẩn bàn thực tế; không bảo đảm gợi ý thành công ngoài đời. Tìm kiếm hữu hạn có thể bỏ sót lời giải tốt hơn; cú tiếp mới thử nhanh 20 cấu hình, chưa duyệt toàn bộ chuỗi nhiều lượt. Chưa kiểm chứng hiệu năng/cảm ứng trên iPhone/iPad thật.
+
+## Cập nhật theo engine bản 6
+
+Cú tiếp nay thử 20 cấu hình ở lực 85 với ép phê trái và phải 3 nấc, thay cho lực 60 và 90 không ép phê. Trên 60 thế ngẫu nhiên, bộ thử mới tìm được cú tiếp ở 32 thế, bộ cũ 21 thế, cùng thời gian chạy.
+
+`assertPlayableLayout` và `stability` được tách ra để bảng "Thế này dùng bộ nào?" dùng chung, xem [LEARNING.md](LEARNING.md). Trợ lý này vẫn xếp hạng theo khả năng ghi điểm, không gắn tên bộ số.

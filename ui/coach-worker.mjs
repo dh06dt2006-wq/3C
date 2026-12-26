@@ -1,12 +1,14 @@
 import { analyzePosition } from "../physics/coach.mjs";
+import { advisePosition } from "../physics/system-advisor.mjs";
 self.onmessage = ({ data }) => {
+  const onProgress = (progress) =>
+    self.postMessage({ type: "progress", ...progress });
   try {
-    const result = analyzePosition({
-      ...data,
-      limit: 48,
-      onProgress: (progress) =>
-        self.postMessage({ type: "progress", ...progress }),
-    });
+    const { type, ...context } = data;
+    const result =
+      type === "advise"
+        ? advisePosition({ ...context, onProgress })
+        : analyzePosition({ ...context, limit: 48, onProgress });
     self.postMessage({ type: "result", result });
   } catch {
     self.postMessage({

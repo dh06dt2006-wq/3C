@@ -8,7 +8,7 @@ export const WORLD_PHYSICS = {
 export const MAX_CUT_ANGLE = (Math.asin(0.95) * 180) / Math.PI;
 export const CURRENT_SHOT = {
   powerScale: 100,
-  physicsVersion: 5,
+  physicsVersion: 6,
   metersPerUnit: TABLE_WORLD.width,
   runToRest: true,
 };

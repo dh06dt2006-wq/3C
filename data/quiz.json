@@ -1,0 +1,1950 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "the-01",
+   "balls": {
+    "cue": {
+     "x": 63.6,
+     "y": 80.7
+    },
+    "one": {
+     "x": 42,
+     "y": 72.1
+    },
+    "two": {
+     "x": 46.1,
+     "y": 77.6
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 27.8,
+     "y": 0
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 40,
+     "aim": 20,
+     "arrival": 20
+    },
+    "orientation": "ngang",
+    "why": "40 − 20 = 20, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-02",
+   "balls": {
+    "cue": {
+     "x": 86.6,
+     "y": 42.3
+    },
+    "one": {
+     "x": 69,
+     "y": 18.1
+    },
+    "two": {
+     "x": 70.2,
+     "y": 27
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 31.1,
+     "y": 100
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 60,
+     "aim": 20,
+     "arrival": 40
+    },
+    "orientation": "cheo",
+    "why": "60 − 20 = 40, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-03",
+   "balls": {
+    "cue": {
+     "x": 15.4,
+     "y": 15
+    },
+    "one": {
+     "x": 15.9,
+     "y": 26.9
+    },
+    "two": {
+     "x": 4.3,
+     "y": 87.8
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 53.1,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 48,
+     "aim": 38,
+     "arrival": 10
+    },
+    "orientation": "doc",
+    "why": "48 − 38 = 10, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-04",
+   "balls": {
+    "cue": {
+     "x": 39.4,
+     "y": 26.2
+    },
+    "one": {
+     "x": 25.5,
+     "y": 72
+    },
+    "two": {
+     "x": 17,
+     "y": 69.2
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 72.2,
+     "y": 100
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 40,
+     "aim": 20,
+     "arrival": 20
+    },
+    "orientation": "doc",
+    "why": "40 − 20 = 20, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-05",
+   "balls": {
+    "cue": {
+     "x": 14.7,
+     "y": 93.3
+    },
+    "one": {
+     "x": 20.8,
+     "y": 61.6
+    },
+    "two": {
+     "x": 37.9,
+     "y": 71.5
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -52.6,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 52,
+     "aim": 22,
+     "arrival": 30
+    },
+    "orientation": "goc",
+    "why": "52 − 22 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-06",
+   "balls": {
+    "cue": {
+     "x": 66.7,
+     "y": 18.7
+    },
+    "one": {
+     "x": 30.1,
+     "y": 29.1
+    },
+    "two": {
+     "x": 31.3,
+     "y": 54.8
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 39.6,
+     "y": 100
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 40,
+     "aim": 30,
+     "arrival": 10
+    },
+    "orientation": "cheo",
+    "why": "40 − 30 = 10, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-07",
+   "balls": {
+    "cue": {
+     "x": 79.1,
+     "y": 65
+    },
+    "one": {
+     "x": 72.9,
+     "y": 46.3
+    },
+    "two": {
+     "x": 65.7,
+     "y": 80.9
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 61.2,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 57,
+     "aim": 17,
+     "arrival": 40
+    },
+    "orientation": "ngang",
+    "why": "57 − 17 = 40, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-08",
+   "balls": {
+    "cue": {
+     "x": 67.8,
+     "y": 70.9
+    },
+    "one": {
+     "x": 87.4,
+     "y": 27
+    },
+    "two": {
+     "x": 85.9,
+     "y": 36
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 28.5,
+     "y": 0
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 45,
+     "aim": 20,
+     "arrival": 25
+    },
+    "orientation": "ngang",
+    "why": "45 − 20 = 25, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-09",
+   "balls": {
+    "cue": {
+     "x": 34.2,
+     "y": 6.4
+    },
+    "one": {
+     "x": 38.4,
+     "y": 31.2
+    },
+    "two": {
+     "x": 11.8,
+     "y": 59.1
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 57.5,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 42,
+     "aim": 12,
+     "arrival": 30
+    },
+    "orientation": "doc",
+    "why": "42 − 12 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-10",
+   "balls": {
+    "cue": {
+     "x": 90.1,
+     "y": 11.8
+    },
+    "one": {
+     "x": 80.9,
+     "y": 49.2
+    },
+    "two": {
+     "x": 94.3,
+     "y": 60.2
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -49.2,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 59,
+     "aim": 18,
+     "arrival": 41
+    },
+    "orientation": "cheo",
+    "why": "59 − 18 = 41, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-11",
+   "balls": {
+    "cue": {
+     "x": 20.4,
+     "y": 73.7
+    },
+    "one": {
+     "x": 22,
+     "y": 37.4
+    },
+    "two": {
+     "x": 79.2,
+     "y": 89.5
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -47.1,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 53,
+     "aim": 43,
+     "arrival": 10
+    },
+    "orientation": "goc",
+    "why": "53 − 43 = 10, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-12",
+   "balls": {
+    "cue": {
+     "x": 31,
+     "y": 73
+    },
+    "one": {
+     "x": 26.2,
+     "y": 43.4
+    },
+    "two": {
+     "x": 17.9,
+     "y": 51.2
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 71.5,
+     "y": 0
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 45,
+     "aim": 20,
+     "arrival": 25
+    },
+    "orientation": "goc",
+    "why": "45 − 20 = 25, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-13",
+   "balls": {
+    "cue": {
+     "x": 91.2,
+     "y": 61.5
+    },
+    "one": {
+     "x": 56,
+     "y": 82.2
+    },
+    "two": {
+     "x": 54.2,
+     "y": 91.3
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 36.8,
+     "y": 0
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 60,
+     "aim": 25,
+     "arrival": 35
+    },
+    "orientation": "ngang",
+    "why": "60 − 25 = 35, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-14",
+   "balls": {
+    "cue": {
+     "x": 72,
+     "y": 41.4
+    },
+    "one": {
+     "x": 66.7,
+     "y": 59.3
+    },
+    "two": {
+     "x": 93.2,
+     "y": 58.5
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -64.5,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 53,
+     "aim": 23,
+     "arrival": 30
+    },
+    "orientation": "cheo",
+    "why": "53 − 23 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-15",
+   "balls": {
+    "cue": {
+     "x": 13.9,
+     "y": 8.4
+    },
+    "one": {
+     "x": 25.9,
+     "y": 43.1
+    },
+    "two": {
+     "x": 15,
+     "y": 52.7
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 68.2,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 51,
+     "aim": 21,
+     "arrival": 30
+    },
+    "orientation": "doc",
+    "why": "51 − 21 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-16",
+   "balls": {
+    "cue": {
+     "x": 23.1,
+     "y": 30.1
+    },
+    "one": {
+     "x": 26.4,
+     "y": 44.7
+    },
+    "two": {
+     "x": 18.8,
+     "y": 91.5
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 58.7,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 51,
+     "aim": 21,
+     "arrival": 30
+    },
+    "orientation": "doc",
+    "why": "51 − 21 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-17",
+   "balls": {
+    "cue": {
+     "x": 23,
+     "y": 67.8
+    },
+    "one": {
+     "x": 29.5,
+     "y": 36.6
+    },
+    "two": {
+     "x": 6.9,
+     "y": 21.9
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -52.6,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 57,
+     "aim": 27,
+     "arrival": 30
+    },
+    "orientation": "goc",
+    "why": "57 − 27 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-18",
+   "balls": {
+    "cue": {
+     "x": 81.3,
+     "y": 22.8
+    },
+    "one": {
+     "x": 64.3,
+     "y": 27.6
+    },
+    "two": {
+     "x": 70.7,
+     "y": 26.8
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 23.5,
+     "y": 100
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 50,
+     "aim": 15,
+     "arrival": 35
+    },
+    "orientation": "cheo",
+    "why": "50 − 15 = 35, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-19",
+   "balls": {
+    "cue": {
+     "x": 87.3,
+     "y": 55.3
+    },
+    "one": {
+     "x": 89.9,
+     "y": 48.5
+    },
+    "two": {
+     "x": 94.1,
+     "y": 23.1
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 42.6,
+     "y": 0
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 60,
+     "aim": 30,
+     "arrival": 30
+    },
+    "orientation": "ngang",
+    "why": "60 − 30 = 30, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-20",
+   "balls": {
+    "cue": {
+     "x": 73.9,
+     "y": 60.4
+    },
+    "one": {
+     "x": 87.4,
+     "y": 39.2
+    },
+    "two": {
+     "x": 94.2,
+     "y": 13.6
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 35.3,
+     "y": 0
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 50,
+     "aim": 25,
+     "arrival": 25
+    },
+    "orientation": "ngang",
+    "why": "50 − 25 = 25, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-21",
+   "balls": {
+    "cue": {
+     "x": 8.4,
+     "y": 39.5
+    },
+    "one": {
+     "x": 16.6,
+     "y": 61.4
+    },
+    "two": {
+     "x": 29.1,
+     "y": 32.4
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 66.4,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 63,
+     "aim": 33,
+     "arrival": 30
+    },
+    "orientation": "doc",
+    "why": "63 − 33 = 30, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-22",
+   "balls": {
+    "cue": {
+     "x": 65.2,
+     "y": 23.2
+    },
+    "one": {
+     "x": 23.5,
+     "y": 27.2
+    },
+    "two": {
+     "x": 31.1,
+     "y": 31.2
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 39.6,
+     "y": 100
+    }
+   },
+   "answer": {
+    "systemId": "bo-50",
+    "numbers": {
+     "start": 40,
+     "aim": 30,
+     "arrival": 10
+    },
+    "orientation": "cheo",
+    "why": "40 − 30 = 10, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-23",
+   "balls": {
+    "cue": {
+     "x": 28.9,
+     "y": 59.7
+    },
+    "one": {
+     "x": 27.5,
+     "y": 49.2
+    },
+    "two": {
+     "x": 93.2,
+     "y": 91.5
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 47.9,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 5.5,
+     "aim": 2,
+     "arrival": 7.5
+    },
+    "orientation": "ngang",
+    "why": "5,5 + 2 = 7,5, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-24",
+   "balls": {
+    "cue": {
+     "x": 39.8,
+     "y": 93.2
+    },
+    "one": {
+     "x": 86.3,
+     "y": 78.8
+    },
+    "two": {
+     "x": 89.8,
+     "y": 87.7
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 0,
+     "y": 41.7
+    }
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 4,
+     "aim": 4,
+     "arrival": 8
+    },
+    "orientation": "ngang",
+    "why": "4 + 4 = 8, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-25",
+   "balls": {
+    "cue": {
+     "x": 70.3,
+     "y": 7.1
+    },
+    "one": {
+     "x": 78.5,
+     "y": 39.4
+    },
+    "two": {
+     "x": 20.7,
+     "y": 53.5
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 67.8,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 3.5,
+     "aim": 3,
+     "arrival": 6.5
+    },
+    "orientation": "doc",
+    "why": "3,5 + 3 = 6,5, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-26",
+   "balls": {
+    "cue": {
+     "x": 30.6,
+     "y": 5.3
+    },
+    "one": {
+     "x": 96.1,
+     "y": 30.3
+    },
+    "two": {
+     "x": 89.6,
+     "y": 10.7
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 0,
+     "y": 57.1
+    }
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 3,
+     "aim": 4,
+     "arrival": 7
+    },
+    "orientation": "cheo",
+    "why": "3 + 4 = 7, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-27",
+   "balls": {
+    "cue": {
+     "x": 51.1,
+     "y": 89.5
+    },
+    "one": {
+     "x": 9.6,
+     "y": 85.2
+    },
+    "two": {
+     "x": 7.5,
+     "y": 78.6
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 100,
+     "y": 28.9
+    }
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 5,
+     "aim": 3,
+     "arrival": 8
+    },
+    "orientation": "goc",
+    "why": "5 + 3 = 8, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-28",
+   "balls": {
+    "cue": {
+     "x": 70.9,
+     "y": 84.8
+    },
+    "one": {
+     "x": 75.1,
+     "y": 69.3
+    },
+    "two": {
+     "x": 4,
+     "y": 78.8
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -71.8,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 3.5,
+     "aim": 3,
+     "arrival": 6.5
+    },
+    "orientation": "goc",
+    "why": "3,5 + 3 = 6,5, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-29",
+   "balls": {
+    "cue": {
+     "x": 37.5,
+     "y": 89.6
+    },
+    "one": {
+     "x": 24.8,
+     "y": 78.8
+    },
+    "two": {
+     "x": 96.8,
+     "y": 40.1
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -63.8,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 3,
+     "aim": 2,
+     "arrival": 5
+    },
+    "orientation": "ngang",
+    "why": "3 + 2 = 5, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-30",
+   "balls": {
+    "cue": {
+     "x": 30.9,
+     "y": 18.4
+    },
+    "one": {
+     "x": 92.7,
+     "y": 10.2
+    },
+    "two": {
+     "x": 93.3,
+     "y": 18
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 0,
+    "force": 65,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": {
+     "x": 0,
+     "y": 58.4
+    }
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 4,
+     "aim": 4,
+     "arrival": 8
+    },
+    "orientation": "cheo",
+    "why": "4 + 4 = 8, đánh băng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-31",
+   "balls": {
+    "cue": {
+     "x": 64.2,
+     "y": 15.9
+    },
+    "one": {
+     "x": 78.2,
+     "y": 28.9
+    },
+    "two": {
+     "x": 21.2,
+     "y": 68
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -70.4,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 3.5,
+     "aim": 2.5,
+     "arrival": 6
+    },
+    "orientation": "doc",
+    "why": "3,5 + 2,5 = 6, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-32",
+   "balls": {
+    "cue": {
+     "x": 63.7,
+     "y": 26.9
+    },
+    "one": {
+     "x": 76.4,
+     "y": 37.5
+    },
+    "two": {
+     "x": 2.7,
+     "y": 36.7
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -71.8,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 4,
+     "aim": 2,
+     "arrival": 6
+    },
+    "orientation": "doc",
+    "why": "4 + 2 = 6, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-33",
+   "balls": {
+    "cue": {
+     "x": 60.5,
+     "y": 84.1
+    },
+    "one": {
+     "x": 64.5,
+     "y": 70.9
+    },
+    "two": {
+     "x": 24.5,
+     "y": 50.1
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -67.8,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 4.5,
+     "aim": 2.5,
+     "arrival": 7
+    },
+    "orientation": "goc",
+    "why": "4,5 + 2,5 = 7, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-34",
+   "balls": {
+    "cue": {
+     "x": 34.3,
+     "y": 8.2
+    },
+    "one": {
+     "x": 32.6,
+     "y": 21.4
+    },
+    "two": {
+     "x": 80.8,
+     "y": 45.2
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": -51.2,
+    "force": 75,
+    "english": -2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 3.5,
+     "aim": 3.5,
+     "arrival": 7
+    },
+    "orientation": "cheo",
+    "why": "3,5 + 3,5 = 7, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-35",
+   "balls": {
+    "cue": {
+     "x": 35,
+     "y": 82.5
+    },
+    "one": {
+     "x": 26.7,
+     "y": 60.1
+    },
+    "two": {
+     "x": 78.5,
+     "y": 68.9
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 71.8,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 4.5,
+     "aim": 3,
+     "arrival": 7.5
+    },
+    "orientation": "ngang",
+    "why": "4,5 + 3 = 7,5, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-36",
+   "balls": {
+    "cue": {
+     "x": 25.2,
+     "y": 90.3
+    },
+    "one": {
+     "x": 20.9,
+     "y": 67
+    },
+    "two": {
+     "x": 75.7,
+     "y": 78.9
+    }
+   },
+   "shot": {
+    "targetBall": "one",
+    "cutAngle": 71,
+    "force": 75,
+    "english": 2,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": "plus-system",
+    "numbers": {
+     "start": 2.5,
+     "aim": 2.5,
+     "arrival": 5
+    },
+    "orientation": "ngang",
+    "why": "2,5 + 2,5 = 5, chạm bi vàng trước, ép phê thuận"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-37",
+   "balls": {
+    "cue": {
+     "x": 60,
+     "y": 58.2
+    },
+    "one": {
+     "x": 21.2,
+     "y": 86
+    },
+    "two": {
+     "x": 20.9,
+     "y": 48.4
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "two",
+    "cutAngle": 71.80512766123321,
+    "force": 85,
+    "english": 0,
+    "vertical": 3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-38",
+   "balls": {
+    "cue": {
+     "x": 14.3,
+     "y": 80
+    },
+    "one": {
+     "x": 38,
+     "y": 18.4
+    },
+    "two": {
+     "x": 86.2,
+     "y": 26.5
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "two",
+    "cutAngle": 45,
+    "force": 100,
+    "english": 0,
+    "vertical": 3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Đường băng giống Bộ 50 nhưng bi không có ép phê thuận; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-39",
+   "balls": {
+    "cue": {
+     "x": 27.6,
+     "y": 15.1
+    },
+    "one": {
+     "x": 73.3,
+     "y": 30.7
+    },
+    "two": {
+     "x": 39.1,
+     "y": 53.3
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": 65,
+    "force": 100,
+    "english": 0,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-40",
+   "balls": {
+    "cue": {
+     "x": 91.5,
+     "y": 65.1
+    },
+    "one": {
+     "x": 52.2,
+     "y": 15.9
+    },
+    "two": {
+     "x": 16.6,
+     "y": 67.8
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": 71.80512766123321,
+    "force": 100,
+    "english": 0,
+    "vertical": -3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-41",
+   "balls": {
+    "cue": {
+     "x": 90,
+     "y": 59.8
+    },
+    "one": {
+     "x": 31.5,
+     "y": 67.5
+    },
+    "two": {
+     "x": 24.1,
+     "y": 29.4
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": -71.80512766123321,
+    "force": 100,
+    "english": 0,
+    "vertical": -3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-42",
+   "balls": {
+    "cue": {
+     "x": 15.5,
+     "y": 25.3
+    },
+    "one": {
+     "x": 90.2,
+     "y": 44.7
+    },
+    "two": {
+     "x": 29.1,
+     "y": 34.9
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "targetBall": "two",
+    "cutAngle": -47.5,
+    "force": 75,
+    "english": 2,
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-43",
+   "balls": {
+    "cue": {
+     "x": 30.2,
+     "y": 65.2
+    },
+    "one": {
+     "x": 69.4,
+     "y": 48.6
+    },
+    "two": {
+     "x": 67.6,
+     "y": 14.4
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "two",
+    "cutAngle": 55,
+    "force": 65,
+    "english": 0,
+    "vertical": 3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Đường băng giống Bộ 50 nhưng bi không có ép phê thuận; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-44",
+   "balls": {
+    "cue": {
+     "x": 15.1,
+     "y": 63.7
+    },
+    "one": {
+     "x": 76.6,
+     "y": 50.7
+    },
+    "two": {
+     "x": 44.6,
+     "y": 70
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": 65,
+    "force": 100,
+    "english": 0,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-45",
+   "balls": {
+    "cue": {
+     "x": 69.1,
+     "y": 43.7
+    },
+    "one": {
+     "x": 38.6,
+     "y": 30.4
+    },
+    "two": {
+     "x": 15.6,
+     "y": 46.1
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": 71.80512766123321,
+    "force": 100,
+    "english": -4,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-46",
+   "balls": {
+    "cue": {
+     "x": 8,
+     "y": 62.3
+    },
+    "one": {
+     "x": 89.5,
+     "y": 18
+    },
+    "two": {
+     "x": 55.5,
+     "y": 76.8
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": 35,
+    "force": 65,
+    "english": 0,
+    "vertical": 3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Đường băng giống Bộ 50 nhưng bi không có ép phê thuận; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-47",
+   "balls": {
+    "cue": {
+     "x": 78.2,
+     "y": 29.4
+    },
+    "one": {
+     "x": 13.2,
+     "y": 67.2
+    },
+    "two": {
+     "x": 26.8,
+     "y": 45.2
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "two",
+    "cutAngle": -71.80512766123321,
+    "force": 85,
+    "english": 4,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-48",
+   "balls": {
+    "cue": {
+     "x": 71.1,
+     "y": 78.2
+    },
+    "one": {
+     "x": 9.4,
+     "y": 52.4
+    },
+    "two": {
+     "x": 65.5,
+     "y": 17
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "targetBall": "two",
+    "cutAngle": 60,
+    "force": 75,
+    "english": 2,
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-49",
+   "balls": {
+    "cue": {
+     "x": 29.7,
+     "y": 43.7
+    },
+    "one": {
+     "x": 89.3,
+     "y": 28.2
+    },
+    "two": {
+     "x": 81.8,
+     "y": 39.3
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "two",
+    "cutAngle": -65,
+    "force": 100,
+    "english": 0,
+    "vertical": -3,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Thứ tự băng không thuộc bộ số nào đang có; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  },
+  {
+   "id": "the-50",
+   "balls": {
+    "cue": {
+     "x": 16.9,
+     "y": 30
+    },
+    "one": {
+     "x": 64.7,
+     "y": 43
+    },
+    "two": {
+     "x": 88.2,
+     "y": 31.8
+    }
+   },
+   "shot": {
+    "powerScale": 100,
+    "physicsVersion": 6,
+    "metersPerUnit": 1.42,
+    "runToRest": true,
+    "targetBall": "one",
+    "cutAngle": -55,
+    "force": 100,
+    "english": -4,
+    "vertical": 0,
+    "delivery": "Vừa",
+    "aimPoint": null
+   },
+   "answer": {
+    "systemId": null,
+    "numbers": null,
+    "orientation": null,
+    "why": "Đường băng giống Bộ 50 nhưng điểm trúng lệch 7 so với công thức; nên đánh theo cảm giác"
+   },
+   "labeledBy": null,
+   "labeledAt": null
+  }
+ ]
+}

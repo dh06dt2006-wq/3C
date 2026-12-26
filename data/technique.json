@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "ra-co-thuong",
+      "kind": "stroke",
+      "version": "1.0.0",
+      "name": "Cú thường",
+      "feature": "Đầu cơ đi tiếp qua bi chủ khoảng hai lần độ dài cầu tay.",
+      "use": "Phần lớn thế góc tự nhiên, kể cả đánh băng trước.",
+      "drill": "Đặt một viên phấn cách bi chủ hai lần cầu tay. Mười cú, đầu cơ dừng ngay trước viên phấn.",
+      "follow": 2,
+      "checklist": [
+        "Đầu cơ đi thẳng tới viên phấn",
+        "Tốc độ tăng đều, không khựng",
+        "Khuỷu tay đứng yên tới khi chạm bi"
+      ],
+      "sources": [
+        {
+          "title": "AZBilliards: The Stroke and Follow Through",
+          "url": "https://forums.azbilliards.com/goto/post?id=5874969"
+        },
+        {
+          "title": "CaromZone: Các cách phát cơ",
+          "url": "https://caromzone.com/vi/cac-cach-phat-co-don-co-trong-bida-3c-va-y-nghia-chi-tiet/"
+        }
+      ],
+      "sourceNote": "CaromZone gọi là đòn vừa, đầu cơ đi quá bi chủ chừng một viên bi"
+    },
+    {
+      "id": "ra-co-ngan",
+      "kind": "stroke",
+      "version": "1.0.0",
+      "name": "Cú ngắn",
+      "feature": "Đầu cơ đi tiếp ngắn hơn độ dài cầu tay.",
+      "use": "Chạm bi rất mỏng, để bi chủ không lao theo bi đầu.",
+      "drill": "Chạm mỏng bi vàng mười lần, đầu cơ dừng trong nửa cầu tay.",
+      "follow": 0.7,
+      "checklist": [
+        "Cầu tay ngắn lại",
+        "Dừng cơ gọn mà không giật ngược",
+        "Bi đầu chỉ xê dịch nhẹ"
+      ],
+      "sources": [
+        {
+          "title": "AZBilliards: The Stroke and Follow Through",
+          "url": "https://forums.azbilliards.com/goto/post?id=5874969"
+        },
+        {
+          "title": "CaromZone: Các cách phát cơ",
+          "url": "https://caromzone.com/vi/cac-cach-phat-co-don-co-trong-bida-3c-va-y-nghia-chi-tiet/"
+        }
+      ],
+      "sourceNote": "CaromZone lấy mốc khác: đầu cơ không vượt mép bên kia của bi chủ"
+    },
+    {
+      "id": "ra-co-nhanh",
+      "kind": "stroke",
+      "version": "1.0.0",
+      "name": "Cú nhanh",
+      "feature": "Nhịp đưa cơ và ra cơ nhanh hơn bình thường, không gồng mạnh.",
+      "use": "Đường 5–7 băng, nhất là khi chạm dày bi đầu.",
+      "drill": "Đánh bi chủ một mình đi ít nhất 5 băng. Giữ tay cầm lỏng.",
+      "follow": 2.2,
+      "checklist": [
+        "Tay cầm vẫn lỏng khi tăng tốc",
+        "Vai không xoay theo",
+        "Bi chủ đi đủ 5 băng"
+      ],
+      "sources": [
+        {
+          "title": "AZBilliards: The Stroke and Follow Through",
+          "url": "https://forums.azbilliards.com/goto/post?id=5874969"
+        }
+      ]
+    },
+    {
+      "id": "ra-co-cham",
+      "kind": "stroke",
+      "version": "1.0.0",
+      "name": "Cú chậm",
+      "feature": "Ra cơ chậm, đầu cơ đi tiếp thật dài.",
+      "use": "Góc hẹp nửa bàn chạm dưới nửa bi, hoặc khi cần giữ xoáy qua nhiều băng.",
+      "drill": "Đánh ép phê tối đa, bi đi ba băng. So độ mở góc với cú thường.",
+      "follow": 2.8,
+      "checklist": [
+        "Đầu cơ đi dài và thẳng",
+        "Không tăng lực ở cuối cú",
+        "Xoáy còn thấy rõ ở băng thứ ba"
+      ],
+      "sources": [
+        {
+          "title": "AZBilliards: The Stroke and Follow Through",
+          "url": "https://forums.azbilliards.com/goto/post?id=5874969"
+        }
+      ]
+    },
+    {
+      "id": "ra-co-chet",
+      "kind": "stroke",
+      "version": "1.0.0",
+      "name": "Cú chết bi",
+      "feature": "Cú ngắn, chỉ cẳng tay chuyển động, cổ tay khóa.",
+      "use": "Đường ngang bàn góc dốc và góc hẹp dọc bàn, khi cần kiểm soát lúc chạm dày.",
+      "drill": "Chạm dày bi đầu mười lần, bi chủ dừng trong vùng một nút.",
+      "follow": 0.8,
+      "checklist": [
+        "Cổ tay không gập",
+        "Chỉ cẳng tay chuyển động",
+        "Bi chủ dừng đúng vùng"
+      ],
+      "sources": [
+        {
+          "title": "AZBilliards: The Stroke and Follow Through",
+          "url": "https://forums.azbilliards.com/goto/post?id=5874969"
+        }
+      ]
+    },
+    {
+      "id": "tu-the-chan",
+      "kind": "posture",
+      "version": "1.0.0",
+      "name": "Chân",
+      "right": "Hai chân rộng bằng vai, trọng lượng chia đều, đẩy nhẹ vào vai không lung lay.",
+      "wrong": "Chân khép hoặc dồn hết về một chân, người nghiêng theo cơ.",
+      "test": "Vào tư thế rồi nhờ bạn đẩy nhẹ vai. Nếu phải bước chân là chưa vững.",
+      "art": "feet",
+      "checklist": [
+        "Đứng vững khi bị đẩy nhẹ",
+        "Chân không đổi chỗ trong lúc đánh",
+        "Đủ chỗ cho cơ đi thẳng cạnh hông"
+      ],
+      "sources": [
+        {
+          "title": "Dr. Dave, Billiards Digest 3/2021",
+          "url": "https://billiards.colostate.edu/bd_articles/2021/mar21.pdf"
+        }
+      ]
+    },
+    {
+      "id": "tu-the-than",
+      "kind": "posture",
+      "version": "1.0.0",
+      "name": "Thân người",
+      "right": "Hạ người vừa phải và giữ yên tới khi bi chủ chạm băng đầu.",
+      "wrong": "Nhổm người lên ngay lúc chạm bi để nhìn kết quả.",
+      "test": "Đánh mười cú, đếm thầm tới hai rồi mới đứng dậy.",
+      "art": "body",
+      "checklist": [
+        "Đầu và thân đứng yên khi chạm bi",
+        "Giữ tư thế tới khi bi chạm băng đầu",
+        "Vai thả lỏng"
+      ],
+      "sources": [
+        {
+          "title": "Dr. Dave, Billiards Digest 3/2021",
+          "url": "https://billiards.colostate.edu/bd_articles/2021/mar21.pdf"
+        }
+      ]
+    },
+    {
+      "id": "tu-the-cau-tay",
+      "kind": "posture",
+      "version": "1.0.0",
+      "name": "Cầu tay",
+      "right": "Bàn tay áp chắc xuống nỉ, ngón giữ cơ vừa khít, cơ trượt thẳng.",
+      "wrong": "Cổ tay nhấc khỏi bàn hoặc vòng ngón quá lỏng, đầu cơ lắc ngang.",
+      "test": "Đưa cơ mười nhịp, nhìn đầu cơ có đi qua cùng một điểm không.",
+      "art": "bridge",
+      "checklist": [
+        "Gốc bàn tay áp xuống nỉ",
+        "Cơ trượt không lắc ngang",
+        "Độ dài cầu tay hợp với cú định đánh"
+      ],
+      "sources": [
+        {
+          "title": "Dr. Dave, Billiards Digest 3/2021",
+          "url": "https://billiards.colostate.edu/bd_articles/2021/mar21.pdf"
+        }
+      ]
+    },
+    {
+      "id": "tu-the-tay-cam",
+      "kind": "posture",
+      "version": "1.0.0",
+      "name": "Tay cầm cơ",
+      "right": "Cầm bằng cả bàn tay, thả lỏng suốt cú đánh, các ngón khép lại khi đưa cơ tới.",
+      "wrong": "Siết chặt cơ ngay trước khi chạm bi, đầu cơ bị hất lên hoặc chúi xuống.",
+      "test": "Nhờ bạn rút nhẹ cơ khi bạn đang ngắm. Cơ phải trượt ra được.",
+      "art": "grip",
+      "checklist": [
+        "Cơ nằm trong lòng bàn tay",
+        "Không siết tay lúc chạm bi",
+        "Cổ tay gần như không gập ở cú thường"
+      ],
+      "sources": [
+        {
+          "title": "AZBilliards: The Grip",
+          "url": "https://forums.azbilliards.com/threads/the-foundation-basic-fundamentals-the-grip.451933/post-5869005"
+        },
+        {
+          "title": "Dr. Dave, Billiards Digest 3/2021",
+          "url": "https://billiards.colostate.edu/bd_articles/2021/mar21.pdf"
+        }
+      ]
+    },
+    {
+      "id": "tu-the-khuyu",
+      "kind": "posture",
+      "version": "1.0.0",
+      "name": "Khuỷu tay",
+      "right": "Cẳng tay vuông góc với mặt sàn lúc chạm bi, khuỷu tay đứng yên như bản lề.",
+      "wrong": "Khuỷu tay hạ xuống trước khi chạm bi, đầu cơ đi lệch lên.",
+      "test": "Quay video từ phía ngang. Kẻ một đường dọc qua khuỷu tay và xem nó có dời không.",
+      "art": "elbow",
+      "checklist": [
+        "Cẳng tay vuông góc lúc chạm bi",
+        "Khuỷu tay không hạ trước khi chạm bi",
+        "Cơ đi trên một đường thẳng"
+      ],
+      "sources": [
+        {
+          "title": "Dr. Dave, Billiards Digest 3/2021",
+          "url": "https://billiards.colostate.edu/bd_articles/2021/mar21.pdf"
+        },
+        {
+          "title": "AZBilliards: The Grip",
+          "url": "https://forums.azbilliards.com/threads/the-foundation-basic-fundamentals-the-grip.451933/post-5869005"
+        }
+      ]
+    },
+    {
+      "id": "tu-the-mat",
+      "kind": "posture",
+      "version": "1.0.0",
+      "name": "Mắt và nhịp ngắm",
+      "right": "Dừng ngắn trước cú cuối, chuyển mắt từ bi chủ sang điểm cần chạm rồi mới ra cơ.",
+      "wrong": "Mắt chạy qua lại lúc cơ đang đi tới.",
+      "test": "Đánh mười cú, mỗi cú dừng một nhịp ở cuối đường kéo cơ.",
+      "art": "eyes",
+      "checklist": [
+        "Dừng một nhịp trước khi đưa cơ",
+        "Mắt đặt ở điểm cần chạm khi ra cơ",
+        "Nhịp đưa cơ giống nhau giữa các cú"
+      ],
+      "sources": [
+        {
+          "title": "Dr. Dave, Billiards Digest 3/2021",
+          "url": "https://billiards.colostate.edu/bd_articles/2021/mar21.pdf"
+        }
+      ]
+    }
+  ]
+}

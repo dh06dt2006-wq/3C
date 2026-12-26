@@ -5,6 +5,14 @@ export const TABLE_PROFILES={
   club:{name:'Club 3C',clothFriction:.15,rollingResistance:.024,spinDecay:.86,cushionRestitution:.84,cushionFriction:.11},
   training:{name:'Training 3C',clothFriction:.19,rollingResistance:.032,spinDecay:.8,cushionRestitution:.78,cushionFriction:.15}
 };
+// Bản 6: hiệu chỉnh theo công thức Bộ 50 (scripts/calibrate-50.mjs), chưa đo trên bàn thật.
+// Bi giữ xoáy lâu hơn nhiều so với bản 5; Club/Training giữ nguyên tỷ lệ chênh so với Tournament.
+export const TABLE_PROFILES_V6={
+  tournament:{...TABLE_PROFILES.tournament,spinDecay:.1,cushionRestitution:.83,cushionFriction:.12},
+  club:{...TABLE_PROFILES.club,spinDecay:.096,cushionRestitution:.792,cushionFriction:.165},
+  training:{...TABLE_PROFILES.training,spinDecay:.089,cushionRestitution:.736,cushionFriction:.225}
+};
+export const PHYSICS_VERSIONS=[1,2,3,4,5,6];
 const radius=.035;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const magnitude=v=>Math.hypot(v.x,v.y);
@@ -17,7 +25,7 @@ export const PHYSICAL_TABLES={
   training:{rollingDeceleration:.20,slidingFriction:.22}
 };
 function physicalProfile(profile){return typeof profile==='string'?PHYSICAL_TABLES[profile]||PHYSICAL_TABLES.tournament:PHYSICAL_TABLES[Object.keys(TABLE_PROFILES).find(key=>TABLE_PROFILES[key].name===profile?.name)]||PHYSICAL_TABLES.tournament;}
-function profileFor(profile){return typeof profile==='string'?TABLE_PROFILES[profile]||TABLE_PROFILES.tournament:profile||TABLE_PROFILES.tournament}
+function profileFor(profile,physicsVersion=1){const profiles=physicsVersion>=6?TABLE_PROFILES_V6:TABLE_PROFILES;return typeof profile==='string'?profiles[profile]||profiles.tournament:profile||profiles.tournament}
 export function calculateContactPoint({cue,object,cutAngle=0,radius:ballRadius=radius}={}){
   const direction=normalize({x:object.x-cue.x,y:object.y-cue.y}); const radians=cutAngle*Math.PI/180;
   const rotated={x:direction.x*Math.cos(radians)-direction.y*Math.sin(radians),y:direction.x*Math.sin(radians)+direction.y*Math.cos(radians)};
@@ -29,7 +37,7 @@ export function computeCueStrike({direction,force=5,english=0,vertical=0,deliver
 }
 export function applySurfaceFriction({velocity,spin=0,dt=1/120,tableProfile='tournament',ballRadius=radius,physicsVersion=1,metersPerUnit=1.42,rolling={x:0,y:0}}){
   if(physicsVersion>=2){
-    const physical=physicalProfile(tableProfile),table=profileFor(tableProfile);
+    const physical=physicalProfile(tableProfile),table=profileFor(tableProfile,physicsVersion);
     const v={...velocity},r={...rolling};
     const slip={x:v.x-r.x,y:v.y-r.y},slipSpeed=magnitude(slip);
     const slidingAcceleration=physical.slidingFriction*9.81/metersPerUnit;
@@ -61,7 +69,7 @@ export function resolveBallCollision(first,second,{radius:ballRadius=radius,rest
 }
 export function resolveCushionCollision(ball,{axis,side,tableProfile='tournament',ballRadius=radius,physicsVersion=1,metersPerUnit=1.42}={}){
   const radius=ballRadius;
-  const table=profileFor(tableProfile); const incoming=axis==='x'?ball.v.x:ball.v.y; const toward=side==='min'?incoming<0:incoming>0; if(!toward)return {collided:false,axis,side};
+  const table=profileFor(tableProfile,physicsVersion); const incoming=axis==='x'?ball.v.x:ball.v.y; const toward=side==='min'?incoming<0:incoming>0; if(!toward)return {collided:false,axis,side};
   const normalSpeed=Math.abs(incoming); const reflected=normalSpeed*table.cushionRestitution; if(axis==='x')ball.v.x=side==='min'?reflected:-reflected; else ball.v.y=side==='min'?reflected:-reflected;
   // UMB cushion nose at 37 mm; solid sphere I=2/5 mR².
   if(physicsVersion>=2&&ball.rolling){const lever=.037/(ballRadius*metersPerUnit)-1;ball.rolling[axis]+=2.5*lever*(ball.v[axis]-incoming);}
@@ -71,25 +79,44 @@ export function resolveCushionCollision(ball,{axis,side,tableProfile='tournament
     const n=side==='min'?1:-1;
     const tangent=axis==='x'?{x:0,y:n}:{x:-n,y:0};
     const tangentBefore=dot(ball.v,tangent);
-    const slip=tangentBefore-ball.spin*radius;
+    const spinBefore=ball.spin,slip=tangentBefore-spinBefore*radius;
     const limit=table.cushionFriction*(normalSpeed+reflected);
     const tangentImpulse=clamp(-slip/3.5,-limit,limit);
     ball.v.x+=tangentImpulse*tangent.x;ball.v.y+=tangentImpulse*tangent.y;
     ball.spin-=2.5*tangentImpulse/radius;
-    return {collided:true,axis,side,normalSpeed,reflected,tangentBefore,tangentAfter:dot(ball.v,tangent),spinTransfer:-2.5*tangentImpulse/radius,tangentImpulse};
+    // slip = tangentBefore - spin*R, nên spin cùng dấu với vận tốc dọc băng là ép phê thuận.
+    const spinRatio=spinBefore*radius/(Math.abs(tangentBefore)||1e-9)*Math.sign(tangentBefore);
+    return {collided:true,axis,side,normalSpeed,reflected,tangentBefore,tangentAfter:dot(ball.v,tangent),spinTransfer:-2.5*tangentImpulse/radius,tangentImpulse,running:spinRatio>.15?1:spinRatio<-.15?-1:0};
   }
   const tangentAxis=axis==='x'?'y':'x'; const tangentBefore=ball.v[tangentAxis]; const tangentAfter=tangentBefore*(1-table.cushionFriction); ball.v[tangentAxis]=tangentAfter; const spinTransfer=(tangentBefore-tangentAfter)/(radius||.035); ball.spin+=spinTransfer*(axis==='x'?1:-1);
   return {collided:true,axis,side,normalSpeed,reflected,tangentBefore,tangentAfter,spinTransfer};
 }
 
+const advance=(ball,time)=>{ball.x+=ball.v.x*time;ball.y+=ball.v.y*time;};
+/**
+ * Bản 6: lùi về đúng lúc chạm trong bước tính, để hướng bật không phụ thuộc bi
+ * đã lấn vào nhau bao nhiêu. Trả thời gian đã lùi, dùng để đi tiếp sau va chạm.
+ */
+function rewindToCushion(ball,axis,limit,dt){
+  const late=clamp((ball[axis]-limit)/ball.v[axis]||0,0,dt);advance(ball,-late);return late;
+}
+function rewindToContact(first,second,ballRadius,dt){
+  const x=second.x-first.x,y=second.y-first.y,vx=second.v.x-first.v.x,vy=second.v.y-first.v.y;
+  const speed=vx*vx+vy*vy,closing=x*vx+y*vy,reach=2*ballRadius*(1-1e-9),inside=reach*reach-x*x-y*y;
+  if(inside<=0||closing>=0)return 0;
+  // |d - v*t| = 2R, lấy nghiệm dương: lúc hai bi vừa chạm nhau.
+  const late=Math.min(dt,(closing+Math.sqrt(closing*closing+speed*inside))/speed);
+  advance(first,-late);advance(second,-late);return late;
+}
+
 export function simulatePhysicsShot({balls,force=5,english=0,vertical=0,delivery='Vừa',cutAngle=0,targetBall='one',aimPoint=null,powerScale=20,physicsVersion=1,metersPerUnit=1.42,runToRest=false,tableAspect=1,ballRadius=.035,tableProfile='tournament',timestep=1/120,maxSeconds=runToRest?120:8,frameStride=4,stopSpeed=.004,maxSteps=Math.ceil(maxSeconds/timestep)}){
   if(!Number.isFinite(timestep)||timestep<=0||!Number.isFinite(maxSeconds)||maxSeconds<=0||maxSeconds>120||!Number.isInteger(maxSteps)||maxSteps<=0||maxSteps>120000||!Number.isInteger(frameStride)||frameStride<=0||!Number.isFinite(stopSpeed)||stopSpeed<0)throw new RangeError('Invalid simulation timing');
-  if(![force,english,vertical,cutAngle].every(Number.isFinite)||![20,100].includes(powerScale)||![1,2,3,4,5].includes(physicsVersion)||!Number.isFinite(metersPerUnit)||metersPerUnit<=0||force<0||force>powerScale)throw new RangeError('Invalid shot parameters');
+  if(![force,english,vertical,cutAngle].every(Number.isFinite)||![20,100].includes(powerScale)||!PHYSICS_VERSIONS.includes(physicsVersion)||!Number.isFinite(metersPerUnit)||metersPerUnit<=0||force<0||force>powerScale)throw new RangeError('Invalid shot parameters');
   if(!balls?.cue||!balls?.one||Object.values(balls).some(point=>!point||![point.x,point.y].every(Number.isFinite)))throw new RangeError('Invalid ball positions');
   if(!['one','two'].includes(targetBall)||!balls[targetBall])throw new RangeError('Invalid target ball');
   if(!Number.isFinite(tableAspect)||tableAspect<=0||!Number.isFinite(ballRadius)||ballRadius<=0||ballRadius*2>=Math.min(1,tableAspect))throw new RangeError('Invalid table geometry');
   if(aimPoint&&(![aimPoint.x,aimPoint.y].every(Number.isFinite)||aimPoint.x<0||aimPoint.x>100||aimPoint.y<0||aimPoint.y>100))throw new RangeError('Invalid first cushion point');
-  const radius=ballRadius,table=profileFor(tableProfile);
+  const radius=ballRadius,table=profileFor(tableProfile,physicsVersion);
   const makeBall=position=>({x:(position?.x||0)/100*tableAspect,y:(position?.y||0)/100,v:{x:0,y:0},rolling:{x:0,y:0},spin:0});
   const cue=makeBall(balls.cue),one=makeBall(balls.one),two=makeBall(balls.two);
   const activeBalls=[cue,one,two].filter((ball,index)=>index<2||balls.two);
@@ -98,6 +125,9 @@ export function simulatePhysicsShot({balls,force=5,english=0,vertical=0,delivery
   const target=normalize({x:firstAim.x-cue.x,y:firstAim.y-cue.y});
   const strike=computeCueStrike({direction:target,force,english,vertical,delivery,powerScale,physicsVersion,metersPerUnit});cue.v=strike.velocity;cue.spin=strike.spin.side+(physicsVersion===1?strike.spin.vertical:0);if(physicsVersion>=4)cue.spin=-1.25*magnitude(cue.v)/radius*clamp(english,-5,5)/5;if(physicsVersion>=2)cue.rolling={x:cue.v.x*vertical*.3,y:cue.v.y*vertical*.3};
   const frames=[],events=[],activeContacts=new Set();let elapsed=0,steps=0,candidateChecks=0,narrowPhaseChecks=0;
+  // Bản 6 ghi thêm tọa độ và chiều ép phê; bản cũ giữ nguyên cấu trúc sự kiện.
+  const exact=physicsVersion>=6;
+  const at=ball=>physicsVersion>=6?{at:{x:ball.x/tableAspect*100,y:ball.y*100}}:null;
   const snapshot=()=>({time:elapsed,x:cue.x/tableAspect*100,y:cue.y*100,oneX:one.x/tableAspect*100,oneY:one.y*100,twoX:two.x/tableAspect*100,twoY:two.y*100});
   const stopped=()=>activeBalls.every(ball=>magnitude(ball.v)<stopSpeed&&(physicsVersion===1||Math.hypot(ball.v.x-ball.rolling.x,ball.v.y-ball.rolling.y)<stopSpeed));
   frames.push(snapshot());
@@ -111,12 +141,12 @@ export function simulatePhysicsShot({balls,force=5,english=0,vertical=0,delivery
         const friction=applySurfaceFriction({velocity:ball.v,spin:ball.spin,dt,tableProfile:table,ballRadius:radius,physicsVersion,metersPerUnit,rolling:ball.rolling});ball.v=friction.velocity;if(physicsVersion>=2)ball.rolling=friction.rolling;ball.spin=friction.spin;ball.x+=ball.v.x*dt;ball.y+=ball.v.y*dt;
         for(const axis of ['x','y']){
           const extent=axis==='x'?tableAspect:1;
-          if(ball[axis]<radius){ball[axis]=radius;const hit=resolveCushionCollision(ball,{axis,side:'min',tableProfile:table,ballRadius:radius,physicsVersion,metersPerUnit});if(hit.collided)events.push({type:'cushion',ball:activeBalls.indexOf(ball),axis,side:'min',time:elapsed+sub*dt,spin:ball.spin});}
-          if(ball[axis]>extent-radius){ball[axis]=extent-radius;const hit=resolveCushionCollision(ball,{axis,side:'max',tableProfile:table,ballRadius:radius,physicsVersion,metersPerUnit});if(hit.collided)events.push({type:'cushion',ball:activeBalls.indexOf(ball),axis,side:'max',time:elapsed+sub*dt,spin:ball.spin});}
+          if(ball[axis]<radius){const late=exact?rewindToCushion(ball,axis,radius,dt):0;ball[axis]=radius;const hit=resolveCushionCollision(ball,{axis,side:'min',tableProfile:table,ballRadius:radius,physicsVersion,metersPerUnit});if(hit.collided)events.push({type:'cushion',ball:activeBalls.indexOf(ball),axis,side:'min',time:elapsed+sub*dt,spin:ball.spin,...at(ball),...(physicsVersion>=6?{running:hit.running}:null)});if(exact)advance(ball,late);}
+          if(ball[axis]>extent-radius){const late=exact?rewindToCushion(ball,axis,extent-radius,dt):0;ball[axis]=extent-radius;const hit=resolveCushionCollision(ball,{axis,side:'max',tableProfile:table,ballRadius:radius,physicsVersion,metersPerUnit});if(hit.collided)events.push({type:'cushion',ball:activeBalls.indexOf(ball),axis,side:'max',time:elapsed+sub*dt,spin:ball.spin,...at(ball),...(physicsVersion>=6?{running:hit.running}:null)});if(exact)advance(ball,late);}
         }
       }
       const candidates=spatialPairs(activeBalls,radius*2.2,radius);candidateChecks+=candidates.length;
-      for(const [a,b] of candidates){const key=a+':'+b;narrowPhaseChecks++;const collision=resolveBallCollision(activeBalls[a],activeBalls[b],{radius,physicsVersion});if(collision.collided){if(!activeContacts.has(key))events.push({type:'collision',balls:[a,b],time:elapsed+sub*dt,spin:activeBalls[a].spin,impulse:collision.impulse,tangentImpulse:collision.tangentImpulse});activeContacts.add(key);}}
+      for(const [a,b] of candidates){const key=a+':'+b;narrowPhaseChecks++;const late=exact?rewindToContact(activeBalls[a],activeBalls[b],radius,dt):0;const collision=resolveBallCollision(activeBalls[a],activeBalls[b],{radius,physicsVersion});if(collision.collided){if(!activeContacts.has(key))events.push({type:'collision',balls:[a,b],time:elapsed+sub*dt,spin:activeBalls[a].spin,impulse:collision.impulse,tangentImpulse:collision.tangentImpulse,...at(activeBalls[a])});activeContacts.add(key);}if(late){advance(activeBalls[a],late);advance(activeBalls[b],late);}}
       for(const key of activeContacts){const [a,b]=key.split(':').map(Number);if(Math.hypot(activeBalls[b].x-activeBalls[a].x,activeBalls[b].y-activeBalls[a].y)>radius*2.05)activeContacts.delete(key);}
       // Penetration correction must not push a center beyond a cushion.
       for(const ball of activeBalls){ball.x=clamp(ball.x,radius,tableAspect-radius);ball.y=clamp(ball.y,radius,1-radius);}

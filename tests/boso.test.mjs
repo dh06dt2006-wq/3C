@@ -6,12 +6,12 @@ import {
   formatRailValue,
   parseRailValue,
   evaluateFormulaTemplate,
-  aimPointFromLabels,
   mergeBosoSystems,
   flattenBosoSystem,
   validateBosoDoc,
   validateBosoSystem,
   validateBosoExample,
+  validateCourse,
   validateLesson,
   updateStreak,
   streakSummary,
@@ -22,6 +22,8 @@ import {
 } from "../ui/boso-model.mjs";
 import { simulatePhysicsShot } from "../physics/engine.mjs";
 import { replayPhysicsShot } from "../physics/engine.mjs";
+import { assertPlayableLayout } from "../physics/coach.mjs";
+import { cueRoute, measureRoute } from "../physics/route.mjs";
 import { caromResult, CURRENT_SHOT, WORLD_PHYSICS } from "../ui/replay-model.mjs";
 import { validateSystem } from "../app.js";
 import { createAppServer } from "../server.mjs";
@@ -116,27 +118,53 @@ test("evaluateFormulaTemplate handles totals and halves", () => {
   assert.equal(solvedHalf.result, 13);
 });
 
-test("evaluateFormulaTemplate rejects two missing values and bad ops", () => {
-  const t = [
+test("evaluateFormulaTemplate solves the unknown at any position", () => {
+  const minus = [
+    { kind: "value", roleId: "start" },
+    { kind: "operator", op: "−" },
+    { kind: "value", roleId: "aim" },
+    { kind: "operator", op: "=" },
+    { kind: "value", roleId: "arrival" },
+  ];
+  // Bản cũ trả 20 ở đây vì đảo dấu sai khi ẩn số đứng đầu.
+  assert.deepEqual(evaluateFormulaTemplate(minus, { aim: 30, arrival: 20 }), {
+    ok: true,
+    result: 50,
+    solved: "start",
+  });
+  const mixed = [
     { kind: "value", roleId: "a" },
+    { kind: "operator", op: "×" },
+    { kind: "value", value: "2" },
     { kind: "operator", op: "+" },
     { kind: "value", roleId: "b" },
+    { kind: "operator", op: "=" },
+    { kind: "value", roleId: "c" },
   ];
-  assert.equal(evaluateFormulaTemplate(t, {}).ok, false);
-  assert.equal(
-    evaluateFormulaTemplate(
-      [{ kind: "value", roleId: "a" }, { kind: "operator", op: "^" }],
-      { a: "1" },
-    ).ok,
-    false,
-  );
+  assert.equal(evaluateFormulaTemplate(mixed, { a: 5, b: 3 }).result, 13);
+  assert.equal(evaluateFormulaTemplate(mixed, { b: 3, c: 13 }).result, 5);
+  assert.equal(evaluateFormulaTemplate(mixed, { a: 5, c: 13 }).result, 3);
 });
 
-test("aimPointFromLabels resolves role+value to a coordinate", () => {
-  const system = bosoDoc.systems[0];
-  const point = aimPointFromLabels(system.railLabels, "aimPoint", "4");
-  assert.deepEqual(point, { x: 100, y: 50 });
-  assert.equal(aimPointFromLabels(system.railLabels, "aimPoint", "99"), null);
+test("evaluateFormulaTemplate rejects two missing values, bad ops and division by zero", () => {
+  const value = (roleId) => ({ kind: "value", roleId });
+  const op = (sign) => ({ kind: "operator", op: sign });
+  assert.match(
+    evaluateFormulaTemplate([value("a"), op("+"), value("b"), op("="), value("c")], { c: 1 }).error,
+    /2 giá trị/,
+  );
+  assert.equal(
+    evaluateFormulaTemplate([value("a"), op("^"), value("b")], { a: 1, b: 1 }).ok,
+    false,
+  );
+  assert.equal(
+    evaluateFormulaTemplate([value("a"), op("+"), value("b")], { a: 1, b: 1 }).ok,
+    false,
+  );
+  assert.equal(
+    evaluateFormulaTemplate([value("a"), op("×"), value("b"), op("="), value("c")], { a: 0, c: 4 }).ok,
+    false,
+  );
 });
 
 test("mergeBosoSystems dedupes ids and appends new systems", () => {
@@ -169,7 +197,7 @@ test("validateBosoExample rejects out-of-bounds balls", () => {
   assert.ok(
     validateBosoExample({
       id: "e2",
-      balls: { cue: { x: 5, y: 5 }, one: { x: 5, y: 5 } },
+      balls: { cue: { x: 5, y: 5 }, one: { x: 25, y: 5 } },
     }).length === 0,
   );
 });
@@ -248,56 +276,124 @@ test("notebook helpers produce plain JSON shapes", () => {
   assert.ok(!entryMatchesQuery(entry, "xoáy"));
 });
 
-test("every boso example scores deterministically under CURRENT_SHOT", () => {
-  const examples = bosoDoc.systems.flatMap((system) => system.examples || []);
-  assert.ok(examples.length >= 5);
-  for (const example of examples) {
-    // shot.side (boso scale) maps to engine english.
-    const { side, ...rest } = example.shot;
-    const options = {
-      balls: structuredClone(example.balls),
-      ...rest,
-      english: side,
-      aimPoint: example.aimPoint,
+const runExample = (example) =>
+  simulatePhysicsShot(
+    structuredClone({
+      balls: example.balls,
       ...CURRENT_SHOT,
+      ...example.shot,
       ...WORLD_PHYSICS,
-    };
-    const first = simulatePhysicsShot(structuredClone(options));
-    const second = simulatePhysicsShot(structuredClone(options));
-    assert.equal(
-      JSON.stringify(first.events),
-      JSON.stringify(second.events),
-      `${example.id} events differ`,
-    );
-    assert.equal(
-      JSON.stringify(first.final),
-      JSON.stringify(second.final),
-      `${example.id} final differs`,
-    );
-    const replay = replayPhysicsShot(first);
-    assert.equal(
-      JSON.stringify(replay.final),
-      JSON.stringify(first.final),
-      `${example.id} replay mismatch`,
-    );
-    const carom = caromResult(first.events);
-    assert.equal(
-      carom.scored,
-      example.expected.scored,
-      `${example.id} scored mismatch`,
-    );
-    assert.equal(
-      carom.cushions,
-      example.expected.cushions,
-      `${example.id} cushion count mismatch`,
-    );
+    }),
+  );
+const usable = bosoDoc.systems.filter((system) => system.scales);
+
+test("every boso example scores deterministically under CURRENT_SHOT", () => {
+  assert.ok(usable.length >= 2);
+  for (const system of usable) {
+    assert.ok(system.examples.length >= 8, system.id);
+    for (const example of system.examples) {
+      const first = runExample(example);
+      assert.equal(
+        JSON.stringify(runExample(example).final),
+        JSON.stringify(first.final),
+        `${example.id} final differs`,
+      );
+      assert.equal(
+        JSON.stringify(replayPhysicsShot(first).final),
+        JSON.stringify(first.final),
+        `${example.id} replay mismatch`,
+      );
+      const carom = caromResult(first.events);
+      assert.equal(carom.scored, example.expected.scored, `${example.id} scored`);
+      assert.equal(carom.cushions, example.expected.cushions, `${example.id} cushions`);
+    }
   }
+});
+
+test("every boso example really follows its system: equation, route, spin, no kiss", () => {
+  for (const system of usable)
+    for (const example of system.examples) {
+      const { start, aim, arrival } = example.numbers;
+      const solved = evaluateFormulaTemplate(system.formulaTemplate, { start, aim });
+      assert.ok(Math.abs(solved.result - arrival) < 1e-9, `${example.id}: phép tính sai`);
+      const route = cueRoute(runExample(example));
+      assert.equal(route.kiss, false, `${example.id}: có đá bi`);
+      const measured = measureRoute(system, route);
+      assert.ok(measured, `${example.id}: sai thứ tự băng`);
+      assert.equal(measured.orientation, example.orientation, example.id);
+      assert.equal(measured.spinOk, true, `${example.id}: ép phê không thuận`);
+      const { aim: unit, fit } = system.tolerance;
+      const off = (key, limit) =>
+        assert.ok(
+          Math.abs(measured[key] - example.numbers[key]) <= limit,
+          `${example.id}: ${key} mô phỏng ${measured[key]}, thẻ ghi ${example.numbers[key]}`,
+        );
+      off("start", unit);
+      off("aim", unit);
+      off("arrival", fit);
+    }
+});
+
+test("free layouts score with the shot written on their card", () => {
+  assert.ok(bosoDoc.layouts.length >= 5);
+  for (const layout of bosoDoc.layouts) {
+    assert.doesNotThrow(() => assertPlayableLayout(layout.balls), layout.id);
+    const shot = runExample(layout);
+    const carom = caromResult(shot.events);
+    assert.equal(carom.scored, true, layout.id);
+    assert.equal(carom.cushions, layout.expected.cushions, layout.id);
+    assert.match(layout.notes, new RegExp(`Lực ${layout.shot.force}`));
+  }
+});
+
+test("systems without a source are drafts and carry no examples", () => {
+  for (const system of bosoDoc.systems)
+    if (!system.sources?.length)
+      assert.equal(system.examples?.length || 0, 0, system.id);
+  for (const system of usable) assert.ok(system.sources.length, system.id);
+});
+
+test("validateBosoDoc catches missing sources, broken scales and incomplete lessons", () => {
+  const broken = structuredClone(bosoDoc);
+  broken.schemaVersion = 1;
+  broken.systems[0].scales.aim[0].read = "đoán";
+  broken.systems[0].route = ["long-top"];
+  broken.systems[0].tolerance = {};
+  broken.systems[0].corrections[0].points = [[50, 0], [40, 2]];
+  broken.courses[0].sources = [];
+  broken.courses[0].lessons[0].compute = [];
+  broken.courses[0].lessons[1].play = [99];
+  const text = validateBosoDoc(broken).join("\n");
+  for (const expected of [
+    /schemaVersion phải là 2/,
+    /thiếu cách đọc/,
+    /ba băng/,
+    /mức sai số/,
+    /mốc tăng dần/,
+    /Thiếu nguồn/,
+    /thiếu câu tính/,
+    /thế bi 99 không tồn tại/,
+  ])
+    assert.match(text, expected);
+  assert.deepEqual(validateBosoDoc(null), ["File boso không hợp lệ"]);
+});
+
+test("the Bộ 50 course has six complete lessons with correct answers", () => {
+  const [course] = bosoDoc.courses;
+  assert.equal(course.lessons.length, 6);
+  const system = bosoDoc.systems.find((item) => item.id === course.systemId);
+  assert.deepEqual(validateCourse(course, system), []);
+  // Mỗi bài có thế đánh thử không lặp trong cùng bài.
+  for (const lesson of course.lessons)
+    assert.equal(new Set(lesson.play).size, lesson.play.length, lesson.id);
 });
 
 test("boso examples do not overlap balls or leave the table", () => {
   for (const system of bosoDoc.systems)
-    for (const example of system.examples || [])
+    for (const example of system.examples || []) {
       assert.deepEqual(validateBosoExample(example), []);
+      assert.doesNotThrow(() => assertPlayableLayout(example.balls), example.id);
+    }
 });
 
 test("profile API round-trips notebook and gamification", async (t) => {

@@ -1,44 +1,56 @@
-# Bộ số — mô hình hệ thống số trên thành bàn
+# Bộ số: thang số, bộ giải và thế bi mẫu
 
-## Mô hình
+## Hai bộ đang tính được
 
-Lấy cấu trúc mô hình "bộ số" từ app tham khảo (Bida3C Pro), viết lại nội dung cho 3C: mỗi hệ thống là một cách đánh số các điểm diamond trên thành bàn theo vai trò, kèm công thức tính và thế bi ví dụ đã được engine xác nhận.
+| | Bộ 50 | Plus System |
+| --- | --- | --- |
+| Công thức | điểm đầu − điểm đánh = điểm trúng | điểm đầu + điểm đánh = điểm trúng |
+| Thứ tự băng | dài → ngắn → dài | ngắn → dài → dài |
+| Ép phê | thuận, 2–3 EP | thuận, 2–3 EP |
+| Vùng dễ chính xác | điểm đầu 35–50 | điểm đầu 1–5 |
 
-- **Rail model**: băng dài 9 mốc diamond (position 0–8), băng ngắn 5 mốc (position 0–4), khớp chuẩn UMB cho bàn 2,84 × 1,42 m. `railToPoint(rail, position)` đổi ra tọa độ % 0–100 — cùng hệ tọa độ của `simulatePhysicsShot({aimPoint})`, nên điểm ngắm tính từ công thức đi thẳng vào engine không cần chuyển đổi.
-- **Vai trò**: `startPoint` (xanh lá), `aimPoint` (vàng), `arrivalPoint` (đỏ) hoặc vai trò tự do. Mỗi nhãn có `value` dạng chuỗi cho phép số lẻ ("12.5", "6½").
-- **Công thức**: `formulaTemplate` là chuỗi token `{value|result, roleId}` + `{operator, op}` với `op ∈ + − × ÷ =`. `evaluateFormulaTemplate` giải đúng một biến chưa điền theo quan hệ hai vế của dấu `=` (ví dụ 0-3-6: `start − aim = arrival`; System 50: `start + arrival = 50`). Hai biến trống trở lên → báo "chưa điền", không đoán.
-- **Ép phê preset**: `english {side, vertical}` theo thang −5..5 của 3C (khác thang tip 0–100 của app tham khảo — chủ đích, để khớp trực tiếp `state.shotDraft`).
+Mỗi bộ ghi nguồn trong `sources`. Bốn bộ cũ không tìm được tài liệu xác nhận (0-3-6, hệ góc, hệ song song, hệ băng dài ngược) chuyển sang nhóm **Chưa kiểm chứng** và bỏ hết thế bi mẫu. "System 50" và "Corner 50" cũ mô tả sai Bộ 50 nên đã gộp vào `bo-50`; dấu trang và tiến độ của người học được chuyển theo (`RENAMED_SYSTEMS`).
 
-## Nguồn dữ liệu
+## Thang số
 
-`data/boso.json` (`schemaVersion 1`): `systems` + `lessons`, được nạp lúc khởi động qua `fetch("/data/boso.json")`, xác thực bằng `validateBosoDoc` trước khi merge vào `SYSTEMS` (không ghi đè id có sẵn). Fetch fail hoặc schema sai → giữ nguyên 8 hệ builtin, không chặn app.
+`data/boso.json` dùng `schemaVersion: 2`. Mỗi bộ khai báo ở một hướng chuẩn (xuất phát góc dưới bên trái); ba hướng còn lại có được bằng phép lật bàn, kể cả bên ép phê.
 
-Nội dung tự viết cho các hệ kinh điển public domain: 0-3-6, System 50, Hệ góc 4 băng, Hệ song song ép trái, Hệ băng dài ngược (5 hệ, 6 ví dụ, 4 bài học). Không chép bundle 477 mục của app tham khảo.
+```json
+"scales": {
+  "start":   [{ "rail": "long-bottom", "read": "ray",  "from": 0, "to": 6, "value": 50, "step": -5 }],
+  "aim":     [{ "rail": "long-top",    "read": "ray",  "from": 8, "to": 1, "value": 0,  "step": 10 }],
+  "arrival": [{ "rail": "long-bottom", "read": "edge", "from": 8, "to": 1, "value": 0,  "step": 10 }]
+}
+```
 
-## Ví dụ thế bi
+- `from`, `to` là vị trí nút: băng dài 0–8 từ trái sang, băng ngắn 0–4 từ trên xuống.
+- `read: "ray"` đọc tại tâm nút, nằm sau mép băng 9 cm. `read: "edge"` đọc tại mép băng.
+- `corrections` là bảng sai số, nội suy giữa các mốc. `tolerance` quyết định "hợp", "gần đúng" hay "không theo bộ số".
 
-Mỗi ví dụ có `balls` + `aimPoint` + `shot` + `expected` (số băng, có điểm). Test `every boso example scores deterministically under CURRENT_SHOT` chạy lại toàn bộ ví dụ bằng engine v5 hai lần, yêu cầu events/final giống hệt nhau (determinism) và `caromResult` khớp `expected` — ví dụ không khớp sẽ làm test đỏ, không thể "bịa" thế bi ghi điểm.
+## Bộ giải (`ui/boso-solver.mjs`)
 
-## Sổ tay (notebook)
+`solveSystem({system, origin, arrival, orientation})` tìm tia đi qua bi chủ sao cho ba số thỏa công thức. Điểm đầu đọc từ **hướng cơ kéo dài về sau**, nên thay đổi theo điểm đánh; bộ giải quét rồi chia đôi tới khi khớp. Khi không có lời giải, hàm trả lý do bằng tiếng Việt.
 
-Lưu thế bi của người chơi: `notebook {sets, entries}` — entry có name, setId (nhóm "bộ"), tags, note, balls, shot. Tạo từ form trong Thư viện → tab Sổ tay, hoặc nút "Lưu vào sổ tay" trong Luyện tập. ▶ Xem bi chạy mô phỏng lại bằng engine. Đồng bộ localStorage `3c-notebook` + `PUT /api/profile` (server xác thực `notebook.sets` là mảng, backward-compat với client cũ).
+Thứ tự bù: bảng sai số trước, rồi độ lệch riêng của bàn. Độ lệch của bàn là trung vị của ít nhất 5 cú mốc người học nhập ở trang Máy tính.
 
-## Gamification
+`solveBallFirst` (`physics/route.mjs`) dùng cho cú chạm bi trước: tìm độ dày để bi chủ rời bi đầu theo đúng tia. Điểm đầu tính tại **chỗ bi chủ lúc chạm bi**. Hàm quét 37 góc cắt, mỗi chỗ đổi dấu chia đôi thêm tối đa 8 lần.
 
-- **Streak ngày tập**: `updateStreak` thuần (giảm test được) — mỗi ngày có cú lưu tăng 1, đứt một ngày về 1, cùng ngày không cộng dồn; `streakSummary` tính streak hiện tại cho Home/Profile/Luyện tập. Chỉ tính từ `ts` (ISO) của cú mới; cú cũ trước bản này không có `ts` nên không tính — giới hạn có chủ đích.
-- **Đếm ngược 3-2-1** trước khi bi chạy trên cả 2D lẫn 3D (`startWithCountdown`, overlay trên khung bàn), hủy khi rời trang; tắt/bật ở Hồ sơ → "Tùy chọn luyện tập" (`gamification.countdown`).
-- Bộ đếm: cú đã lưu, cú có điểm, ví dụ đã xem, bài đã học.
+## Thế bi mẫu
 
-## Bài học
+14 thế Bộ 50, 8 thế Plus System và 5 thế tự do do `scripts/generate-layouts.mjs` dựng. Test chạy lại từng thế và đòi: ghi điểm, đúng số băng, không đá bi, đúng thứ tự băng, đúng bên ép phê, số ghi trên thẻ khớp đường bi. Sai một điều là test đỏ.
 
-Section cuối trang Học viện: chips lọc theo mục (Hệ thống / Né đá / Gài sườn / Tips), mỗi bài gồm khối `text` (heading + body), `diagram` (mini-table 3 bi + điểm ngắm + caption) và `callout` (tip/warning). Đánh dấu đã học lưu vào `progress` với khóa `lesson-<id>`.
+## Trạng thái nội dung
 
-## Hành vi và giới hạn
+- **Chưa kiểm chứng**: không có nguồn.
+- **Có nguồn, chờ duyệt**: có tài liệu dẫn, chưa có huấn luyện viên xem.
+- **Đã duyệt bởi …**: huấn luyện viên bấm duyệt ở `#admin`. Sửa nội dung thì dấu duyệt tự mất, vì dấu gắn với vân tay nội dung.
 
-Số băng/quãng đi trong ví dụ là kết quả của engine mô phỏng hiện tại (physicsVersion 5), chưa hiệu chuẩn bàn thật — không bảo đảm lặp lại đúng trên bàn ngoài đời. Streak dựa trên lịch thiết bị. Đếm ngược là tiện ích giao diện, không đổi tham số cú đánh. Định dạng giá trị hỗ trợ số nguyên, thập phân và ¼/½/¾.
+Hiện **chưa mục nào được duyệt**; test chặn việc nội dung trong repo tự nhận là đã duyệt.
 
-## Nghiệm thu
+## Sổ tay và chuỗi ngày tập
 
-95 test đạt (tăng từ 74): schema boso.json, mapping 4 rails + clamp, format giá trị ½/¾, giải công thức mọi hướng (0-3-6, System 50, nhân hệ số, từ chối 2 biến trống/toán tử lạ), merge không ghi đè, streak liên tiếp/đứt/cùng ngày, countdown 3-2-1, sổ tay shape JSON, 6 ví dụ deterministic + đúng expected, PUT profile nhận notebook/gamification và backward-compat, GET/PUT server roundtrip qua restart. Lint, typecheck theo cấu hình, formatter và build đạt (build xác nhận `dist/data/boso.json` tồn tại).
+Sổ tay lưu thế bi kèm cả phiên bản vật lý, bi chạm trước, góc cắt và điểm ngắm. Trước đây phát lại bị mất ép phê; mục cũ không ghi phiên bản thì chạy bằng bản 5 như lúc lưu. Chuỗi ngày tập tính theo giờ trên máy, trước đây theo UTC nên tập trước 7 giờ sáng ở Việt Nam bị tính vào hôm trước.
 
-Browser: server dev phục vụ `/data/boso.json` 200 (5 hệ, 6 ví dụ, 4 bài học). Kiểm tra giao diện trên trình duyệt thật (learn hiển thị nhãn vai trò, formula tính live, playback ví dụ, tabs sổ tay, countdown, streak) cần làm thủ công trong phiên tiếp theo — phần logic và dữ liệu đã được test tự động phủ.
+## Giới hạn
+
+Số liệu đến từ mô phỏng, xem [PHYSICS-V6.md](PHYSICS-V6.md). Bộ tự thêm qua form chỉ hỗ trợ công thức cộng hoặc trừ, một đoạn thang cho mỗi vai trò.

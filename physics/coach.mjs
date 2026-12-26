@@ -38,8 +38,8 @@ export function shotCandidates({ followup = false } = {}) {
   const candidates = [];
   for (const targetBall of ["one", "two"])
     for (const cutAngle of cuts)
-      for (const force of followup ? [60, 90] : [45, 65, 85, 100])
-        for (const english of followup ? [0] : [-4, 0, 4])
+      for (const force of followup ? [85] : [45, 65, 85, 100])
+        for (const english of followup ? [-3, 3] : [-4, 0, 4])
           for (const vertical of followup ? [0] : [-3, 0, 3])
             candidates.push({
               ...CURRENT_SHOT,
@@ -103,7 +103,7 @@ export function continuation(balls, tableProfile) {
   }
   return best ? { found: true, checked, ...best } : { found: false, checked };
 }
-function stability(balls, config, tableProfile) {
+export function stability(balls, config, tableProfile) {
   let robust = 0;
   const forceDown = config.force <= 3 ? 6 : -3,
     forceUp = config.force >= 98 ? -6 : 3;
@@ -188,13 +188,7 @@ export function explainTechnique(config, shot) {
       "Đường này được chọn bằng mô phỏng và kiểm tra ghi điểm; chưa đối chiếu được quy tắc đánh số để gắn tên một bộ số Diamond cụ thể.",
   };
 }
-export function analyzePosition({
-  balls,
-  tableProfile = "tournament",
-  onProgress = () => {},
-  candidates = shotCandidates(),
-  limit = 3,
-} = {}) {
+export function assertPlayableLayout(balls) {
   const ids = ["cue", "one", "two"];
   for (const id of ids) {
     const p = balls?.[id];
@@ -218,6 +212,15 @@ export function analyzePosition({
       )
         throw new RangeError("Các bi đang chồng lên nhau");
     }
+}
+export function analyzePosition({
+  balls,
+  tableProfile = "tournament",
+  onProgress = () => {},
+  candidates = shotCandidates(),
+  limit = 3,
+} = {}) {
+  assertPlayableLayout(balls);
   // Validate with the same engine before starting a costly search.
   simulate(balls, { ...CURRENT_SHOT, force: 1 }, tableProfile);
   const key = positionKey(balls, tableProfile),

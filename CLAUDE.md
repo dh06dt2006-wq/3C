@@ -13,26 +13,30 @@ npm install
 npm start                  # node server.mjs, serves :4173 (ES modules require HTTP — never file://)
 npm test                   # NODE_ENV=test node --test tests/*.test.mjs
 npm run test:golden        # physics engine golden scenarios only
+npm run calibrate          # engine v6 vs the Bộ 50 formula (add `-- --search` to sweep coefficients)
+node scripts/generate-layouts.mjs   # rebuild examples + quiz after an engine change (~10 min)
 node --test --test-name-pattern "<name>" tests/game3d.test.mjs   # single test (inferred)
+npm run check:videos       # asks YouTube whether data/videos.json still plays (needs network, not part of build)
 npm run lint               # eslint — correctness rules only, no style rules
 npm run typecheck          # tsc — intentionally covers ONLY ui/replay-model.mjs
-npm run format:check       # prettier — only ui/, 3 of 4 test files, coach.mjs, verify-build.mjs
+npm run format:check       # prettier — ui/, most test files, newer physics/scripts files; NOT engine.mjs or app.js
 npm run build              # copy to dist/ + verify the production module graph
 ```
 
-`NODE_ENV=test` is required in test runs — without it `server.mjs` binds port 4173 at import time.
+`NODE_ENV=test` is required in test runs — without it `server.mjs` binds port 4173 at import time. The server listens on `127.0.0.1` only; use `HOST=0.0.0.0 npm start` to reach it from a phone.
 
 ## Architecture
 
 Three layers, one engine:
 
 - **`physics/engine.mjs`** — the single deterministic planar physics simulation. Everything (3D scene, 2D fallback, tactical coach, replay) must route shots through `simulatePhysicsShot`; never re-implement trajectory math elsewhere.
-- **`app.js`** (~2400 lines) — the whole SPA: hash-based router (`#home`, `#table`, `#library`, `#practice`, `#review`, `#analytics`, `#admin`), state, 2D canvas fallback, persistence. It runs **headless in tests**: every DOM access is guarded by `typeof document`, and tests import its functions directly (`SYSTEMS`, `validateSystem`, `scoreAttempt`, `simulateShot`, …). Keep those guards intact.
-- **`ui/game3d.mjs`** — Three.js scene mounted into `#table` by `mountGame3D`; `ui/coach-worker.mjs` runs `physics/coach.mjs` analysis in a Web Worker.
+- **`app.js`** (~2100 lines) — SPA shell: hash router (`PAGES`; `#page/param`), state, 2D canvas fallback, persistence, practice/library/review/profile pages. It runs **headless in tests**: every DOM access is guarded by `typeof document`, and tests import its functions directly (`SYSTEMS`, `validateSystem`, `scoreAttempt`, `simulateShot`, …). Keep those guards intact.
+- **`ui/pages/*.mjs`** — the learning pages (course, learn, calculator, quiz, technique, progress, manage). Each exports `render(ctx, param)` → HTML string (must work without a DOM, tests call it) and `bind(ctx, param)`. `ctx` is built in `app.js`. Escape all user/content text with `ctx.escape`.
+- **`ui/game3d.mjs`** — Three.js scene mounted into `#table` by `mountGame3D`; `ui/coach-worker.mjs` runs `physics/coach.mjs` and `physics/system-advisor.mjs` in a Web Worker.
 
 ### Physics versioning (critical invariant)
 
-Each shot simulation runs under a `physicsVersion` (1–5). Version 5 is current (`CURRENT_SHOT` in `ui/replay-model.mjs`: version 5, powerScale 100, SI meters via `metersPerUnit`, `runToRest`). Saved replays store their version and **older replays must keep replaying under the old model** — the engine branches on version inside `computeCueStrike`/`applySurfaceFriction`/collision resolvers. Any behavior change means a new version + a new branch, never editing an existing version's behavior. Determinism is enforced by tests that require `JSON.stringify(replay) === JSON.stringify(original)`.
+Each shot simulation runs under a `physicsVersion` (1–6). Version 6 is current (`CURRENT_SHOT` in `ui/replay-model.mjs`: version 6, powerScale 100, SI meters via `metersPerUnit`, `runToRest`). Saved replays store their version and **older replays must keep replaying under the old model** — the engine branches on version inside `computeCueStrike`/`applySurfaceFriction`/collision resolvers. Any behavior change means a new version + a new branch, never editing an existing version's behavior. Version 6 resolves collisions at the exact contact time, uses `TABLE_PROFILES_V6`, and its events carry `at` (0–100 coords) and `running` (1/0/−1 english); see `PHYSICS-V6.md`. `tests/fixtures/legacy-physics.json` pins versions 1–5. Determinism is enforced by tests that require `JSON.stringify(replay) === JSON.stringify(original)`.
 
 ### Shared contract
 
@@ -40,15 +44,19 @@ Each shot simulation runs under a `physicsVersion` (1–5). Version 5 is current
 
 ### Tactical coach
 
-`physics/coach.mjs` does bounded local search (no LLM/API): enumerates ~1440 shot configs, keeps only shots the engine confirms as scoring (both balls, ≥3 cushions before the second contact), ranks by heuristic stability. Runs in a Web Worker with progress/cancel; see `TACTICAL-COACH.md`.
+`physics/coach.mjs` does bounded local search (no LLM/API): enumerates ~1440 shot configs, keeps only shots the engine confirms as scoring (both balls, ≥3 cushions before the second contact), ranks by heuristic stability. `physics/route.mjs` reads a simulated shot as rails/english/kiss and compares it with a number system; `physics/system-advisor.mjs` uses it to answer "which system fits this layout" (≤3 options with reasons). See `TACTICAL-COACH.md` and `LEARNING.md`.
 
 ### Bộ số (diamond systems)
 
-`ui/boso-model.mjs` is the pure model for rail-addressed number systems (`data/boso.json`, fetched at boot and validated by `validateBosoDoc` before merging into `SYSTEMS`): rail labels with roles (startPoint/aimPoint/arrivalPoint), formula templates solved by `evaluateFormulaTemplate` (one unknown per equation, e.g. `start − aim = arrival`), and worked examples whose `expected` scoring result is pinned by tests via `simulatePhysicsShot` determinism — a failing example breaks the test suite. User-saved positions live in the notebook (`state.notebook`, synced via profile) and gamification (streak, countdown) in `state.gamification`; see `BOSO-SYSTEMS.md`.
+`data/boso.json` is `schemaVersion: 2`, validated by `validateBosoDoc` (`ui/boso-model.mjs`). A computable system declares `scales` for start/aim/arrival in ONE orientation; `ui/boso-solver.mjs` flips the table for the other three and solves cue ball → aim. `read: "ray"` values are read at diamond centres (`DIAMOND_INSET`, 9 cm behind the cushion edge — an assumption), `read: "edge"` at the cushion edge. Examples, free layouts and `data/quiz.json` are generated and pinned by tests (scores, rail order, english side, numbers, no kiss) — a failing example breaks the suite; regenerate instead of hand-editing. See `BOSO-SYSTEMS.md`.
+
+### Content status
+
+Never mark content as coach-reviewed in the repo: `contentStatus` is draft (no sources) → sourced → reviewed, and "reviewed" only comes from the user approving it in `#admin` (stored in the profile with a content fingerprint). Do not add systems, correction values, videos or quiz labels without a real source; YouTube search-page links fail the build.
 
 ### Persistence
 
-Dual-layer: `localStorage` keys `3c-*` plus `PUT /api/profile` to `data/profile.json` (notebook and gamification included); coach-created systems go to `data/systems.json` via `POST /api/systems`; boso content is read-only from `data/boso.json`. `server.mjs` is static files + those two endpoints; `createAppServer({storageDirectory})` lets tests isolate storage in a tmpdir. There is no DB or migration.
+`ui/profile-model.mjs` owns the profile shape (`PROFILE_VERSION` 2, `PROFILE_KEYS`, migration, validation, export/import); add new persisted fields there. Dual-layer: `localStorage` keys `3c-*` plus `PUT /api/profile` to `data/profile.json`; coach-created systems go to `data/systems.json` via `POST /api/systems`; boso content is read-only from `data/boso.json`. `server.mjs` serves an explicit allowlist (`publicPath`) + those two endpoints — a new top-level file or `data/*.json` must be added there; `createAppServer({storageDirectory})` lets tests isolate storage in a tmpdir. There is no DB or migration.
 
 ### Build
 
@@ -60,4 +68,4 @@ Dual-layer: `localStorage` keys `3c-*` plus `PUT /api/profile` to `data/profile.
 - Feature work is documented in top-level `*.md` files (e.g. `SPIN-PHYSICS.md`, `DIRECT-CONTACT.md`, `TACTICAL-COACH.md` — newest last), each recording what changed, the physics basis, limits, and verification evidence (test counts, browser logs, `docs/qa/` screenshots). Update the relevant doc when changing a feature.
 - The engine is a simplified coaching model, **not** calibrated to a real table; docs state limits explicitly (no squirt/swerve/massé/3D cushion deformation). Don't claim real-world accuracy in code comments or docs.
 - ESLint intentionally has no style rules; Prettier covers only part of the tree; typecheck covers only `ui/replay-model.mjs` (JSDoc types). Don't widen these gates casually.
-- Current suite: 95 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.
+- Current suite: 182 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.

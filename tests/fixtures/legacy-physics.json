@@ -1,0 +1,1741 @@
+{
+ "v1-center": {
+  "durationMs": 8000,
+  "settled": false,
+  "frames": 241,
+  "final": {
+   "cue": {
+    "x": 84.039849,
+    "y": 40.116227
+   },
+   "one": {
+    "x": 71.636006,
+    "y": 57.810599
+   },
+   "two": {
+    "x": 77.473932,
+    "y": 89.696373
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 2.75,
+    "spin": 0.346891,
+    "impulse": 0.290611,
+    "tangentImpulse": -0.007512
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 4.7,
+    "spin": -0.224697
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 4.941667,
+    "spin": 0.311497
+   },
+   {
+    "type": "collision",
+    "balls": [
+     1,
+     2
+    ],
+    "time": 6.425,
+    "spin": -0.227106,
+    "impulse": 0.145458,
+    "tangentImpulse": 0.005818
+   }
+  ]
+ },
+ "v1-right-spin": {
+  "durationMs": 8000,
+  "settled": false,
+  "frames": 241,
+  "final": {
+   "cue": {
+    "x": 43.074143,
+    "y": 61.691012
+   },
+   "one": {
+    "x": 85.106645,
+    "y": 97.334678
+   },
+   "two": {
+    "x": 82,
+    "y": 70
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 1.916667,
+    "spin": -0.324261,
+    "impulse": 0.317729,
+    "tangentImpulse": 0.012709
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "min",
+    "time": 3.133333,
+    "spin": -0.507316
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 3.691667,
+    "spin": 0.649335
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 5.325,
+    "spin": 1.09744
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 5.641667,
+    "spin": 0.742866
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "max",
+    "time": 7.958333,
+    "spin": 0.444575
+   }
+  ]
+ },
+ "v1-draw-red": {
+  "durationMs": 8000,
+  "settled": false,
+  "frames": 241,
+  "final": {
+   "cue": {
+    "x": 89.985202,
+    "y": 36.105228
+   },
+   "one": {
+    "x": 70,
+    "y": 34
+   },
+   "two": {
+    "x": 52.627304,
+    "y": 72.03658
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 3,
+    "spin": 0.16952,
+    "impulse": 0.367584,
+    "tangentImpulse": -0.004393
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 4.016667,
+    "spin": 0.642744
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "y",
+    "side": "max",
+    "time": 5.166667,
+    "spin": 1.479483
+   }
+  ]
+ },
+ "v1-rail-first": {
+  "durationMs": 8000,
+  "settled": false,
+  "frames": 241,
+  "final": {
+   "cue": {
+    "x": 76.482421,
+    "y": 97.707951
+   },
+   "one": {
+    "x": 70,
+    "y": 34
+   },
+   "two": {
+    "x": 83.784565,
+    "y": 93.514683
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 1.916667,
+    "spin": -1.08652
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 5.05,
+    "spin": -0.238715,
+    "impulse": 0.261442,
+    "tangentImpulse": 0.004835
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 6.466667,
+    "spin": 0.341546
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 7.975,
+    "spin": 0.071014
+   }
+  ]
+ },
+ "v1-corner-power": {
+  "durationMs": 8000,
+  "settled": false,
+  "frames": 241,
+  "final": {
+   "cue": {
+    "x": 45.189745,
+    "y": 24.335798
+   },
+   "one": {
+    "x": 44.628639,
+    "y": 18.054644
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 2.083333,
+    "spin": -1.387218
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 4.233333,
+    "spin": 1.14349
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 5.008333,
+    "spin": 1.566148
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 7.925,
+    "spin": 0.346737,
+    "impulse": 0.307435,
+    "tangentImpulse": -0.006862
+   }
+  ]
+ },
+ "v1-soft-training": {
+  "durationMs": 8000,
+  "settled": false,
+  "frames": 241,
+  "final": {
+   "cue": {
+    "x": 43.582409,
+    "y": 23.071447
+   },
+   "one": {
+    "x": 48.081359,
+    "y": 13.323722
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 6.575,
+    "spin": 0,
+    "impulse": 0.074782,
+    "tangentImpulse": 0
+   }
+  ]
+ },
+ "v2-center": {
+  "durationMs": 5258,
+  "settled": true,
+  "frames": 159,
+  "final": {
+   "cue": {
+    "x": 93.102853,
+    "y": 29.472307
+   },
+   "one": {
+    "x": 85.004401,
+    "y": 71.524802
+   },
+   "two": {
+    "x": 82,
+    "y": 70
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 1.133333,
+    "spin": 0.815151,
+    "impulse": 0.6489,
+    "tangentImpulse": -0.017652
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 2.141667,
+    "spin": -0.785147
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 2.6,
+    "spin": 0.233327
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 3.35,
+    "spin": 0.154947
+   }
+  ]
+ },
+ "v2-right-spin": {
+  "durationMs": 7067,
+  "settled": true,
+  "frames": 213,
+  "final": {
+   "cue": {
+    "x": 29.378417,
+    "y": 40.307582
+   },
+   "one": {
+    "x": 84.615236,
+    "y": 75.405871
+   },
+   "two": {
+    "x": 66.550219,
+    "y": 51.768382
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.608333,
+    "spin": 0.378142,
+    "impulse": 0.913331,
+    "tangentImpulse": 0.036533
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "min",
+    "time": 1.175,
+    "spin": -0.316112
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 1.204167,
+    "spin": 1.397846
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.641667,
+    "spin": 1.568058,
+    "impulse": 0.340366,
+    "tangentImpulse": -0.013615
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 2.283333,
+    "spin": 2.232764
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 2.316667,
+    "spin": 0.811635
+   }
+  ]
+ },
+ "v2-draw-red": {
+  "durationMs": 4208,
+  "settled": true,
+  "frames": 128,
+  "final": {
+   "cue": {
+    "x": 92.79943,
+    "y": 59.51686
+   },
+   "one": {
+    "x": 70,
+    "y": 34
+   },
+   "two": {
+    "x": 92.283091,
+    "y": 92.807573
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.508333,
+    "spin": 0.297027,
+    "impulse": 0.546773,
+    "tangentImpulse": -0.006432
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 2.558333,
+    "spin": 0.435575
+   }
+  ]
+ },
+ "v2-rail-first": {
+  "durationMs": 5183,
+  "settled": true,
+  "frames": 157,
+  "final": {
+   "cue": {
+    "x": 80.392092,
+    "y": 82.714328
+   },
+   "one": {
+    "x": 93.279132,
+    "y": 44.890668
+   },
+   "two": {
+    "x": 82,
+    "y": 70
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.766667,
+    "spin": -3.033546
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 1.65,
+    "spin": -1.781505,
+    "impulse": 0.528062,
+    "tangentImpulse": 0.009024
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 3.541667,
+    "spin": 0.193453
+   }
+  ]
+ },
+ "v2-corner-power": {
+  "durationMs": 7242,
+  "settled": true,
+  "frames": 219,
+  "final": {
+   "cue": {
+    "x": 64.587889,
+    "y": 11.441989
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 2.587969,
+    "y": 96.576518
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.572222,
+    "spin": -3.29051
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 1.245833,
+    "spin": 0.881965
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.520833,
+    "spin": 1.762084,
+    "impulse": 0.761023,
+    "tangentImpulse": -0.023246
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.916667,
+    "spin": 1.88331
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "y",
+    "side": "max",
+    "time": 5.816667,
+    "spin": 0.638463
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "min",
+    "time": 6.441667,
+    "spin": 0.324127
+   }
+  ]
+ },
+ "v2-soft-training": {
+  "durationMs": 1967,
+  "settled": true,
+  "frames": 60,
+  "final": {
+   "cue": {
+    "x": 24.503888,
+    "y": 64.408243
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": []
+ },
+ "v3-center": {
+  "durationMs": 5792,
+  "settled": true,
+  "frames": 175,
+  "final": {
+   "cue": {
+    "x": 78.620929,
+    "y": 56.287894
+   },
+   "one": {
+    "x": 77.502989,
+    "y": 91.804454
+   },
+   "two": {
+    "x": 74.884812,
+    "y": 67.423496
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.829167,
+    "spin": 1.083973,
+    "impulse": 0.8882,
+    "tangentImpulse": -0.023473
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 1.541667,
+    "spin": -1.073866
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 1.8,
+    "spin": 0.259716
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.325,
+    "spin": 0.254186
+   },
+   {
+    "type": "collision",
+    "balls": [
+     1,
+     2
+    ],
+    "time": 2.766667,
+    "spin": 0.46967,
+    "impulse": 0.216537,
+    "tangentImpulse": -0.007814
+   }
+  ]
+ },
+ "v3-right-spin": {
+  "durationMs": 7508,
+  "settled": true,
+  "frames": 227,
+  "final": {
+   "cue": {
+    "x": 6.344794,
+    "y": 4.83128
+   },
+   "one": {
+    "x": 76.385268,
+    "y": 91.104743
+   },
+   "two": {
+    "x": 63.689092,
+    "y": 45.266162
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.486111,
+    "spin": 0.289354,
+    "impulse": 1.092964,
+    "tangentImpulse": 0.043719
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "min",
+    "time": 0.925,
+    "spin": -0.194102
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 0.966667,
+    "spin": 1.675021
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.304167,
+    "spin": 1.934823,
+    "impulse": 0.378193,
+    "tangentImpulse": -0.015128
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.791667,
+    "spin": 3.151102
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 1.916667,
+    "spin": 1.177121
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "max",
+    "time": 4.375,
+    "spin": 0.481698
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "min",
+    "time": 5.858333,
+    "spin": -0.372604
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 6.475,
+    "spin": -0.518805
+   }
+  ]
+ },
+ "v3-draw-red": {
+  "durationMs": 4217,
+  "settled": true,
+  "frames": 128,
+  "final": {
+   "cue": {
+    "x": 96.338659,
+    "y": 51.764475
+   },
+   "one": {
+    "x": 70,
+    "y": 34
+   },
+   "two": {
+    "x": 82.017819,
+    "y": 91.656383
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.033333,
+    "spin": 0.433565,
+    "impulse": 0.755565,
+    "tangentImpulse": -0.009389
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 1.716667,
+    "spin": 0.72748
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "y",
+    "side": "max",
+    "time": 2.575,
+    "spin": 1.282297
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.591667,
+    "spin": -0.174829
+   }
+  ]
+ },
+ "v3-rail-first": {
+  "durationMs": 5950,
+  "settled": true,
+  "frames": 180,
+  "final": {
+   "cue": {
+    "x": 98.068958,
+    "y": 61.498161
+   },
+   "one": {
+    "x": 81.83705,
+    "y": 32.523259
+   },
+   "two": {
+    "x": 82,
+    "y": 70
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.558333,
+    "spin": -3.943385
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 1.204167,
+    "spin": -3.01033,
+    "impulse": 0.677883,
+    "tangentImpulse": 0.017436
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 2.483333,
+    "spin": 0.234591
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 2.741667,
+    "spin": -1.431184
+   }
+  ]
+ },
+ "v3-corner-power": {
+  "durationMs": 8850,
+  "settled": true,
+  "frames": 267,
+  "final": {
+   "cue": {
+    "x": 45.471551,
+    "y": 86.339563
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.5,
+    "spin": -4.102737
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 1.1,
+    "spin": 1.197172
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.470833,
+    "spin": 3.793143
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 3.258333,
+    "spin": 3.112902
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "min",
+    "time": 3.883333,
+    "spin": 2.774785
+   }
+  ]
+ },
+ "v3-soft-training": {
+  "durationMs": 3125,
+  "settled": true,
+  "frames": 95,
+  "final": {
+   "cue": {
+    "x": 38.958295,
+    "y": 33.090362
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": []
+ },
+ "v4-center": {
+  "durationMs": 5517,
+  "settled": true,
+  "frames": 167,
+  "final": {
+   "cue": {
+    "x": 81.648986,
+    "y": 48.691521
+   },
+   "one": {
+    "x": 77.545213,
+    "y": 65.225861
+   },
+   "two": {
+    "x": 75.864868,
+    "y": 83.062498
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.829167,
+    "spin": 4.101605,
+    "impulse": 0.8882,
+    "tangentImpulse": -0.035528
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 1.558333,
+    "spin": -4.588524
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 1.791667,
+    "spin": -5.624461
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.375,
+    "spin": -7.384971
+   },
+   {
+    "type": "collision",
+    "balls": [
+     1,
+     2
+    ],
+    "time": 2.808333,
+    "spin": -3.365328,
+    "impulse": 0.240941,
+    "tangentImpulse": 0.009638
+   }
+  ]
+ },
+ "v4-right-spin": {
+  "durationMs": 8033,
+  "settled": true,
+  "frames": 242,
+  "final": {
+   "cue": {
+    "x": 38.911208,
+    "y": 11.218784
+   },
+   "one": {
+    "x": 85.920589,
+    "y": 91.714776
+   },
+   "two": {
+    "x": 82,
+    "y": 70
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.486111,
+    "spin": -69.158283,
+    "impulse": 1.092964,
+    "tangentImpulse": -0.022082
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "min",
+    "time": 0.908333,
+    "spin": -9.785098
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 0.95,
+    "spin": -27.092404
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.6375,
+    "spin": -23.636541
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 2.325,
+    "spin": -6.929806
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "min",
+    "time": 3.8,
+    "spin": -9.089747
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "max",
+    "time": 4.225,
+    "spin": -2.844966
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 5.75,
+    "spin": -3.747661
+   }
+  ]
+ },
+ "v4-draw-red": {
+  "durationMs": 4200,
+  "settled": true,
+  "frames": 127,
+  "final": {
+   "cue": {
+    "x": 96.838279,
+    "y": 54.114183
+   },
+   "one": {
+    "x": 70,
+    "y": 34
+   },
+   "two": {
+    "x": 81.471253,
+    "y": 95.722814
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.033333,
+    "spin": 3.489114,
+    "impulse": 0.755565,
+    "tangentImpulse": -0.030223
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 1.7,
+    "spin": -5.348008
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.658333,
+    "spin": 1.763242
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "y",
+    "side": "max",
+    "time": 3.116667,
+    "spin": -3.106067
+   }
+  ]
+ },
+ "v4-rail-first": {
+  "durationMs": 5275,
+  "settled": true,
+  "frames": 160,
+  "final": {
+   "cue": {
+    "x": 84.715123,
+    "y": 92.753271
+   },
+   "one": {
+    "x": 88.469968,
+    "y": 15.503317
+   },
+   "two": {
+    "x": 87.531443,
+    "y": 82.790355
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.558333,
+    "spin": 8.666607
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 1.245833,
+    "spin": 2.979979,
+    "impulse": 0.365536,
+    "tangentImpulse": 0.014621
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 1.808333,
+    "spin": -1.124621,
+    "impulse": 0.631043,
+    "tangentImpulse": 0.025242
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 2.8,
+    "spin": -6.361518
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "y",
+    "side": "max",
+    "time": 2.883333,
+    "spin": -7.693763
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 3.3,
+    "spin": 1.17423
+   }
+  ]
+ },
+ "v4-corner-power": {
+  "durationMs": 8750,
+  "settled": true,
+  "frames": 264,
+  "final": {
+   "cue": {
+    "x": 49.260771,
+    "y": 80.594824
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.5,
+    "spin": -67.387362
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 1.080556,
+    "spin": -43.506333
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.454167,
+    "spin": -35.963311
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 3.158333,
+    "spin": 0.983767
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "min",
+    "time": 3.7,
+    "spin": 9.837883
+   }
+  ]
+ },
+ "v4-soft-training": {
+  "durationMs": 3125,
+  "settled": true,
+  "frames": 95,
+  "final": {
+   "cue": {
+    "x": 38.958295,
+    "y": 33.090362
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": []
+ },
+ "v5-center": {
+  "durationMs": 5975,
+  "settled": true,
+  "frames": 181,
+  "final": {
+   "cue": {
+    "x": 71.971252,
+    "y": 64.605192
+   },
+   "one": {
+    "x": 80.757061,
+    "y": 76.153048
+   },
+   "two": {
+    "x": 66.720312,
+    "y": 77.425537
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.7375,
+    "spin": 4.484015,
+    "impulse": 0.97101,
+    "tangentImpulse": -0.03884
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 1.358333,
+    "spin": -5.360822
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 1.608333,
+    "spin": -6.844308
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.041667,
+    "spin": -9.220997
+   },
+   {
+    "type": "collision",
+    "balls": [
+     1,
+     2
+    ],
+    "time": 2.45,
+    "spin": -1.736867,
+    "impulse": 0.31876,
+    "tangentImpulse": -0.01275
+   }
+  ]
+ },
+ "v5-right-spin": {
+  "durationMs": 7950,
+  "settled": true,
+  "frames": 240,
+  "final": {
+   "cue": {
+    "x": 37.988136,
+    "y": 33.212137
+   },
+   "one": {
+    "x": 70.384749,
+    "y": 67.506273
+   },
+   "two": {
+    "x": 82,
+    "y": 70
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 0.427778,
+    "spin": -79.146245,
+    "impulse": 1.375,
+    "tangentImpulse": -0.034508
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "min",
+    "time": 0.754167,
+    "spin": -11.319525
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 0.879167,
+    "spin": -33.16171
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.345833,
+    "spin": -32.678868
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "x",
+    "side": "max",
+    "time": 1.620833,
+    "spin": -12.247246
+   },
+   {
+    "type": "cushion",
+    "ball": 1,
+    "axis": "y",
+    "side": "max",
+    "time": 3.008333,
+    "spin": -7.309536
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "min",
+    "time": 3.683333,
+    "spin": -11.442374
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 4.058333,
+    "spin": -12.552162
+   }
+  ]
+ },
+ "v5-draw-red": {
+  "durationMs": 4308,
+  "settled": true,
+  "frames": 131,
+  "final": {
+   "cue": {
+    "x": 94.136274,
+    "y": 51.522968
+   },
+   "one": {
+    "x": 70,
+    "y": 34
+   },
+   "two": {
+    "x": 75.345486,
+    "y": 92.026972
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 0.85,
+    "spin": 3.978254,
+    "impulse": 0.861488,
+    "tangentImpulse": -0.03446
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "x",
+    "side": "max",
+    "time": 1.416667,
+    "spin": -6.266673
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.158333,
+    "spin": 2.646112
+   },
+   {
+    "type": "cushion",
+    "ball": 2,
+    "axis": "y",
+    "side": "max",
+    "time": 2.491667,
+    "spin": -4.996425
+   }
+  ]
+ },
+ "v5-rail-first": {
+  "durationMs": 5925,
+  "settled": true,
+  "frames": 179,
+  "final": {
+   "cue": {
+    "x": 78.418771,
+    "y": 69.326013
+   },
+   "one": {
+    "x": 74.801462,
+    "y": 25.649661
+   },
+   "two": {
+    "x": 70.527771,
+    "y": 40.794364
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.491667,
+    "spin": 10.909549
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 1.116667,
+    "spin": 5.279752,
+    "impulse": 0.20276,
+    "tangentImpulse": 0.00811
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 2.083333,
+    "spin": -8.220277
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 2.191667,
+    "spin": -15.007792
+   },
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     2
+    ],
+    "time": 3.066667,
+    "spin": -5.229264,
+    "impulse": 0.346261,
+    "tangentImpulse": -0.01385
+   }
+  ]
+ },
+ "v5-corner-power": {
+  "durationMs": 8883,
+  "settled": true,
+  "frames": 268,
+  "final": {
+   "cue": {
+    "x": 67.000279,
+    "y": 79.669758
+   },
+   "one": {
+    "x": 45,
+    "y": 20
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": [
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 0.44375,
+    "spin": -78.314158
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "max",
+    "time": 0.963889,
+    "spin": -54.322343
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 1.205556,
+    "spin": -45.558424
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "min",
+    "time": 2.504167,
+    "spin": -2.502594
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "x",
+    "side": "min",
+    "time": 3.229167,
+    "spin": 11.067649
+   },
+   {
+    "type": "cushion",
+    "ball": 0,
+    "axis": "y",
+    "side": "max",
+    "time": 5.816667,
+    "spin": 4.328055
+   }
+  ]
+ },
+ "v5-soft-training": {
+  "durationMs": 3317,
+  "settled": true,
+  "frames": 101,
+  "final": {
+   "cue": {
+    "x": 43.584994,
+    "y": 23.065847
+   },
+   "one": {
+    "x": 45.235577,
+    "y": 19.489583
+   },
+   "two": {
+    "x": 85,
+    "y": 75
+   }
+  },
+  "events": [
+   {
+    "type": "collision",
+    "balls": [
+     0,
+     1
+    ],
+    "time": 3.016667,
+    "spin": 0,
+    "impulse": 0.059976,
+    "tangentImpulse": 0
+   }
+  ]
+ }
+}

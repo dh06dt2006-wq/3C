@@ -1,0 +1,377 @@
+/**
+ * Bộ giải bộ số: đọc số trên băng và tìm điểm đánh. Thuần, không DOM.
+ *
+ * Mỗi bộ số khai báo thang số ở MỘT hướng chuẩn; ba hướng còn lại có được bằng
+ * phép lật bàn. Số đọc theo tia (`ray`) lấy tại tâm nút, nằm sau mép băng
+ * DIAMOND_INSET mét; số đọc tại mép băng (`edge`) lấy ngay chỗ bi chạm băng.
+ */
+import { TABLE_WORLD } from "./replay-model.mjs";
+import { evaluateFormulaTemplate } from "./boso-model.mjs";
+
+/** Khoảng cách tâm nút tới mép băng, mét. Giả định, cần đo lại trên bàn thật. */
+export const DIAMOND_INSET = 0.09;
+const W = TABLE_WORLD.length,
+  H = TABLE_WORLD.width;
+const RAIL_STEPS = {
+  "long-top": 8,
+  "long-bottom": 8,
+  "short-left": 4,
+  "short-right": 4,
+};
+const FLIP_X = { "short-left": "short-right", "short-right": "short-left" };
+const FLIP_Y = { "long-top": "long-bottom", "long-bottom": "long-top" };
+
+/** Bốn hướng đánh, đặt tên theo góc xuất phát so với góc chuẩn của bộ số. */
+export const ORIENTATIONS = [
+  { id: "goc", flipX: false, flipY: false },
+  { id: "ngang", flipX: true, flipY: false },
+  { id: "doc", flipX: false, flipY: true },
+  { id: "cheo", flipX: true, flipY: true },
+];
+export const orientationById = (id) =>
+  ORIENTATIONS.find((item) => item.id === id) || ORIENTATIONS[0];
+
+/** Lật một điểm 0–100; lật hai lần trả về điểm cũ. */
+export function flipPoint(point, { flipX, flipY }) {
+  return {
+    x: flipX ? 100 - point.x : point.x,
+    y: flipY ? 100 - point.y : point.y,
+  };
+}
+export function flipRail(rail, { flipX, flipY }) {
+  const once = (flipX && FLIP_X[rail]) || rail;
+  return (flipY && FLIP_Y[once]) || once;
+}
+const spinSign = ({ flipX, flipY }) => (flipX ? -1 : 1) * (flipY ? -1 : 1);
+
+const toMeters = (p) => ({ x: (p.x / 100) * W, y: (p.y / 100) * H });
+const toPercent = (p) => ({ x: (p.x / W) * 100, y: (p.y / H) * 100 });
+
+/**
+ * Tọa độ mét của một vị trí nút. Trên hàng nút, góc bàn là góc của khung nút,
+ * nên đoạn sát góc dài hơn các đoạn khác một chút.
+ */
+function railMeters(rail, position, read) {
+  const steps = RAIL_STEPS[rail],
+    inset = read === "ray" ? DIAMOND_INSET : 0;
+  const long = rail.startsWith("long"),
+    size = long ? W : H;
+  const mark = (k) =>
+    k <= 0 ? -inset : k >= steps ? size + inset : (k / steps) * size;
+  const low = Math.min(steps - 1, Math.max(0, Math.floor(position)));
+  const along = mark(low) + (mark(low + 1) - mark(low)) * (position - low);
+  if (rail === "long-top") return { x: along, y: -inset };
+  if (rail === "long-bottom") return { x: along, y: H + inset };
+  if (rail === "short-left") return { x: -inset, y: along };
+  return { x: W + inset, y: along };
+}
+/** Vị trí nút (0–100, có thể vượt ngoài mép băng) để vẽ và để ngắm. */
+export function railPointAt(rail, position, read = "ray") {
+  return RAIL_STEPS[rail] ? toPercent(railMeters(rail, position, read)) : null;
+}
+/** Ngược lại: tọa độ dọc băng (mét) → vị trí nút. */
+function railPosition(rail, along, read) {
+  const steps = RAIL_STEPS[rail],
+    inset = read === "ray" ? DIAMOND_INSET : 0,
+    size = rail.startsWith("long") ? W : H,
+    unit = size / steps;
+  if (along < unit) return (along + inset) / (unit + inset);
+  if (along > size - unit)
+    return steps - 1 + (along - (size - unit)) / (unit + inset);
+  return along / unit;
+}
+
+const within = (value, a, b) =>
+  value >= Math.min(a, b) - 1e-6 && value <= Math.max(a, b) + 1e-6;
+/** Số tại một vị trí nút, hoặc null khi vị trí nằm ngoài thang. */
+export function valueAt(segments, rail, position) {
+  for (const s of segments || [])
+    if (s.rail === rail && within(position, s.from, s.to))
+      return s.value + Math.abs(position - s.from) * s.step;
+  return null;
+}
+/** Vị trí nút của một số; số lẻ được nội suy giữa hai nút. */
+export function positionOf(segments, value) {
+  for (const s of segments || []) {
+    const last = s.value + Math.abs(s.to - s.from) * s.step;
+    if (within(value, s.value, last))
+      return {
+        rail: s.rail,
+        read: s.read,
+        position:
+          s.from + ((value - s.value) / s.step) * Math.sign(s.to - s.from),
+      };
+  }
+  return null;
+}
+export function scaleRange(segments) {
+  const values = (segments || []).flatMap((s) => [
+    s.value,
+    s.value + Math.abs(s.to - s.from) * s.step,
+  ]);
+  return values.length ? [Math.min(...values), Math.max(...values)] : null;
+}
+/** Nhãn số tại từng nút của mọi thang, theo hướng đang đánh. */
+export function scaleLabels(system, orientation = ORIENTATIONS[0]) {
+  return Object.entries(system.scales || {}).flatMap(([role, segments]) =>
+    segments.flatMap((s) => {
+      const direction = Math.sign(s.to - s.from),
+        labels = [];
+      for (let k = 0; k <= Math.abs(s.to - s.from); k++)
+        labels.push({
+          role,
+          read: s.read,
+          rail: flipRail(s.rail, orientation),
+          value: s.value + k * s.step,
+          point: flipPoint(
+            railPointAt(s.rail, s.from + k * direction, s.read),
+            orientation,
+          ),
+        });
+      return labels;
+    }),
+  );
+}
+
+/** Điểm đường thẳng from→to rời khung chữ nhật mở rộng `inset`, tính từ `from`. */
+function exitFrame(from, to, inset) {
+  const dx = to.x - from.x,
+    dy = to.y - from.y;
+  let best = null;
+  const consider = (t, rail) => {
+    if (t > 1e-9 && (!best || t < best.t)) best = { t, rail };
+  };
+  if (dx > 0) consider((W + inset - from.x) / dx, "short-right");
+  if (dx < 0) consider((-inset - from.x) / dx, "short-left");
+  if (dy > 0) consider((H + inset - from.y) / dy, "long-bottom");
+  if (dy < 0) consider((-inset - from.y) / dy, "long-top");
+  if (!best) return null;
+  const point = { x: from.x + dx * best.t, y: from.y + dy * best.t };
+  return {
+    rail: best.rail,
+    point,
+    along: best.rail.startsWith("long") ? point.x : point.y,
+  };
+}
+/** Đọc số nơi tia from→to cắt hàng nút hoặc mép băng. */
+function readAlong(segments, from, to) {
+  for (const read of ["ray", "edge"]) {
+    const own = (segments || []).filter((s) => s.read === read);
+    if (!own.length) continue;
+    const exit = exitFrame(from, to, read === "ray" ? DIAMOND_INSET : 0);
+    if (!exit) continue;
+    const value = valueAt(
+      own,
+      exit.rail,
+      railPosition(exit.rail, exit.along, read),
+    );
+    if (value !== null) return { value, point: exit.point };
+  }
+  return null;
+}
+
+/** Sai số cộng thêm vào điểm trúng, nội suy giữa các mốc trong bảng. */
+export function correctionAt(table, start) {
+  const points = table?.points;
+  if (!points?.length) return 0;
+  if (start <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1],
+      [x1, y1] = points[i];
+    if (start <= x1) return y0 + ((y1 - y0) * (start - x0)) / (x1 - x0);
+  }
+  return points.at(-1)[1];
+}
+const predict = (system, start, aim) => {
+  const result = evaluateFormulaTemplate(system.formulaTemplate, {
+    start,
+    aim,
+  });
+  return result.ok ? result.result : null;
+};
+/** Đọc điểm đầu khi tia hướng tới số `aim` đi qua `origin` (mét, hướng chuẩn). */
+function rayFor(system, origin, aim) {
+  const mark = positionOf(system.scales.aim, aim);
+  if (!mark) return null;
+  const target = railMeters(mark.rail, mark.position, mark.read);
+  const edge = exitFrame(origin, target, 0);
+  if (!edge || edge.rail !== mark.rail) return null;
+  const start = readAlong(system.scales.start, target, origin);
+  return start
+    ? { start: start.value, from: start.point, to: target, edge: edge.point }
+    : null;
+}
+
+/**
+ * Tìm điểm đánh cho một vị trí bi chủ (hoặc vị trí bi chủ lúc chạm bi đầu).
+ * `useCorrection` bật bảng sai số; `tableOffset` là độ lệch riêng của bàn
+ * (dương = bàn chạy dài hơn công thức).
+ */
+export function solveSystem({
+  system,
+  origin,
+  arrival,
+  orientation = ORIENTATIONS[0],
+  useCorrection = false,
+  tableOffset = 0,
+}) {
+  if (!system?.scales)
+    return { ok: false, reason: "Bộ số này chưa có thang số để tính" };
+  const range = scaleRange(system.scales.arrival);
+  if (!Number.isFinite(arrival) || !within(arrival, ...range))
+    return {
+      ok: false,
+      reason: `Điểm trúng phải trong khoảng ${range[0]}–${range[1]}`,
+    };
+  const point = toMeters(flipPoint(origin, orientation));
+  const table = useCorrection ? system.corrections?.[0] : null;
+  const gap = (aim) => {
+    const ray = rayFor(system, point, aim);
+    if (!ray) return null;
+    const wanted = arrival + correctionAt(table, ray.start);
+    return predict(system, ray.start, aim) + tableOffset - wanted;
+  };
+  const [low, high] = scaleRange(system.scales.aim);
+  const step = (high - low) / 70;
+  // Thang điểm đầu đổi bước tại góc bàn nên phải quét trước rồi mới chia đôi.
+  let previous = null,
+    aim = null;
+  for (let i = 0; i <= 70 && aim === null; i++) {
+    const x = low + i * step,
+      value = gap(x);
+    if (value !== null && Math.abs(value) < 1e-9) aim = x;
+    else if (value !== null && previous && previous.value * value < 0) {
+      let a = previous.x,
+        b = x;
+      for (let k = 0; k < 40; k++) {
+        const middle = (a + b) / 2,
+          test = gap(middle);
+        if (test === null) break;
+        if (test * previous.value > 0) a = middle;
+        else b = middle;
+      }
+      aim = (a + b) / 2;
+    }
+    previous = value === null ? null : { x, value };
+  }
+  if (aim === null)
+    return {
+      ok: false,
+      reason:
+        "Từ vị trí này không có tia nào khớp điểm trúng đã chọn. Thử đổi điểm trúng hoặc góc xuất phát.",
+    };
+  const ray = rayFor(system, point, aim);
+  const back = (p) => flipPoint(toPercent(p), orientation);
+  const [standardLow, standardHigh] = system.conditions?.standardStart || [
+    -Infinity,
+    Infinity,
+  ];
+  return {
+    ok: true,
+    start: ray.start,
+    aim,
+    arrival,
+    correction: correctionAt(table, ray.start),
+    tableOffset,
+    orientation: orientation.id,
+    ray: { from: back(ray.from), to: back(ray.to) },
+    aimPoint: clampPoint(back(ray.edge)),
+    arrivalPoint: arrivalPoint(system, arrival, orientation),
+    spinSide: runningSide(system, orientation),
+    standard: ray.start >= standardLow && ray.start <= standardHigh,
+  };
+}
+const clampPoint = (p) => ({
+  x: Math.max(0, Math.min(100, p.x)),
+  y: Math.max(0, Math.min(100, p.y)),
+});
+export function arrivalPoint(system, arrival, orientation) {
+  const mark = positionOf(system.scales.arrival, arrival);
+  return mark
+    ? flipPoint(railPointAt(mark.rail, mark.position, mark.read), orientation)
+    : null;
+}
+/** Bên ép phê thuận theo dấu của engine: +1 phải, −1 trái, 0 không ép. */
+export function runningSide(system, orientation) {
+  const side = system.conditions?.runningSide;
+  return side ? (side === "right" ? 1 : -1) * spinSign(orientation) || 0 : 0;
+}
+/** Hướng hợp lý nhất cho bi chủ: góc gần bi chủ, rồi tới các hướng giải được. */
+export function suggestOrientation(system, origin, arrival) {
+  const near = ORIENTATIONS.map((orientation) => ({
+    orientation,
+    p: flipPoint(origin, orientation),
+  }))
+    .map(({ orientation, p }) => ({
+      orientation,
+      distance: p.x / 100 + (100 - p.y) / 100,
+    }))
+    .sort((a, b) => a.distance - b.distance)
+    .map((item) => item.orientation);
+  return (
+    near.find(
+      (orientation) => solveSystem({ system, origin, arrival, orientation }).ok,
+    ) || near[0]
+  );
+}
+
+/**
+ * Hướng đánh suy từ thứ tự băng, hoặc null khi đường bi không theo `route`.
+ * @param {string[]} rails các băng bi chủ chạm, theo thứ tự
+ */
+export function matchOrientation(system, rails) {
+  if (!system.scales || !system.route || rails.length < system.route.length)
+    return null;
+  return (
+    ORIENTATIONS.find((orientation) =>
+      system.route.every(
+        (rail, index) => flipRail(rail, orientation) === rails[index],
+      ),
+    ) || null
+  );
+}
+/**
+ * Đọc ba số của một đường bi đã mô phỏng.
+ * @param {{x:number,y:number}} origin nơi bi chủ xuất phát tới băng đầu
+ * @param {Array<{x:number,y:number}>} contacts tọa độ ba lần chạm băng đầu
+ */
+export function readNumbers(system, orientation, origin, contacts) {
+  const [o, first, second, third] = [origin, ...contacts].map((p) =>
+    toMeters(flipPoint(p, orientation)),
+  );
+  const start = readAlong(system.scales.start, first, o);
+  const aim = readAlong(system.scales.aim, o, first);
+  const edgeRead = system.scales.arrival[0].read === "edge";
+  const arrival = edgeRead
+    ? edgeValue(system.scales.arrival, third)
+    : readAlong(system.scales.arrival, second, third)?.value;
+  if (!start || !aim || !Number.isFinite(arrival)) return null;
+  const predicted = predict(system, start.value, aim.value);
+  return {
+    start: start.value,
+    aim: aim.value,
+    arrival,
+    predicted,
+    residual: arrival - predicted,
+  };
+}
+/** Số tại mép băng ngay nơi tâm bi dừng lại khi chạm băng. */
+function edgeValue(segments, point) {
+  const distance = {
+    "long-top": point.y,
+    "long-bottom": H - point.y,
+    "short-left": point.x,
+    "short-right": W - point.x,
+  };
+  for (const s of segments) {
+    if (Math.min(...Object.values(distance)) !== distance[s.rail]) continue;
+    const along = s.rail.startsWith("long") ? point.x : point.y;
+    const value = valueAt(
+      segments,
+      s.rail,
+      railPosition(s.rail, along, "edge"),
+    );
+    if (value !== null) return value;
+  }
+  return null;
+}

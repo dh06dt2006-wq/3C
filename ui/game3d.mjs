@@ -1,6 +1,7 @@
 import { mountCoachPanel } from "./coach-panel.mjs";
 import { simulatePhysicsShot } from "../physics/engine.mjs";
 import { ballSurfacePixels } from "./ball-surface.mjs";
+import { DIAMOND_INSET } from "./boso-solver.mjs";
 
 import {
   TABLE_WORLD,
@@ -37,6 +38,7 @@ export const SCENE_PRESETS = {
   club: { background: 0x211b16, cloth: 0x126348, light: 2.5 },
   training: { background: 0x111c25, cloth: 0x28586b, light: 2 },
 };
+const GUIDE_COLORS = { start: "#8fdc9c", aim: "#f2c462", arrival: "#ff9d93" };
 export function restoreSavedReplay(config) {
   if (!config?.balls?.cue || !config?.balls?.one)
     throw new TypeError("Replay thiếu vị trí bi");
@@ -77,6 +79,7 @@ export async function mountGame3D(
     onResetOrigin = () => {},
     onReplay = () => false,
     getPrevious = () => null,
+    getGuide = () => null,
   },
 ) {
   const THREE = await import("../node_modules/three/build/three.module.js");
@@ -179,9 +182,9 @@ export async function mountGame3D(
   const delivery = document.createElement("div");
   delivery.className = "game-delivery";
   delivery.setAttribute("role", "group");
-  delivery.setAttribute("aria-label", "Cách ra cơ");
+  delivery.setAttribute("aria-label", "Hệ số lực");
   delivery.innerHTML =
-    '<strong>Cách ra cơ</strong><button type="button" data-delivery="Mềm">Mềm</button><button type="button" data-delivery="Vừa">Vừa</button><button type="button" data-delivery="Xuyên cơ">Xuyên cơ</button>';
+    '<strong>Hệ số lực</strong><button type="button" data-delivery="Mềm">×0,78</button><button type="button" data-delivery="Vừa">×1</button><button type="button" data-delivery="Xuyên cơ">×1,12</button>';
   host.querySelector(".game-toolbar").after(delivery);
   delivery.onclick = (event) => {
     const choice = event.target.closest("[data-delivery]");
@@ -277,7 +280,7 @@ export async function mountGame3D(
     return mesh(geometry, color, 0, bottom, 0);
   };
   mesh(new THREE.BoxGeometry(3.32, 0.19, 1.9), 0x3c241b, 0, -0.12, 0);
-  frame(3.32, 1.9, 3.02, 1.6, 0.12, 0x754a30, -0.065);
+  frame(3.32, 1.9, 2.95, 1.53, 0.12, 0x754a30, -0.065);
   const cloth = mesh(
     new THREE.BoxGeometry(2.84, 0.03, 1.42),
     0x1952ba,
@@ -286,7 +289,7 @@ export async function mountGame3D(
     0,
   );
   cloth.material.roughness = 0.95;
-  frame(3.02, 1.6, 2.84, 1.42, 0.09, 0x1643a0, -0.03);
+  frame(2.95, 1.53, 2.84, 1.42, 0.09, 0x1643a0, -0.03);
   mesh(new THREE.BoxGeometry(8, 0.05, 8), 0x22201d, 0, -0.8, 0);
   for (let i = 0; i < 20; i++)
     mesh(
@@ -300,7 +303,7 @@ export async function mountGame3D(
     for (const z of [-0.55, 0.55])
       mesh(new THREE.BoxGeometry(0.15, 0.65, 0.15), 0x30231c, x, -0.45, z);
   for (let i = 1; i < 8; i++)
-    for (const z of [-0.855, 0.855])
+    for (const z of [-0.71 - DIAMOND_INSET, 0.71 + DIAMOND_INSET])
       mesh(
         new THREE.SphereGeometry(0.012, 8, 6),
         0xf4e9c8,
@@ -309,7 +312,7 @@ export async function mountGame3D(
         z,
       );
   for (let i = 1; i < 4; i++)
-    for (const x of [-1.565, 1.565])
+    for (const x of [-1.42 - DIAMOND_INSET, 1.42 + DIAMOND_INSET])
       mesh(
         new THREE.SphereGeometry(0.012, 8, 6),
         0xf4e9c8,
@@ -552,9 +555,54 @@ export async function mountGame3D(
     for (const path of paths) {
       scene.remove(path);
       path.geometry.dispose();
+      path.material.map?.dispose();
       path.material.dispose();
     }
     paths.length = 0;
+  };
+  /** Tia và ba số của bộ số đang luyện, vẽ ngang tầm nút trên thành bàn. */
+  const drawGuide = () => {
+    const guide = getGuide();
+    if (!guide) return;
+    const height = 0.075;
+    const at = (p) => {
+      const world = toWorld(p);
+      return new THREE.Vector3(world.x, height, world.z);
+    };
+    const ray = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        at(guide.ray.from),
+        at(guide.ray.to),
+      ]),
+      new THREE.LineBasicMaterial({ color: 0xffd67a }),
+    );
+    const labels = guide.marks.map((mark) => {
+      const board = document.createElement("canvas");
+      board.width = board.height = 128;
+      const pen = board.getContext("2d");
+      pen.fillStyle = GUIDE_COLORS[mark.role];
+      pen.beginPath();
+      pen.arc(64, 64, 60, 0, Math.PI * 2);
+      pen.fill();
+      pen.fillStyle = "#10201a";
+      pen.font = `700 ${String(mark.text).length > 2 ? 48 : 68}px system-ui, sans-serif`;
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      pen.fillText(mark.text, 64, 70);
+      const map = new THREE.CanvasTexture(board);
+      map.colorSpace = THREE.SRGBColorSpace;
+      const label = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map, depthTest: false }),
+      );
+      label.scale.set(0.15, 0.15, 1);
+      label.position.copy(at(mark.point)).setY(0.16);
+      return label;
+    });
+    for (const object of [ray, ...labels]) {
+      object.visible = routesToggle.checked;
+      scene.add(object);
+      paths.push(object);
+    }
   };
   const preview = () => {
     if (inFlight) return;
@@ -650,6 +698,7 @@ export async function mountGame3D(
       paths.push(guide);
       guide.userData.firstContact = true;
     }
+    drawGuide();
     setPositions(balls);
     if (new URLSearchParams(location.search).get("diagnostics") === "1")
       host.dataset.arrangement = JSON.stringify(balls);

@@ -1,0 +1,519 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { SYSTEMS } from "../app.js";
+import {
+  calibrationSummary,
+  performanceSummary,
+  validateSystem,
+} from "../app.js";
+import * as calculator from "../ui/pages/calculator.mjs";
+import * as course from "../ui/pages/course.mjs";
+import * as learn from "../ui/pages/learn.mjs";
+import * as manage from "../ui/pages/manage.mjs";
+import * as progress from "../ui/pages/progress.mjs";
+import * as quizPage from "../ui/pages/quiz.mjs";
+import * as technique from "../ui/pages/technique.mjs";
+import { shownNumbers, videosFor } from "../ui/pages/shared.mjs";
+import { cuePath } from "../ui/table-view.mjs";
+import { runShot } from "../physics/route.mjs";
+import { validateBosoSystem } from "../ui/boso-model.mjs";
+import { approveContent } from "../ui/content-model.mjs";
+import { solveSystem } from "../ui/boso-solver.mjs";
+import { emptyProfile } from "../ui/profile-model.mjs";
+import { createAttempt } from "../ui/skill-model.mjs";
+
+const read = async (name) =>
+  JSON.parse(
+    await readFile(new URL(`../data/${name}`, import.meta.url), "utf8"),
+  );
+const boso = await read("boso.json");
+const videos = (await read("videos.json")).videos;
+const techniques = (await read("technique.json")).items;
+const quizItems = (await read("quiz.json")).items;
+const escape = (value) =>
+  String(value).replace(
+    /[&<>'"]/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[
+        c
+      ],
+  );
+
+/** Bối cảnh giống app.js nhưng không có DOM; ghi lại những gì được lưu. */
+function makeContext(patch = {}) {
+  const log = { attempts: [], saves: 0 };
+  const state = {
+    ...emptyProfile(),
+    balls: structuredClone(quizItems[0].balls),
+    content: {
+      ...structuredClone(boso),
+      videos,
+      technique: techniques,
+      quiz: quizItems,
+    },
+    calc: calculator.calcState(),
+    quiz: null,
+    formulaValues: {},
+    ...patch,
+  };
+  const systems = () => [...state.content.systems, ...SYSTEMS];
+  return {
+    log,
+    state,
+    escape,
+    systems,
+    selectedSystem: () =>
+      systems().find((s) => s.id === state.selectedSystemId) || systems()[0],
+    tableProfile: () => "tournament",
+    recordAttempt: (attempt) => log.attempts.push(attempt),
+    save: () => log.saves++,
+  };
+}
+/** HTML không được lộ giá trị hỏng ra màn hình. */
+const clean = (html, name) => {
+  assert.equal(typeof html, "string", name);
+  assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, name);
+  return html;
+};
+const empty = () => ({
+  content: {
+    systems: [],
+    lessons: [],
+    courses: [],
+    layouts: [],
+    videos: [],
+    technique: [],
+    quiz: [],
+  },
+});
+
+test("every page renders with full content and before content has loaded", () => {
+  const pages = [
+    [calculator, [undefined]],
+    [course, [undefined, ...boso.courses[0].lessons.map((l) => l.id)]],
+    [learn, [undefined]],
+    [quizPage, [undefined, "on-lai"]],
+    [
+      technique,
+      [undefined, "ra-co", "thang-luc", "ep-phe", "tu-the", "video", "la"],
+    ],
+    [manage, [undefined, "duyet", "dap-an", "video", "bo-so"]],
+  ];
+  for (const [page, params] of pages)
+    for (const param of params) {
+      clean(page.render(makeContext(), param), `có nội dung: ${param}`);
+      clean(page.render(makeContext(empty()), param), `chưa tải: ${param}`);
+    }
+  const summary = performanceSummary([]),
+    calibration = calibrationSummary([]);
+  for (const ctx of [makeContext(), makeContext(empty())]) {
+    clean(progress.homeHtml(ctx), "trang chủ");
+    clean(progress.analyticsHtml(ctx, { summary, calibration }), "tiến độ");
+  }
+});
+
+test("every system opens in the systems page, drafts carry a warning", () => {
+  const ctx = makeContext();
+  const { known, drafts } = learn.groupSystems(ctx);
+  assert.deepEqual(
+    known.map((s) => s.id),
+    ["bo-50", "plus-system"],
+  );
+  for (const system of ctx.systems()) {
+    ctx.state.selectedSystemId = system.id;
+    const html = clean(learn.render(ctx), system.id);
+    assert.equal(
+      /Chưa tìm được tài liệu/.test(html),
+      drafts.includes(system),
+      system.id,
+    );
+  }
+});
+
+test("user text is escaped wherever it is shown", () => {
+  const evil = '<img src=x onerror="alert(1)">';
+  const ctx = makeContext({
+    trainingTarget: evil,
+    tableOffsets: [{ name: evil, systemId: "bo-50", shots: [] }],
+    customVideos: [
+      {
+        youtubeId: "UXb-RGK8bZU",
+        title: evil,
+        channel: evil,
+        lessonId: "bo-50-bai-5",
+        markers: [{ seconds: 1, label: evil }],
+        checkedAt: "2026-12-26",
+      },
+    ],
+  });
+  ctx.state.calc.tableName = evil;
+  const pages = [
+    calculator.render(ctx),
+    course.render(ctx, "bo-50-bai-5"),
+    manage.render(ctx, "video"),
+    progress.analyticsHtml(ctx, {
+      summary: performanceSummary([]),
+      calibration: calibrationSummary([]),
+    }),
+  ];
+  for (const html of pages) {
+    assert.ok(!html.includes("<img"));
+    assert.ok(html.includes("&lt;img"));
+  }
+});
+
+test("calculator shows the three numbers and explains an unsolvable position", () => {
+  const ctx = makeContext();
+  const html = calculator.render(ctx);
+  for (const role of ["start", "aim", "arrival"])
+    assert.match(html, new RegExp(`class="eq-so tv-${role}"`));
+  assert.match(html, /id="calcSimulate">/);
+  ctx.state.calc.balls.cue = { x: 97, y: 4 };
+  ctx.state.calc.orientation = "goc";
+  ctx.state.calc.arrival = 60;
+  const failed = calculator.render(ctx);
+  assert.match(failed, /Chưa tính được/);
+  assert.match(failed, /id="calcSimulate" disabled/);
+});
+
+test("calculator solves the default ball-first position of both systems", () => {
+  for (const id of ["bo-50", "plus-system"]) {
+    const ctx = makeContext({ calc: calculator.calcState(id) });
+    ctx.state.calc.mode = "ball";
+    const html = clean(calculator.render(ctx), id);
+    assert.doesNotMatch(html, /Chưa tính được/, id);
+    assert.match(html, /Chạm bi vàng/, id);
+  }
+});
+
+test("trying a calculated rail-first shot is never blocked by a parked ball", () => {
+  let checked = 0;
+  for (const id of ["bo-50", "plus-system"]) {
+    const ctx = makeContext({ calc: calculator.calcState(id) });
+    const { calc } = ctx.state;
+    const start = { ...calc.balls.cue };
+    const { near } = boso.systems.find((s) => s.id === id).tolerance;
+    for (const [dx, dy] of [
+      [0, 0],
+      [6, -4],
+      [10, -10],
+      [-4, -6],
+      [4, 2],
+    ]) {
+      calc.balls.cue = { x: start.x + dx, y: start.y + dy };
+      const { measured, path } = calculator.simulate(ctx);
+      assert.ok(measured, `${id} ${dx},${dy}: không đủ ba băng`);
+      assert.ok(
+        Math.abs(measured.arrival - calc.arrival) <= near,
+        `${id} ${dx},${dy}: bi về ${measured.arrival}, cần ${calc.arrival}`,
+      );
+      assert.ok(path.length > 5);
+      checked++;
+    }
+  }
+  assert.equal(checked, 10);
+});
+
+test("the equation on screen always adds up after rounding", () => {
+  const plus = boso.systems.find((s) => s.id === "plus-system");
+  assert.deepEqual(
+    shownNumbers(plus, { start: 3.55, aim: 3.45, arrival: 7 }, false),
+    { start: 3.6, aim: 3.4, arrival: 7 },
+  );
+  assert.deepEqual(
+    shownNumbers(boso.systems[0], { start: 41.6, aim: 11.6, arrival: 30 }),
+    { start: 42, aim: 12, arrival: 30 },
+  );
+  // Có bù sai số thì phép tính không còn tròn, giữ số thật.
+  const corrected = { start: 70.2, aim: 25.2, arrival: 50 };
+  assert.deepEqual(shownNumbers(boso.systems[0], corrected, -5), corrected);
+});
+
+test("reference shots group by table and system", () => {
+  const shot = { start: 50, aim: 30, expected: 20, actual: 23 };
+  const add = (tables, name, systemId = "bo-50") =>
+    calculator.addReferenceShot(tables, { name, systemId, shot });
+  const one = add([], "Bàn 3");
+  const two = add(one, "Bàn 3");
+  assert.equal(one[0].shots.length, 1, "không sửa mảng cũ");
+  assert.equal(two[0].shots.length, 2);
+  assert.equal(add(two, "Bàn 3", "plus-system").length, 2);
+  // Đủ 5 cú thì trang hiện độ lệch và phép tính được bù.
+  let tables = [];
+  for (let i = 0; i < 5; i++) tables = add(tables, "Bàn 3");
+  const ctx = makeContext({ tableOffsets: tables });
+  ctx.state.calc.tableName = "Bàn 3";
+  assert.match(calculator.render(ctx), /dài hơn 3/);
+  assert.match(calculator.render(ctx), /tăng điểm đánh/);
+});
+
+test("lessons keep the answer hidden until asked, and embed the right video", () => {
+  const ctx = makeContext();
+  const lesson = boso.courses[0].lessons[2];
+  const hidden = course.render(ctx, lesson.id);
+  assert.match(hidden, /Tự đọc ba số/);
+  assert.doesNotMatch(hidden, /class="equation"/);
+  assert.match(hidden, new RegExp(`embed/${lesson.videoId}`));
+  ctx.state.courseView[lesson.id].reveal = true;
+  assert.match(course.render(ctx, lesson.id), /class="equation"/);
+  // Bài chưa có video thật thì nói thẳng, không nhét link tìm kiếm.
+  ctx.state.content.videos = [];
+  assert.equal(videosFor(ctx, "bo-50-bai-5").length, 0);
+  const without = course.render(ctx, "bo-50-bai-5");
+  assert.match(without, /Chưa có video cho bài này/);
+  assert.doesNotMatch(without, /youtube\.com\/results/);
+});
+
+test("examples are found by id across systems and free layouts", () => {
+  const ctx = makeContext();
+  assert.equal(learn.findExample(ctx, "bo-50-vd3").system.id, "bo-50");
+  assert.equal(learn.findExample(ctx, "the-tu-do-1").system, null);
+  assert.equal(learn.findExample(ctx, "khong-co"), null);
+  clean(learn.exampleCard(ctx, null, boso.layouts[0]), "thế tự do");
+});
+
+test("a quiz round has ten different layouts and mixes the answers", () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let round = 0; round < 20; round++) {
+    const drawn = quizPage.drawQuiz(quizItems, quizPage.ROUND, random);
+    assert.equal(drawn.length, 10);
+    assert.equal(new Set(drawn.map((i) => i.id)).size, 10);
+    assert.equal(new Set(drawn.map((i) => i.answer.systemId)).size, 3);
+  }
+  assert.equal(quizPage.drawQuiz(quizItems.slice(0, 4)).length, 4);
+});
+
+test("a quiz reply records two skills and schedules a review when wrong", () => {
+  const item = quizItems.find((i) => i.answer.systemId === "bo-50");
+  const none = quizItems.find((i) => i.answer.systemId === null);
+  const begin = (list) =>
+    makeContext({ quiz: { items: list, index: 0, replies: [], shown: false } });
+
+  const right = begin([item]);
+  quizPage.submitReply(right, {
+    systemId: "bo-50",
+    aim: item.answer.numbers.aim,
+  });
+  assert.deepEqual(
+    right.log.attempts.map((a) => [a.skill, a.score]),
+    [
+      ["read", 100],
+      ["calculate", 100],
+    ],
+  );
+  assert.equal(right.state.reviewQueue.length, 0);
+  assert.ok(right.log.saves);
+  clean(quizPage.render(right), "đáp án");
+  right.state.quiz.index = 1;
+  assert.match(quizPage.render(right), /Chọn đúng bộ 1\/1/);
+
+  const wrong = begin([item]);
+  quizPage.submitReply(wrong, { systemId: "bo-50", aim: 0 });
+  assert.equal(wrong.state.reviewQueue[0].itemId, item.id);
+
+  const free = begin([none]);
+  quizPage.submitReply(free, { systemId: "chua-chon", timeout: true });
+  assert.deepEqual(
+    free.log.attempts.map((a) => [a.skill, a.score]),
+    [["read", 0]],
+  );
+  assert.match(quizPage.render(free), /Hết giờ/);
+  free.state.quiz.index = 1;
+  clean(quizPage.render(free), "tổng kết");
+});
+
+test("the drawn path reaches the cushion at every bounce", () => {
+  const { balls, shot } = boso.systems[0].examples[0];
+  const result = runShot(balls, shot);
+  const path = cuePath(result);
+  const bounces = result.events.filter(
+    (e) => e.type === "cushion" && e.ball === 0,
+  );
+  assert.ok(bounces.length >= 3);
+  for (const { at } of bounces)
+    assert.ok(path.some((p) => p.x === at.x && p.y === at.y));
+  assert.equal(path.length, result.frames.length + bounces.length + 2);
+});
+
+test("force comparison keeps the aim and only changes the force", () => {
+  const { balls, shot } = quizItems[0];
+  const rows = technique.compareForces(balls, shot, "tournament");
+  assert.deepEqual(
+    rows.map((row) => row.force),
+    technique.FORCES,
+  );
+  for (const row of rows) {
+    assert.ok(row.path.length > 5);
+    assert.deepEqual(row.path[0], rows[0].path[0]);
+  }
+  assert.ok(rows[2].cushions >= rows[0].cushions);
+});
+
+test("technique page says the simulation cannot tell strokes apart", () => {
+  const html = technique.render(makeContext(), "ra-co");
+  assert.match(html, /chưa mô phỏng được khác biệt/);
+  assert.equal(html.match(/data-checklist=/g).length, 5);
+  assert.equal(
+    technique.render(makeContext(), "tu-the").match(/data-checklist=/g).length,
+    6,
+  );
+});
+
+test("a saved ladder result shows its trend", () => {
+  const ctx = makeContext({
+    attempts: [
+      createAttempt({
+        kind: "ladder",
+        skill: "force",
+        score: 75,
+        metrics: { target: 2, offset: 0.125, spread: 0.05, bias: 0.125 },
+      }),
+    ],
+  });
+  const html = technique.render(ctx, "thang-luc");
+  assert.match(html, /Hay mạnh tay/);
+  assert.match(html, /1 nút/);
+});
+
+test("progress page lists real numbers after results are saved", () => {
+  const attempts = Array.from({ length: 5 }, () =>
+    createAttempt({ kind: "x", skill: "read", score: 40, source: "table" }),
+  );
+  const ctx = makeContext({ attempts });
+  const html = progress.analyticsHtml(ctx, {
+    summary: performanceSummary(attempts),
+    calibration: calibrationSummary([]),
+  });
+  assert.match(html, /Dựa trên 5 kết quả/);
+  assert.match(html, /0 mô phỏng, 5 bàn thật/);
+  assert.equal(progress.planFor(ctx)[0].id, "ky-nang-read");
+});
+
+test("video markers parse minutes, hours and linked examples", () => {
+  assert.deepEqual(
+    manage.parseMarkers(
+      "0:47 Công thức @bo-50-vd3\n\n1:02:05 Phần hai\n 2:58 Sai số ",
+    ),
+    [
+      { seconds: 47, label: "Công thức", exampleId: "bo-50-vd3" },
+      { seconds: 3725, label: "Phần hai" },
+      { seconds: 178, label: "Sai số" },
+    ],
+  );
+  assert.throws(() => manage.parseMarkers("phút 2 công thức"), /sai định dạng/);
+  assert.throws(() => manage.parseMarkers("1:75 sai giây"), /sai định dạng/);
+});
+
+const form = {
+  name: "Bộ 50 của Đạt",
+  description: "",
+  op: "−",
+  rail1: "long-top",
+  rail2: "short-right",
+  rail3: "long-bottom",
+  "start-rail": "long-bottom",
+  "start-read": "ray",
+  "start-from": "0",
+  "start-to": "6",
+  "start-value": "50",
+  "start-step": "-5",
+  "aim-rail": "long-top",
+  "aim-read": "ray",
+  "aim-from": "8",
+  "aim-to": "1",
+  "aim-value": "0",
+  "aim-step": "10",
+  "arrival-rail": "long-bottom",
+  "arrival-read": "edge",
+  "arrival-from": "8",
+  "arrival-to": "1",
+  "arrival-value": "0",
+  "arrival-step": "10",
+  runningSide: "right",
+  sourceTitle: "",
+  sourceUrl: "",
+};
+test("a system built from the form is valid and gives the same answer as Bộ 50", () => {
+  const system = manage.buildSystem(form);
+  assert.equal(system.id, "bo-50-cua-dat");
+  assert.deepEqual(validateBosoSystem(system), []);
+  const input = { origin: { x: 21, y: 77 }, arrival: 20 };
+  const own = solveSystem({ ...input, system });
+  const stock = solveSystem({ ...input, system: boso.systems[0] });
+  assert.ok(Math.abs(own.aim - stock.aim) < 1e-9);
+  // Chưa có nguồn thì đứng ở nhóm chưa kiểm chứng.
+  const ctx = makeContext();
+  ctx.state.content.systems.push(system);
+  assert.ok(learn.groupSystems(ctx).drafts.includes(system));
+  ctx.state.calc = calculator.calcState(system.id);
+  clean(calculator.render(ctx), "máy tính với bộ tự thêm");
+  const wrong = manage.buildSystem({ ...form, "aim-from": "12" });
+  assert.match(validateBosoSystem(wrong).join(), /vượt ngoài/);
+  assert.ok(
+    validateBosoSystem(manage.buildSystem({ ...form, "aim-step": "abc" }))
+      .length,
+  );
+});
+
+test("coach labels keep the app numbers or recompute them", () => {
+  const item = quizItems.find((i) => i.answer.systemId === "bo-50");
+  const { systems } = boso;
+  const build = (data) =>
+    manage.buildLabel(item, systems, { by: "Tư", arrival: NaN, ...data });
+  assert.match(build({ by: " ", systemId: "none" }).error, /tên người gắn/);
+  assert.equal(build({ systemId: "none" }).label.systemId, null);
+  assert.deepEqual(
+    build({ systemId: "bo-50" }).label.numbers,
+    item.answer.numbers,
+  );
+  assert.match(build({ systemId: "plus-system" }).error, /Nhập điểm trúng/);
+  const other = build({ systemId: "bo-50", arrival: 15 });
+  assert.equal(other.label.numbers.arrival, 15);
+  assert.ok(
+    Math.abs(other.label.numbers.start - other.label.numbers.aim - 15) < 1e-6,
+  );
+});
+
+test("the review list covers systems, course and technique, and counts approvals", () => {
+  const ctx = makeContext();
+  const list = manage.reviewables(ctx);
+  assert.equal(
+    list.length,
+    boso.systems.length + boso.courses.length + techniques.length,
+  );
+  assert.match(manage.render(ctx, "duyet"), /Đã duyệt 0\//);
+  ctx.state.contentReviews = approveContent({}, list[0].item, "Anh Tư");
+  const html = manage.render(ctx, "duyet");
+  assert.match(html, /Đã duyệt 1\//);
+  assert.match(html, /Đã duyệt bởi Anh Tư/);
+});
+
+test("the old search-page videos and unsourced duplicate systems are gone", async () => {
+  const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /youtube\.com\/results/);
+  for (const id of ["corner-50", "plus-two"])
+    assert.ok(!SYSTEMS.some((system) => system.id === id), id);
+  for (const system of SYSTEMS) assert.deepEqual(validateSystem(system), []);
+});
+
+test("saving a shot result is not blocked by the notebook form nested inside it", async () => {
+  const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  const from = source.indexOf('id="shotResultForm"');
+  const to = source.indexOf('<form id="notebookQuickSave"');
+  assert.ok(from > 0 && to > from);
+  // Form lồng nhau bị trình duyệt gộp làm một, ô tên bắt buộc chặn nút lưu.
+  assert.ok(source.slice(from, to).includes("</form>"));
+});
+
+test("every lesson and every stroke has at least one real video", () => {
+  const ctx = makeContext();
+  const strokes = techniques.filter((item) => item.kind === "stroke");
+  for (const { id } of [...boso.courses[0].lessons, ...strokes])
+    assert.ok(videosFor(ctx, id).length >= 1, id);
+  const html = clean(technique.render(ctx, "ra-co"), "ra cơ");
+  assert.doesNotMatch(html, /Chưa có video/);
+  // Video tiếng nước ngoài phải ghi rõ để người học biết trước khi mở.
+  assert.match(html, /Tiếng Hàn, bàn 3 băng/);
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAppServer, validateSystem } from '../server.mjs';
-import {mkdtemp,rm} from 'node:fs/promises';
+import { createAppServer, publicPath, validateSystem } from '../server.mjs';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {simulatePhysicsShot,replayPhysicsShot} from '../physics/engine.mjs';
@@ -37,4 +37,64 @@ test('system API rejects an invalid CMS submission', async () => {
   const { port }=server.address();
   const response=await fetch(`http://127.0.0.1:${port}/api/systems`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
   assert.equal(response.status,422); assert.ok((await response.json()).errors.length); await new Promise(resolve=>server.close(resolve));
+});
+const listen=async t=>{
+  const directory=await mkdtemp(join(tmpdir(),'3c-server-test-'));
+  const server=createAppServer({storageDirectory:directory});
+  await new Promise(resolve=>server.listen(0,resolve));
+  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});});
+  return `http://127.0.0.1:${server.address().port}`;
+};
+const send=(url,method,value)=>fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
+test('server only serves what the app needs',async t=>{
+  const base=await listen(t);
+  for(const path of ['/','/app.js','/style.css','/ui/learning.css','/ui/pages/calculator.mjs','/physics/engine.mjs','/data/boso.json','/data/videos.json','/data/technique.json','/data/quiz.json','/node_modules/three/build/three.module.js']){
+    const response=await fetch(base+path);await response.arrayBuffer();
+    assert.equal(response.status,200,path);
+  }
+  for(const path of ['/data/profile.json','/data/systems.json','/.git/config','/package.json','/server.mjs','/CLAUDE.md','/tests/server.test.mjs','/node_modules/eslint/package.json','/ui','/khong-co','/%E0%A4%A']){
+    const response=await fetch(base+path);await response.arrayBuffer();
+    assert.equal(response.status,404,path);
+  }
+  assert.equal((await fetch(base+'/api/khong-co')).status,404);
+});
+test('publicPath blocks climbing out of the public folders',()=>{
+  for(const path of ['/../etc/passwd','/ui/../server.mjs','/ui/%2e%2e/data/profile.json','/ui/..%2f..%2fetc/passwd','//etc/passwd','/data/boso.json%00.txt','/data/../data/profile.json'])
+    assert.equal(publicPath(path,'/app'),null,path);
+  assert.equal(publicPath('/','/app'),join('/app','index.html'));
+  assert.equal(publicPath('/ui/pages/quiz.mjs','/app'),join('/app','ui','pages','quiz.mjs'));
+});
+test('profile API keeps the new learning data and rejects a broken profile',async t=>{
+  const url=(await listen(t))+'/api/profile';
+  const profile=await (await fetch(url)).json();
+  assert.equal(profile.profileVersion,2);
+  Object.assign(profile,{
+    attempts:[{score:80,skill:'read',day:'2026-12-26',source:'table'}],
+    reviewQueue:[{itemId:'the-01',box:1,dueDay:'2026-12-29'}],
+    tableOffsets:[{name:'Bàn 3',systemId:'bo-50',shots:[{start:50,aim:30,expected:20,actual:23}]}],
+    quizLabels:{'the-01':{systemId:'bo-50',labeledBy:'Tư'}},
+  });
+  assert.equal((await send(url,'PUT',profile)).status,200);
+  const loaded=await (await fetch(url)).json();
+  for(const key of ['attempts','reviewQueue','tableOffsets','quizLabels'])assert.deepEqual(loaded[key],profile[key],key);
+  const bad=await send(url,'PUT',{...profile,attempts:[{score:900}]});
+  assert.equal(bad.status,400);
+  assert.match((await bad.json()).error,/kết quả tập/);
+  assert.deepEqual((await (await fetch(url)).json()).attempts,profile.attempts);
+  // Client bản cũ không gửi phiên bản: giữ bản 1 để app còn biết mà nâng cấp.
+  const old=await (await send(url,'PUT',{bookmarks:['corner-50'],progress:{},attempts:[]})).json();
+  assert.equal(old.profileVersion,1);
+});
+test('system API stores a valid system once',async t=>{
+  const url=(await listen(t))+'/api/systems';
+  const {systems}=JSON.parse(await readFile(new URL('../data/boso.json',import.meta.url),'utf8'));
+  const system={...systems[0],id:'bo-50-rieng',examples:[]};
+  assert.equal((await send(url,'POST',system)).status,201);
+  assert.equal((await send(url,'POST',system)).status,409);
+  assert.equal((await (await fetch(url)).json())[0].id,'bo-50-rieng');
+  assert.equal((await send(url,'POST',{...system,id:'hong',route:[]})).status,422);
+});
+test('server listens on this machine only unless HOST says otherwise',async()=>{
+  const source=await readFile(new URL('../server.mjs',import.meta.url),'utf8');
+  assert.match(source,/process\.env\.HOST \|\| "127\.0\.0\.1"/);
 });
