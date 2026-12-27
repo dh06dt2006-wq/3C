@@ -20,6 +20,7 @@ import {
   buildTable,
   disposeTree,
 } from "./table-mesh.mjs";
+import { createRenderer } from "./soft-renderer.mjs";
 import { timedCuePath } from "./table-view.mjs";
 
 export const ROLE_COLORS = {
@@ -41,7 +42,13 @@ const text = (value) => String(value).replace(".", ",");
 /** @returns {Promise<Object|null>} null khi máy không bật được 3D */
 export async function mountTableScene(
   host,
-  { onAimDrag = () => {}, onBallDrag = () => {}, onHit = () => {} } = {},
+  {
+    onAimDrag = () => {},
+    onBallDrag = () => {},
+    onHit = () => {},
+    onFail = () => {},
+    renderer: wanted,
+  } = {},
 ) {
   const THREE = await import("../node_modules/three/build/three.module.js");
   const canvas = document.createElement("canvas");
@@ -51,12 +58,8 @@ export async function mountTableScene(
     "aria-label",
     "Bàn carom 3D. Phím mũi tên để xoay, phím cộng và trừ để phóng.",
   );
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  } catch {
-    return null;
-  }
+  const renderer = createRenderer(THREE, canvas, wanted);
+  if (!renderer) return null;
   host.prepend(canvas);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -100,6 +103,7 @@ export async function mountTableScene(
 
   let disposed = false,
     lost = false,
+    rescue = 0,
     raf = 0,
     dirty = true,
     previous = 0;
@@ -580,15 +584,19 @@ export async function mountTableScene(
     applyView();
   };
   const moveCamera = (dt) => {
-    const step = !settled || reducedMotion.matches ? 1 : 1 - Math.exp(-dt * 7);
+    const to = { ...goal, distance: goal.distance / zoom };
+    const keys = ["yaw", "pitch", "distance"];
+    const change = keys.reduce(
+      (sum, key) => sum + Math.abs(to[key] - now[key]),
+      focus.distanceTo(goal.focus),
+    );
+    // Gần tới nơi thì chốt hẳn, để bản vẽ nhẹ dùng lại được ảnh bàn đã vẽ.
+    const jump = !settled || reducedMotion.matches || change <= 0.0008;
+    const step = jump ? 1 : 1 - Math.exp(-dt * 7);
     settled = true;
-    let change = focus.distanceTo(goal.focus);
     focus.lerp(goal.focus, step);
-    for (const key of ["yaw", "pitch", "distance"]) {
-      const to = key === "distance" ? goal.distance / zoom : goal[key];
-      change += Math.abs(to - now[key]);
-      now[key] += (to - now[key]) * step;
-    }
+    for (const key of keys)
+      now[key] = jump ? to[key] : now[key] + (to[key] - now[key]) * step;
     camera.position.copy(focus).add(offset(now.yaw, now.pitch, now.distance));
     camera.lookAt(focus);
     return change > 0.0008;
@@ -694,6 +702,20 @@ export async function mountTableScene(
     }
   };
 
+  /** Máy yếu thì giảm độ nét một lần, thay vì để hình giật. */
+  let slowFrames = 0,
+    sharpest = 2;
+  const watchSpeed = (dt) => {
+    if (sharpest === 1) return;
+    slowFrames = Math.max(0, slowFrames + (dt > 0.045 ? 1 : -1));
+    if (slowFrames < 12) return;
+    sharpest = 1;
+    lamp.shadow.mapSize.set(1024, 1024);
+    lamp.shadow.map?.dispose();
+    lamp.shadow.map = null;
+    fitCanvas();
+  };
+
   // ---- Vòng vẽ: chỉ chạy khi có gì đổi, để máy không nóng ----
   function tick(time) {
     if (disposed) return;
@@ -711,28 +733,34 @@ export async function mountTableScene(
       scaleLabels();
       renderer.render(scene, camera);
       moving ||= Boolean(play) || dirty;
+      if (moving) watchSpeed(dt);
     }
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
-  const resize = new ResizeObserver(() => {
+  const fitCanvas = () => {
     const width = host.clientWidth,
       height = host.clientHeight;
-    if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    if (!width || !height) return false;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharpest));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    applyView();
-  });
+    return true;
+  };
+  const resize = new ResizeObserver(() => fitCanvas() && applyView());
   resize.observe(host);
   const onVisible = () => !document.hidden && wake();
   document.addEventListener("visibilitychange", onVisible);
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     lost = true;
+    // Trình duyệt thường trả lại ngay; không thì trang chuyển sang bản vẽ nhẹ.
+    clearTimeout(rescue);
+    rescue = setTimeout(() => lost && !disposed && onFail(), 1500);
   });
   canvas.addEventListener("webglcontextrestored", () => {
     lost = false;
+    clearTimeout(rescue);
     wake();
   });
 
@@ -890,6 +918,8 @@ export async function mountTableScene(
 
   return {
     canvas,
+    /** Đang dùng bản vẽ nhẹ bằng Canvas thay cho WebGL. */
+    isSoft: Boolean(renderer.isSoft),
     setBalls,
     setNumbers,
     setMarks,
@@ -918,6 +948,7 @@ export async function mountTableScene(
     dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
+      clearTimeout(rescue);
       resize.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
       disposeTree(scene);

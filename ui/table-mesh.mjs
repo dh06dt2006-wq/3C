@@ -12,7 +12,44 @@ const L = TABLE_WORLD.length,
 /** Mép ngoài của thành gỗ và độ cao mặt gỗ. */
 export const RAIL_OUTER = 0.165;
 export const RAIL_TOP = 0.048;
-const FLOOR = -0.79;
+export const FLOOR = -0.79;
+/** Mặt cắt [cách mép băng, độ cao] từ trong ra ngoài; bản vẽ nhẹ dùng chung. */
+export const CUSHION_PROFILE = [
+  [0.022, 0.0],
+  [0.006, 0.026],
+  [0.001, 0.033],
+  [0.0, 0.037],
+  [0.002, 0.0405],
+  [0.008, 0.0425],
+  [0.05, 0.0455],
+];
+export const WOOD_PROFILE = [
+  [0.05, 0.043],
+  [0.0505, 0.0465],
+  [0.053, RAIL_TOP],
+  [RAIL_OUTER - 0.012, RAIL_TOP],
+  [RAIL_OUTER - 0.004, RAIL_TOP - 0.003],
+  [RAIL_OUTER, RAIL_TOP - 0.011],
+  [RAIL_OUTER, -0.035],
+  [RAIL_OUTER - 0.006, -0.043],
+];
+export const APRON_PROFILE = [
+  [RAIL_OUTER - 0.006, -0.043],
+  [RAIL_OUTER - 0.022, -0.05],
+  [RAIL_OUTER - 0.03, -0.17],
+  [RAIL_OUTER - 0.05, -0.185],
+  [-0.2, -0.185],
+];
+/** Bốn thành bàn: hàm đổi (cách mép băng, vị trí dọc 0–1) thành (x, z). */
+export const TABLE_SIDES = [
+  (d, t) => [(t * 2 - 1) * (L / 2 + d), -(W / 2 + d)],
+  (d, t) => [L / 2 + d, (t * 2 - 1) * (W / 2 + d)],
+  (d, t) => [(1 - t * 2) * (L / 2 + d), W / 2 + d],
+  (d, t) => [-(L / 2 + d), (1 - t * 2) * (W / 2 + d)],
+];
+export const LEG_SPOTS = [-1.12, 1.12].flatMap((x) =>
+  [-0.5, 0.5].map((z) => [x, z]),
+);
 export const BALL_COLORS = { cue: 0xfff8e7, one: 0xffcd25, two: 0xcf2434 };
 
 /** Số giả ngẫu nhiên cố định để vân gỗ và nỉ không đổi giữa các lần mở. */
@@ -71,13 +108,7 @@ function ring(THREE, profile, repeat = 1) {
   const position = [],
     uv = [],
     index = [];
-  const sides = [
-    (d, t) => [(t * 2 - 1) * (L / 2 + d), -(W / 2 + d)],
-    (d, t) => [L / 2 + d, (t * 2 - 1) * (W / 2 + d)],
-    (d, t) => [(1 - t * 2) * (L / 2 + d), W / 2 + d],
-    (d, t) => [-(L / 2 + d), (1 - t * 2) * (W / 2 + d)],
-  ];
-  sides.forEach((at, side) => {
+  TABLE_SIDES.forEach((at, side) => {
     const span = side % 2 ? W : L;
     const base = position.length / 3;
     let across = 0;
@@ -165,45 +196,9 @@ export function buildTable(THREE, { cloth = 0x1c5fb8 } = {}) {
   for (let i = 0; i < bedUv.count; i++)
     bedUv.setXY(i, bedUv.getX(i) * 24, bedUv.getY(i) * 12);
   add(bed, flat, { cast: false });
-  add(
-    ring(
-      THREE,
-      [
-        [0.022, 0.0],
-        [0.006, 0.026],
-        [0.001, 0.033],
-        [0.0, 0.037],
-        [0.002, 0.0405],
-        [0.008, 0.0425],
-        [0.05, 0.0455],
-      ],
-      8,
-    ),
-    cushion,
-  );
-  add(
-    ring(THREE, [
-      [0.05, 0.043],
-      [0.0505, 0.0465],
-      [0.053, RAIL_TOP],
-      [RAIL_OUTER - 0.012, RAIL_TOP],
-      [RAIL_OUTER - 0.004, RAIL_TOP - 0.003],
-      [RAIL_OUTER, RAIL_TOP - 0.011],
-      [RAIL_OUTER, -0.035],
-      [RAIL_OUTER - 0.006, -0.043],
-    ]),
-    wood,
-  );
-  add(
-    ring(THREE, [
-      [RAIL_OUTER - 0.006, -0.043],
-      [RAIL_OUTER - 0.022, -0.05],
-      [RAIL_OUTER - 0.03, -0.17],
-      [RAIL_OUTER - 0.05, -0.185],
-      [-0.2, -0.185],
-    ]),
-    dark,
-  );
+  add(ring(THREE, CUSHION_PROFILE, 8), cushion);
+  add(ring(THREE, WOOD_PROFILE), wood);
+  add(ring(THREE, APRON_PROFILE), dark);
   const pearl = new THREE.MeshStandardMaterial({
     color: 0xfff6dd,
     roughness: 0.25,
@@ -223,11 +218,10 @@ export function buildTable(THREE, { cloth = 0x1c5fb8 } = {}) {
     roughness: 0.3,
     metalness: 0.9,
   });
-  for (const x of [-1.12, 1.12])
-    for (const z of [-0.5, 0.5]) {
-      add(leg, dark).position.set(x, -0.18 - height / 2, z);
-      add(foot, steel).position.set(x, FLOOR + 0.015, z);
-    }
+  for (const [x, z] of LEG_SPOTS) {
+    add(leg, dark).position.set(x, -0.18 - height / 2, z);
+    add(foot, steel).position.set(x, FLOOR + 0.015, z);
+  }
   // Sàn tối dần ra ngoài để bàn tan vào nền trang, không thấy mép.
   const pool = canvasTexture(THREE, [512, 512], (pen, width) => {
     const glow = pen.createRadialGradient(256, 256, 30, 256, 256, width / 2);
@@ -251,6 +245,7 @@ export function buildTable(THREE, { cloth = 0x1c5fb8 } = {}) {
   floor.position.y = FLOOR;
   // Sàn trong suốt ở rìa nên phải vẽ trước, nếu không sẽ phủ mờ nhãn số.
   floor.renderOrder = -1;
+  group.userData.soft = { kind: "table", cloth: flat, cushion };
   return { group, setCloth };
 }
 
@@ -278,6 +273,7 @@ export function buildBall(THREE, id) {
   );
   ball.castShadow = true;
   ball.receiveShadow = true;
+  ball.userData.soft = { kind: "ball", color };
   return ball;
 }
 /** Bóng tiếp xúc mờ dưới bi, giúp bi trông như nằm trên nỉ. */
@@ -297,6 +293,7 @@ export function buildContactShadow(THREE) {
     new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
   );
   shadow.position.y = 0.0008;
+  shadow.userData.soft = { kind: "shadow" };
   return shadow;
 }
 /** Cây cơ; gốc tọa độ ở đầu tẩy, thân chạy về phía −Y. */
@@ -309,6 +306,7 @@ export function buildCue(THREE) {
     );
     mesh.position.y = y - length / 2;
     mesh.castShadow = true;
+    mesh.userData.soft = { kind: "rod", top, bottom, length };
     cue.add(mesh);
   };
   part(0.0056, 0.0058, 0.005, 0, { color: 0x2f6fb0, roughness: 0.95 });
@@ -322,6 +320,8 @@ export function buildCue(THREE) {
 }
 /** Ánh sáng phản chiếu lên bi và gỗ: vài tấm đèn trên trần, không cần file ảnh. */
 export function buildEnvironment(THREE, renderer) {
+  // Bản vẽ nhẹ tự tô sáng, không dùng ảnh phản chiếu.
+  if (renderer.isSoft) return { texture: null, dispose() {} };
   const room = new THREE.Scene();
   room.background = new THREE.Color(0x0c1512);
   const panel = (x, y, z, width, depth, power) => {

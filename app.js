@@ -1694,6 +1694,8 @@ function bindContactClick() {
   }
 }
 let game3D = null;
+// Card đồ họa đã bị ngắt hẳn trong phiên này: dựng bàn bằng bản vẽ nhẹ.
+let lightTable = false;
 async function bindGame3D() {
   const table = document.querySelector(".shot-table");
   if (!table || table.querySelector(".game3d")) return;
@@ -1711,6 +1713,12 @@ async function bindGame3D() {
       }),
       getGuide: currentGuide,
       getPrevious: () => state.previousShot,
+      renderer: lightTable ? "nhe" : undefined,
+      onLost: () => {
+        lightTable = true;
+        render();
+        toast("Card đồ họa bị ngắt, đã chuyển sang bản 3D nhẹ.");
+      },
       onTarget: (id) => {
         state.shotDraft.targetBall = id;
       },

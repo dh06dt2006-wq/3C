@@ -6,6 +6,7 @@ import {
   buildEnvironment,
   buildTable,
 } from "./table-mesh.mjs";
+import { createRenderer } from "./soft-renderer.mjs";
 
 import {
   TABLE_WORLD,
@@ -84,6 +85,8 @@ export async function mountGame3D(
     onReplay = () => false,
     getPrevious = () => null,
     getGuide = () => null,
+    onLost = () => {},
+    renderer: wanted,
   },
 ) {
   const THREE = await import("../node_modules/three/build/three.module.js");
@@ -222,14 +225,15 @@ export async function mountGame3D(
       "beforeend",
       '<label>Không gian<select data-environment><option value="tournament">Tournament</option><option value="club">Club</option><option value="training">Training</option></select></label><label>Đồ họa<select data-quality><option value="high">Chi tiết</option><option value="low">Tiết kiệm</option></select></label>',
     );
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  } catch (error) {
+  const renderer = createRenderer(THREE, canvas, wanted);
+  if (!renderer) {
     host.innerHTML =
       '<p role="status">Thiết bị chưa bật được 3D. Bạn vẫn có thể luyện trên bàn 2D phía trên.</p>';
     return { dispose() {} };
   }
+  if (renderer.isSoft)
+    host.querySelector(".hint").textContent +=
+      ' Trình duyệt đang tắt tăng tốc đồ họa nên app dùng bản 3D nhẹ; bật "tăng tốc đồ họa" (hoặc "tăng tốc phần cứng") trong cài đặt trình duyệt để có hình chi tiết hơn.';
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
@@ -1166,8 +1170,11 @@ export async function mountGame3D(
       attributes: true,
       attributeFilter: ["style"],
     });
-  let contextLost = false;
-  if (new URLSearchParams(location.search).get("diagnostics") === "1") {
+  let contextLost = false,
+    rescue = 0;
+  const diagnostics =
+    new URLSearchParams(location.search).get("diagnostics") === "1";
+  if (diagnostics) {
     const lose = document.createElement("button");
     lose.type = "button";
     lose.textContent = "Test ngắt 3D";
@@ -1181,6 +1188,11 @@ export async function mountGame3D(
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     contextLost = true;
+    // Card đồ họa không trở lại thì trang dựng lại bằng bản vẽ nhẹ. Chế độ
+    // kiểm tra có nút phục hồi riêng nên không tự chuyển.
+    clearTimeout(rescue);
+    if (!diagnostics)
+      rescue = setTimeout(() => contextLost && !disposed && onLost(), 1500);
     host.classList.add("context-lost");
     running = false;
     inFlight = false;
@@ -1192,6 +1204,7 @@ export async function mountGame3D(
   });
   canvas.addEventListener("webglcontextrestored", () => {
     contextLost = false;
+    clearTimeout(rescue);
     host.classList.remove("context-lost");
     host.querySelector("[data-shoot]").disabled = false;
     running = false;
@@ -1479,6 +1492,7 @@ export async function mountGame3D(
     isAvailable: () => !contextLost && !disposed,
     dispose() {
       disposed = true;
+      clearTimeout(rescue);
       coach.dispose();
       cancelAnimationFrame(raf);
       audio?.close().catch(() => {});

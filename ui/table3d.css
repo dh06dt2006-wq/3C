@@ -44,7 +44,7 @@ main:has(.ban) .search {
   display: grid;
   align-content: center;
 }
-.is-flat [data-view],
+.is-flat .ban-tools,
 .is-flat .ban-stage > .ban-tabs {
   display: none;
 }
@@ -52,6 +52,45 @@ main:has(.ban) .search {
   position: absolute;
   top: 10px;
   left: 10px;
+}
+.ban-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #06120ecc;
+}
+.ban-tools button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c9d2cb;
+  font: inherit;
+  cursor: pointer;
+}
+.ban-tools button:hover {
+  background: #1d3b30;
+  color: #fff;
+}
+/* Màn hình cảm ứng phóng bằng hai ngón, và không đủ chỗ cho các nút này. */
+@media (max-width: 1020px) and (pointer: coarse) {
+  .ban-tools {
+    display: none;
+  }
+}
+.ban:fullscreen {
+  padding: 14px;
+  overflow: auto;
+  background: var(--dark);
+}
+.ban:fullscreen .ban-stage {
+  height: calc(100dvh - 28px);
 }
 .ban-tip {
   position: absolute;

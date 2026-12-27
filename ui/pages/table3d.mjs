@@ -466,7 +466,8 @@ ${free ? "" : tabs(modes, v.mode, "mode", 'aria-label="Kiểu tập"')}
 ${v.mode === "tu-dat" ? placeHtml(ctx) : drillHtml(ctx)}
 ${system && v.mode !== "tu-dat" ? `<div class="ban-help"><span>Trợ giúp</span>${tabs(HELPS, v.help, "help", 'aria-label="Mức trợ giúp"')}<p class="hint">${HELPS[v.help][1]}</p></div>` : ""}
 ${system ? `${legendHtml()}<p class="hint">${v.mode === "tu-dat" ? "" : `Cho phép lệch ${vi(aimTolerance(system), 2)} khi chấm điểm đánh. `}<a href="#learn">Cách tính ${ctx.escape(system.name)}</a></p>` : ""}
-<p class="hint">Số chạy đúng trên bàn thi đấu mô phỏng. App chưa đo theo bàn thật.</p>`;
+<p class="hint">Số chạy đúng trên bàn thi đấu mô phỏng. App chưa đo theo bàn thật.</p>
+${v.light ? '<p class="hint">Trình duyệt này đang tắt tăng tốc đồ họa nên app dùng bản 3D nhẹ, mọi bài tập vẫn như cũ. Muốn hình chi tiết hơn, bật "tăng tốc đồ họa" (hoặc "tăng tốc phần cứng") trong phần cài đặt của trình duyệt rồi mở lại.</p>' : ""}`;
 }
 
 export function render(ctx, param) {
@@ -480,7 +481,7 @@ export function render(ctx, param) {
     setDrill(ctx, v.pending);
     v.pending = null;
   }
-  return `<section class="ban"><div class="ban-stage"><div class="ban-canvas" id="banCanvas"><p class="ban-loading" role="status">Đang dựng bàn…</p></div>${tabs(VIEWS, v.view, "view", 'aria-label="Góc nhìn"')}<p class="ban-tip" id="banTip"></p></div><aside class="ban-panel" id="banPanel">${panelHtml(ctx)}</aside></section>`;
+  return `<section class="ban"><div class="ban-stage"><div class="ban-canvas" id="banCanvas"><p class="ban-loading" role="status">Đang dựng bàn…</p></div>${tabs(VIEWS, v.view, "view", 'aria-label="Góc nhìn"')}<div class="ban-tools"><button type="button" data-zoom="0.8" aria-label="Thu nhỏ">−</button><button type="button" data-zoom="1.25" aria-label="Phóng to">+</button><button type="button" data-full aria-pressed="false">Toàn màn hình</button></div><p class="ban-tip" id="banTip"></p></div><aside class="ban-panel" id="banPanel">${panelHtml(ctx)}</aside></section>`;
 }
 
 /**
@@ -571,6 +572,8 @@ function sceneTable(scene) {
     skip: scene.skip,
     clear: scene.clearTrail,
     view: scene.setView,
+    zoom: scene.zoomBy,
+    light: scene.isSoft,
     dispose: scene.dispose,
   };
 }
@@ -909,29 +912,72 @@ export function bind(ctx) {
     }),
   );
 
-  import("../table-scene.mjs")
-    .then(({ mountTableScene }) => mountTableScene(canvasHost, onDrag))
-    .catch((error) => {
-      console.error(error);
-      return null;
-    })
-    .then((scene) => {
-      if (gone) {
-        scene?.dispose();
-        return;
-      }
-      canvasHost.querySelector(".ban-loading")?.remove();
-      table = scene ? sceneTable(scene) : flatTable(canvasHost, onDrag);
-      canvasHost.closest(".ban").classList.toggle("is-flat", !scene);
-      const model = tableModel(ctx);
-      if (model) table.show(model);
-      refresh();
-      table.view?.(v.view);
-      search();
-    });
+  const page = canvasHost.closest(".ban");
+  document
+    .querySelectorAll("[data-zoom]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        table?.zoom?.(Number(button.dataset.zoom)),
+      ),
+    );
+  const fullButton = document.querySelector("[data-full]");
+  fullButton.hidden = !document.fullscreenEnabled;
+  fullButton.addEventListener("click", () =>
+    (document.fullscreenElement
+      ? document.exitFullscreen()
+      : page.requestFullscreen()
+    ).catch(() => ctx.toast("Trình duyệt không cho mở toàn màn hình")),
+  );
+  const onFullscreen = () => {
+    const full = document.fullscreenElement === page;
+    fullButton.setAttribute("aria-pressed", String(full));
+    fullButton.textContent = full ? "Thoát toàn màn hình" : "Toàn màn hình";
+    // Khung đổi cỡ thì canh lại cho thấy trọn bàn.
+    table?.view?.(v.view);
+  };
+  document.addEventListener("fullscreenchange", onFullscreen);
+
+  /** @param {"nhe"} [renderer] ép bản vẽ nhẹ khi card đồ họa bị ngắt hẳn */
+  const mount = (renderer) =>
+    import("../table-scene.mjs")
+      .then(({ mountTableScene }) =>
+        mountTableScene(canvasHost, {
+          ...onDrag,
+          renderer,
+          onFail: () => {
+            table?.dispose();
+            table = null;
+            // Cú đang chạy dở thì bỏ, người học đánh lại.
+            if (v.phase === "chay")
+              Object.assign(v, { phase: "ngam", sample: false });
+            mount("nhe");
+          },
+        }),
+      )
+      .catch((error) => {
+        console.error(error);
+        return null;
+      })
+      .then((scene) => {
+        if (gone) {
+          scene?.dispose();
+          return;
+        }
+        canvasHost.querySelector(".ban-loading")?.remove();
+        table = scene ? sceneTable(scene) : flatTable(canvasHost, onDrag);
+        v.light = Boolean(table.light);
+        page.classList.toggle("is-flat", !scene);
+        const model = tableModel(ctx);
+        if (model) table.show(model);
+        refresh();
+        table.view?.(v.view);
+        search();
+      });
+  mount();
 
   return () => {
     gone = true;
+    document.removeEventListener("fullscreenchange", onFullscreen);
     clearTimeout(timer);
     clearTimeout(rest);
     if (v.phase === "chay") Object.assign(v, { phase: "ngam", sample: false });
