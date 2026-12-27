@@ -27,11 +27,11 @@ export function groupSystems(ctx) {
 }
 
 /** Thẻ thế bi: xem bi chạy ngay tại chỗ hoặc mở ra bàn 3D. */
-export function exampleCard(ctx, system, example) {
+export function exampleCard(ctx, system, example, named = true) {
   const table = system
     ? exampleTable(system, example)
     : tableSvg({ balls: example.balls, title: `Thế bi ${example.name}` });
-  return `<article class="card example-card" data-example="${example.id}">${table}<p class="eyebrow">${ctx.escape(system?.name || "Thế tự do")}</p><h3>${ctx.escape(example.name)}</h3><p>${ctx.escape(example.notes || "")}</p><p class="example-status" role="status"></p><div class="actions"><button type="button" data-play-example="${example.id}" class="button ghost">Xem bi chạy</button><button type="button" data-load-example="${example.id}" class="text-button">Đánh trên Bàn 3D</button></div></article>`;
+  return `<article class="card example-card" data-example="${example.id}">${table}${named ? `<p class="eyebrow">${ctx.escape(system?.name || "Thế tự do")}</p>` : ""}<h3>${ctx.escape(example.name)}</h3><p>${ctx.escape(example.notes || "")}</p><p class="example-status" role="status"></p><div class="actions"><button type="button" data-play-example="${example.id}" class="button ghost">Xem bi chạy</button><button type="button" data-load-example="${example.id}" class="text-button">Đánh trên Bàn 3D</button></div></article>`;
 }
 export function findExample(ctx, id) {
   const { systems, layouts } = ctx.state.content;
@@ -90,6 +90,13 @@ function draftFormula(ctx, system) {
   const result = evaluateFormulaTemplate(system.formulaTemplate, values);
   return `<div class="formula-strip"><div class="formula-tokens">${tokens.join("")}</div><div class="formula-result" role="status">${result.ok ? `= <b>${formatRailValue(result.result)}</b>` : ctx.escape(result.error)}</div></div>`;
 }
+/** Vài thế đầu hiện sẵn, phần còn lại mở khi cần để trang không dài lê thê. */
+const SHOWN_EXAMPLES = 4;
+function examplesHtml(ctx, system) {
+  const cards = system.examples.map((e) => exampleCard(ctx, system, e, false));
+  const rest = cards.slice(SHOWN_EXAMPLES);
+  return `<div class="grid cards">${cards.slice(0, SHOWN_EXAMPLES).join("")}</div>${rest.length ? `<details class="more-examples"><summary>Xem thêm ${rest.length} thế</summary><div class="grid cards">${rest.join("")}</div></details>` : ""}`;
+}
 function detailHtml(ctx, system) {
   const { state } = ctx;
   const lesson =
@@ -103,11 +110,11 @@ function detailHtml(ctx, system) {
   const status = contentStatus(system, state.contentReviews);
   return `<div class="detail-head"><div><h2>${ctx.escape(system.name)}</h2><p class="detail-subtitle">${ctx.escape(system.description || system.notes || "")}</p>${badgeHtml(ctx, system)}</div><button type="button" data-bookmark="${system.id}" class="bookmark" aria-pressed="${saved}">${saved ? "★ Đã lưu" : "☆ Lưu"}</button></div>
 ${status === "draft" ? '<p class="calc-note is-warning">Chưa tìm được tài liệu xác nhận bộ này. Chỉ nên đọc để tham khảo, đừng dùng để ngắm ngoài bàn.</p>' : ""}
-<div class="formula"><span>CÔNG THỨC</span>${ctx.escape(system.rule || "")}</div>
+${system.rule ? `<p class="formula">${ctx.escape(system.rule)}</p>` : ""}
 ${system.scales ? `<div class="actions"><a class="button" href="#ban/${system.id}">Luyện trên Bàn 3D</a><button type="button" class="button ghost" data-open-calc="${system.id}">Mở máy tính</button>${state.content.courses.some((c) => c.systemId === system.id) ? '<a class="button ghost" href="#course">Học theo giáo trình</a>' : ""}</div>` : draftFormula(ctx, system)}
 ${system.conditions?.notes ? `<h3>Khi nào dùng</h3><ul>${system.conditions.notes.map((n) => `<li>${ctx.escape(n)}</li>`).join("")}</ul>` : ""}
 <div class="lesson-grid">${part("Đọc hệ thống", lesson.theory)}${part("Trước khi vào cơ", lesson.setup)}${part("Thực hiện", lesson.execution)}${part("Lực", system.force)}${part("Sai số thường gặp", lesson.errors)}${part("Bài tập", lesson.drill)}</div>
-${system.examples?.length ? `<h3>Thế bi mẫu</h3>${legendHtml()}<div class="grid cards">${system.examples.map((e) => exampleCard(ctx, system, e)).join("")}</div>` : ""}
+${system.examples?.length ? `<h3>Thế bi mẫu</h3>${legendHtml()}${examplesHtml(ctx, system)}` : ""}
 ${videos.length ? `<h3>Video</h3><div class="grid cards video-grid">${videos.map((v) => videoHtml(ctx, v)).join("")}</div>` : '<p class="empty-note">Chưa có video cho bộ này.</p>'}
 ${sourcesHtml(ctx, system)}
 <div class="actions"><button type="button" data-complete="${system.id}" class="button ghost">${state.progress[system.id] ? "Đã học" : "Đánh dấu đã học"}</button></div>`;
@@ -129,7 +136,7 @@ export function render(ctx) {
   const { known, drafts } = groupSystems(ctx);
   const selected = ctx.selectedSystem();
   const button = (s) => systemButton(ctx, s, s.id === selected.id);
-  return `<section class="page-head"><p class="eyebrow">BỘ SỐ</p><h1>Tính đường bi bằng số</h1><p>Bắt đầu từ các bộ có nguồn. Bộ chưa kiểm chứng để riêng, chỉ dùng tham khảo.</p></section>
+  return `<section class="page-head"><h1>Tính đường bi bằng số</h1><p>Bắt đầu từ các bộ có nguồn. Bộ chưa kiểm chứng để riêng, chỉ dùng tham khảo.</p></section>
 <div class="learn-layout"><aside class="system-list">${known.length ? `<b>Bắt đầu từ đây</b>${known.map(button).join("")}` : '<p class="empty-note">Đang tải bộ số có nguồn…</p>'}<details${drafts.includes(selected) ? " open" : ""}><summary>Chưa kiểm chứng (${drafts.length})</summary>${drafts.map(button).join("")}</details></aside><article class="system-detail">${detailHtml(ctx, selected)}</article></div>
 ${ctx.state.content.lessons.length ? `<section class="lessons-section"><h2>Đọc thêm</h2>${ctx.state.content.lessons.map((l) => lessonHtml(ctx, l)).join("")}</section>` : ""}`;
 }

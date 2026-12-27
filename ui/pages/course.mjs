@@ -28,7 +28,7 @@ function listHtml(ctx) {
   const course = courseOf(ctx);
   const { progress } = ctx.state;
   const done = course.lessons.filter((l) => progress[l.id]).length;
-  return `<section class="page-head"><p class="eyebrow">GIÁO TRÌNH</p><h1>${ctx.escape(course.title)}</h1><p>Sáu bài, mỗi bài đi đủ năm bước: hiểu, xem, tính, đánh thử, ghi kết quả. Bạn đã xong ${done}/${course.lessons.length} bài.</p>${badgeHtml(ctx, course)}</section>
+  return `<section class="page-head"><h1>${ctx.escape(course.title)}</h1><p>Sáu bài, mỗi bài đi đủ năm bước: hiểu, xem, tính, đánh thử, ghi kết quả. Bạn đã xong ${done}/${course.lessons.length} bài.</p>${badgeHtml(ctx, course)}</section>
 <ol class="lesson-path">${course.lessons
     .map(
       (lesson) =>
@@ -57,7 +57,7 @@ ${step(
   `<ol class="compute">${lesson.compute
     .map((q, i) => {
       const a = state.answers[i];
-      return `<li><form data-compute="${i}"><label>${ctx.escape(q.ask)}<input name="value" type="number" step="0.5" inputmode="decimal" required value="${a ? a.value : ""}"/></label><button class="button ghost">Kiểm tra</button><p role="status" class="${a ? (a.ok ? "is-ok" : "is-wrong") : ""}">${a ? (a.ok ? "Đúng." : `Chưa đúng. ${ctx.escape(q.hint || "Thử tính lại theo công thức.")}`) : ""}</p></form></li>`;
+      return `<li><form data-compute="${i}"><label for="tinh-${i}">${ctx.escape(q.ask)}</label><div><input id="tinh-${i}" name="value" type="number" step="0.5" inputmode="decimal" required value="${a ? a.value : ""}"/><button class="button ghost">Kiểm tra</button></div><p role="status" class="${a ? (a.ok ? "is-ok" : "is-wrong") : ""}">${a ? (a.ok ? "Đúng." : `Chưa đúng. ${ctx.escape(q.hint || "Thử tính lại theo công thức.")}`) : ""}</p></form></li>`;
     })
     .join("")}</ol>`,
   "tinh",

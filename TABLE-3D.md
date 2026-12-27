@@ -44,7 +44,7 @@ Mọi đường bi đều từ `runShot` → `simulatePhysicsShot`, không tính
 
 Hai chỗ khác cũng đổi theo: trang "Bàn tập" nay tên là **Đánh tự do**, và ở Plus System số điểm trúng nằm phía trong băng (cả bàn 2D) vì trước đó chồng khít lên số điểm đầu.
 
-Trên mọi cỡ màn hình, thanh nút (Đánh, Thế tiếp) dính ở đáy. Khi xếp dọc, bàn dính ở trên và trang tự cuộn để khung kết quả không bị bàn che (`revealOffset`). Điện thoại xoay ngang thì bàn và bảng điều khiển nằm cạnh nhau.
+Trên mọi cỡ màn hình, thanh nút (Đánh, Thế tiếp) dính ở đáy; trên điện thoại nó nằm ngay trên thanh điều hướng, và hàng chỉnh điểm đánh dính trên nó. Khi xếp dọc, bàn dính ở trên và trang tự cuộn để khung kết quả không bị bàn che (`revealOffset`). Điện thoại xoay ngang thì bàn và bảng điều khiển nằm cạnh nhau.
 
 ## Laptop không có tăng tốc đồ họa
 

@@ -52,7 +52,7 @@ function checklistHtml(ctx, item) {
     )
     .join(
       "",
-    )}</fieldset><label>Người chấm<select name="by"><option value="self">Tự chấm</option><option value="coach">Huấn luyện viên chấm</option></select></label><label>Tập ở đâu<select name="source"><option value="table">Bàn thật</option><option value="sim">Tập khô, không có bàn</option></select></label><button class="button ghost">Lưu kết quả</button>${line(self, "Tự chấm gần nhất")}${line(coach, "Huấn luyện viên chấm")}${gap === null ? "" : `<p class="${gap > MAX_CHECK_GAP ? "is-wrong" : "is-ok"}">${gap ? `Hai bên lệch ${gap} mục.` : "Hai bên chấm giống nhau."}</p>`}</form>`;
+    )}</fieldset><div class="checklist-by"><label>Người chấm<select name="by"><option value="self">Tự chấm</option><option value="coach">Huấn luyện viên chấm</option></select></label><label>Tập ở đâu<select name="source"><option value="table">Bàn thật</option><option value="sim">Tập khô, không có bàn</option></select></label></div><button class="button ghost">Lưu kết quả</button>${line(self, "Tự chấm gần nhất")}${line(coach, "Huấn luyện viên chấm")}${gap === null ? "" : `<p class="${gap > MAX_CHECK_GAP ? "is-wrong" : "is-ok"}">${gap ? `Hai bên lệch ${gap} mục.` : "Hai bên chấm giống nhau."}</p>`}</form>`;
 }
 const videoBlock = (ctx, item) => {
   const videos = videosFor(ctx, item.id);
@@ -143,7 +143,7 @@ export function render(ctx, param) {
   const tab = VIEWS[param] ? param : "ra-co";
   if (!ctx.state.content.technique.length)
     return '<p class="empty-note">Chưa tải được bài kỹ thuật.</p>';
-  return `<section class="page-head"><p class="eyebrow">KỸ THUẬT</p><h1>Phát lực và tư thế</h1></section><div class="tabs">${TABS.map(([id, name]) => `<a href="#technique/${id}" class="${id === tab ? "active" : ""}"${id === tab ? ' aria-current="page"' : ""}>${name}</a>`).join("")}</div>${VIEWS[tab](ctx)}`;
+  return `<section class="page-head"><h1>Phát lực và tư thế</h1></section><div class="tabs">${TABS.map(([id, name]) => `<a href="#technique/${id}" class="${id === tab ? "active" : ""}"${id === tab ? ' aria-current="page"' : ""}>${name}</a>`).join("")}</div>${VIEWS[tab](ctx)}`;
 }
 
 /** Ba đường bi cùng thế, cùng ngắm, chỉ khác lực. */

@@ -4,7 +4,7 @@
 
 | Địa chỉ | Nội dung |
 | --- | --- |
-| `#home` | Hôm nay tập gì: tối đa 3 bài, mỗi bài kèm lý do lấy từ kết quả đã lưu |
+| `#home` | Hôm nay tập gì: một thế mẫu đổi theo ngày, tối đa 3 bài kèm lý do lấy từ kết quả đã lưu, sáu kỹ năng |
 | `#course` | Giáo trình Bộ 50, 6 bài, mỗi bài 5 bước: hiểu, xem, tính, đánh thử, ghi kết quả |
 | `#learn` | Các bộ số, bộ có nguồn đứng trước |
 | `#calc` | Máy tính: kéo bi, chọn điểm trúng, ra điểm đầu và điểm đánh |
@@ -16,7 +16,7 @@
 | `#admin` | Duyệt nội dung, gắn đáp án luyện mắt, thêm video, thêm bộ số |
 | `#profile` | Xuất và nhập dữ liệu, tùy chọn |
 
-Mã trang nằm trong `ui/pages/`. Mỗi trang có `render(ctx, param)` trả HTML và `bind(ctx, param)` gắn sự kiện, nên `render` chạy được trong test không cần trình duyệt. `ctx` do `app.js` dựng.
+Khung app, màu, font và cách xếp trên từng cỡ màn hình: xem `INTERFACE.md`. Mã trang nằm trong `ui/pages/`. Mỗi trang có `render(ctx, param)` trả HTML và `bind(ctx, param)` gắn sự kiện, nên `render` chạy được trong test không cần trình duyệt. `ctx` do `app.js` dựng.
 
 ## Chọn bộ số cho một thế bi
 
@@ -27,7 +27,7 @@ Chế độ "Tự chọn trước" giấu đáp án tới khi người học ch�
 ## Điểm kỹ năng
 
 - Sáu kỹ năng: đọc thế, tính số, độ dày, phát lực, tư thế, điều bi.
-- Dưới 5 kết quả thì ghi "Chưa đủ dữ liệu", không cho điểm.
+- Dưới 5 kết quả thì đếm bằng năm chấm, không cho điểm.
 - Lấy 20 kết quả gần nhất; kết quả trên bàn thật nặng gấp đôi mô phỏng.
 - Thế trả lời sai quay lại sau 1, 3, 7, 14 ngày. Sai lần nữa thì về mốc đầu.
 
@@ -75,7 +75,7 @@ Phần mềm đã có chỗ cho các việc này, nhưng dữ liệu phải đ�
 
 ## Kiểm chứng
 
-- `npm test`: 215 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
+- `npm test`: 224 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
 - Trình duyệt Chromium ở bề ngang 1280 và 360 px, mỗi cỡ 25 bước: kéo bi và phím mũi tên ở máy tính, chạy thử mô phỏng, bù theo bàn, mở sang bàn 3D có tia và ba số, chọn bộ số, trọn 10 thế luyện mắt, học xong một bài, thang lực, so ba mức lực, checklist, duyệt nội dung, gắn đáp án, thêm video, thêm bộ số, xuất và nhập dữ liệu, tải lại trang. Không có lỗi console. Mọi trang không tràn ngang ở 360 px.
 - Video tự quay: mở hai video cùng lúc, đổi tốc độ và tua từng nấc; không có yêu cầu mạng nào. Rời trang là video biến mất.
 - Chọn bộ số cho 50 thế luyện mắt: trùng đáp án dựng sẵn 48/50. Đáp án này do cùng engine dựng, **không thay được** đáp án của huấn luyện viên. Mỗi thế mất khoảng 5 giây trên máy kiểm tra.

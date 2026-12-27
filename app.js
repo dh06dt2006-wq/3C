@@ -2,7 +2,13 @@ import {
   simulatePhysicsShot,
   calculateContactPoint,
 } from "./physics/engine.mjs";
-import { createPerspectiveRenderer } from "./physics/view3d.mjs";
+import {
+  barHtml,
+  bindBar,
+  centerActive,
+  dockHtml,
+  sectionOf,
+} from "./ui/shell.mjs";
 import { mountGame3D } from "./ui/game3d.mjs";
 import {
   WORLD_PHYSICS,
@@ -38,6 +44,7 @@ import {
 import { mountAdvisorPanel } from "./ui/advisor-panel.mjs";
 import { orientationById } from "./ui/boso-solver.mjs";
 import { numberMarks } from "./ui/pages/shared.mjs";
+import { tableSvg } from "./ui/table-view.mjs";
 import * as calculatorPage from "./ui/pages/calculator.mjs";
 import * as coursePage from "./ui/pages/course.mjs";
 import * as learnPage from "./ui/pages/learn.mjs";
@@ -602,11 +609,26 @@ function tableMarkup({ interactive = false, preview = false } = {}) {
     )}${marker}${guideMarks}<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="route">${guideLine}<polyline id="shotRoute" points="${line}"/></svg></div>${interactive ? '<p class="hint">Kéo bi để thử thế. Click bi mục tiêu trên bàn 3D để chọn chạm mỏng hoặc dày.</p>' : ""}</div>`;
 }
 function layout(content) {
-  app.innerHTML = `<section class="search"><input id="globalSearch" value="${escape(state.query)}" placeholder="Tìm thế bi, bộ số, bài học…"/><span>⌕</span></section>${content}`;
+  app.innerHTML = content;
   bindCommon();
 }
+const visited = new Map();
+/** Thanh điều hướng và hàng trang con; gọi sau mỗi lần đổi trang. */
+function drawShell(page) {
+  visited.set(sectionOf(page).name, location.hash || "#home");
+  document.querySelector("#dock").innerHTML = dockHtml(page, visited);
+  const bar = document.querySelector("#bar");
+  bar.innerHTML = barHtml(page, { query: state.query, escape });
+  bindBar(bar, {
+    onType: (query) => (state.query = query),
+    onSubmit: () => {
+      if (location.hash === "#library") library();
+      else location.hash = "#library";
+    },
+  });
+}
 function patternCard(p) {
-  return `<article class="card pattern-card"><div class="mini-table"><i style="left:${p.cue.x}%;top:${p.cue.y}%"></i><i style="left:${p.one.x}%;top:${p.one.y}%"></i><i style="left:${p.two.x}%;top:${p.two.y}%"></i></div><p class="eyebrow">${p.level}</p><h3>${p.name}</h3><p>${p.description}</p><button data-pattern="${p.id}" class="text-button">Mở thế bi →</button></article>`;
+  return `<article class="card pattern-card">${tableSvg({ balls: { cue: p.cue, one: p.one, two: p.two }, title: `Thế bi ${p.name}` })}<h3>${p.name}</h3><p>${p.level}. ${p.description}</p><button data-pattern="${p.id}" class="button ghost">Đánh thế này</button></article>`;
 }
 /** Số ngày, lực và lưu trữ dùng chung cho mọi trang trong ui/pages. */
 const tableProfileId = () =>
@@ -730,12 +752,10 @@ const showPage = (page) => (param) => {
   leavePage = page.bind(ctx, param) || null;
 };
 function home() {
-  layout(
-    `${progressPage.homeHtml(ctx)}<section><div class="section-title"><h2>Thế bi mẫu</h2><a href="#library">Xem thư viện</a></div><div class="grid cards">${patterns.map((p) => patternCard(p)).join("")}</div></section>`,
-  );
+  layout(progressPage.homeHtml(ctx));
 }
 const LIBRARY_TABS = {
-  patterns: "Thế bi mẫu",
+  patterns: "Thế mẫu",
   examples: "Theo bộ số",
   notebook: "Sổ tay",
 };
@@ -770,13 +790,13 @@ function library() {
       else ungrouped.push(entry);
     }
     layout(
-      `<section class="page-head"><p class="eyebrow">SỔ TAY CƠ THỦ</p><h1>Những thế bi của bạn</h1><p>Lưu thế bi, ghi chú và xem lại bi chạy bất cứ lúc nào.</p></section>${libraryTabs("notebook")}<section class="card notebook-panel"><form id="notebookForm"><label>Tên thế bi<input name="name" required placeholder="Ví dụ: Thế mỏng 3 băng"/></label><label>Bộ<input name="setId" list="notebookSets" placeholder="Chọn hoặc nhập bộ mới"/><datalist id="notebookSets">${sets.map((set) => `<option value="${set.id}">${escape(set.name)}</option>`).join("")}</datalist></label><label>Tags (cách nhau bằng dấu phẩy)<input name="tags" placeholder="mỏng, 3 băng"/></label><label>Ghi chú<textarea name="note" placeholder="Kỹ thuật, lực, ép phê…"></textarea></label><button class="button">Lưu thế bi hiện tại vào sổ tay</button></form></section>${entries.length ? `<div class="notebook-sets">${[...grouped.entries()]
+      `<section class="page-head"><h1>Sổ tay</h1><p>Lưu thế bi đang đặt ở Đánh tự do kèm ghi chú, rồi xem lại bi chạy.</p></section>${libraryTabs("notebook")}<section class="card notebook-panel"><form id="notebookForm"><label>Tên thế bi<input name="name" required placeholder="Ví dụ: Thế mỏng 3 băng"/></label><label>Bộ<input name="setId" list="notebookSets" placeholder="Chọn hoặc nhập bộ mới"/><datalist id="notebookSets">${sets.map((set) => `<option value="${set.id}">${escape(set.name)}</option>`).join("")}</datalist></label><label>Nhãn, cách nhau bằng dấu phẩy<input name="tags" placeholder="mỏng, 3 băng"/></label><label>Ghi chú<textarea name="note" placeholder="Kỹ thuật, lực, ép phê…"></textarea></label><button class="button">Lưu vào sổ tay</button></form></section>${entries.length ? `<div class="notebook-sets">${[...grouped.entries()]
         .filter(([, list]) => list.length)
         .map(
           ([setId, list]) =>
             `<div class="notebook-set"><h3>${escape(sets.find((s) => s.id === setId)?.name || setId)}</h3><div class="grid cards">${list.map(notebookCard).join("")}</div></div>`,
         )
-        .join("")}${ungrouped.length ? `<div class="notebook-set"><h3>Chưa phân bộ</h3><div class="grid cards">${ungrouped.map(notebookCard).join("")}</div></div>` : ""}</div>` : "<p class=\"empty-note\">Sổ tay trống. Lưu một thế bi từ form trên hoặc từ trang Luyện tập.</p>"}`,
+        .join("")}${ungrouped.length ? `<div class="notebook-set"><h3>Chưa phân bộ</h3><div class="grid cards">${ungrouped.map(notebookCard).join("")}</div></div>` : ""}</div>` : "<p class=\"empty-note\">Sổ tay chưa có thế nào. Lưu bằng ô ở trên, hoặc bấm Lưu vào sổ tay sau khi đánh ở trang Đánh tự do.</p>"}`,
     );
     bindNotebook();
     return;
@@ -796,7 +816,7 @@ function library() {
           .includes(q),
     );
     layout(
-      `<section class="page-head"><h1>Thế bi theo bộ số</h1><p>${filtered.length} thế, mỗi thế được mô phỏng kiểm tra đúng thứ tự băng và đúng số.</p></section>${libraryTabs("examples")}<div class="grid cards">${filtered.map(({ example, system }) => learnPage.exampleCard(ctx, system, example)).join("") || "<p>Chưa tìm thấy thế phù hợp.</p>"}</div>`,
+      `<section class="page-head"><h1>Thế bi</h1><p>${filtered.length} thế theo bộ số, đã chạy mô phỏng để kiểm đúng thứ tự băng và đúng số.</p></section>${libraryTabs("examples")}<div class="grid cards">${filtered.map(({ example, system }) => learnPage.exampleCard(ctx, system, example)).join("") || "<p>Chưa tìm thấy thế phù hợp.</p>"}</div>`,
     );
     learnPage.bindExamples(ctx);
     bindLibraryTabs();
@@ -810,15 +830,11 @@ function library() {
     systems: allSystems(),
   });
   layout(
-    `<section class="page-head"><h1>Thư viện thế bi</h1><p>${list.length} thế bi có thể lọc theo tên hoặc kỹ thuật.</p></section>${libraryTabs("patterns")}<div class="tags"><button data-filter="">Tất cả</button>${["mỏng", "3 băng", "xoáy", "điều bi", "hồi"].map((x) => `<button data-filter="${x}">#${x}</button>`).join("")}</div>${lessons.length ? `<section class="card"><h2>Bài học khớp "${escape(state.query)}"</h2><ul class="plain-list">${lessons.map((item) => `<li>${item.type}: <a href="${item.href || "#learn"}"${item.systemId ? ` data-find-system="${item.systemId}"` : ""}>${escape(item.name)}</a></li>`).join("")}</ul></section>` : ""}<div class="grid cards">${list.map(patternCard).join("") || "<p>Chưa tìm thấy thế bi phù hợp.</p>"}</div>`,
+    `<section class="page-head"><h1>Thế bi</h1><p>${q ? `Tìm "${escape(state.query)}": ${list.length} thế mẫu, ${lessons.length} bài học.` : `${list.length} thế mẫu để tập tự do.`}</p></section>${libraryTabs("patterns")}<div class="tags" role="group" aria-label="Lọc theo kỹ thuật">${["", "mỏng", "3 băng", "xoáy", "điều bi", "hồi"].map((x) => `<button type="button" data-filter="${x}" aria-pressed="${q === x}">${x ? x[0].toUpperCase() + x.slice(1) : "Tất cả"}</button>`).join("")}</div>${lessons.length ? `<section class="card"><h2>Bài học</h2><ul class="plain-list">${lessons.map((item) => `<li>${item.type}: <a href="${item.href || "#learn"}"${item.systemId ? ` data-find-system="${item.systemId}"` : ""}>${escape(item.name)}</a></li>`).join("")}</ul></section>` : ""}<div class="grid cards">${list.map(patternCard).join("") || "<p>Chưa tìm thấy thế bi phù hợp.</p>"}</div>`,
   );
   bindLibraryTabs();
-  document.querySelectorAll("[data-find-system]").forEach((link) => {
-    link.onclick = () => (state.selectedSystemId = link.dataset.findSystem);
-  });
 }
 function notebookCard(entry) {
-  const setName = (state.notebook.sets || []).find((set) => set.id === entry.setId)?.name;
   return `<article class="card notebook-card" data-entry="${entry.id}"><div class="mini-table">${Object.entries(
     entry.balls || {},
   )
@@ -826,7 +842,7 @@ function notebookCard(entry) {
       ([id, point]) =>
         `<i class="mini-${id}" style="left:${point.x}%;top:${point.y}%"></i>`,
     )
-    .join("")}</div><p class="eyebrow">${escape(setName || "Chưa phân bộ")}</p><h3>${escape(entry.name)}</h3><p>${escape(entry.note || "")}</p><div class="entry-tags">${(entry.tags || []).map((tag) => `<span>#${escape(tag)}</span>`).join("")}</div><div class="example-actions"><button data-play-entry="${entry.id}" class="button ghost">▶ Xem bi chạy</button><button data-delete-entry="${entry.id}" class="text-button">Xóa</button></div></article>`;
+    .join("")}</div><h3>${escape(entry.name)}</h3><p>${escape(entry.note || "")}</p><div class="entry-tags">${(entry.tags || []).map((tag) => `<span>#${escape(tag)}</span>`).join("")}</div><div class="example-actions"><button data-play-entry="${entry.id}" class="button ghost">Xem bi chạy</button><button data-delete-entry="${entry.id}" class="text-button">Xóa</button></div></article>`;
 }
 /** Đủ thông số để phát lại đúng cú, kèm phiên bản vật lý lúc lưu. */
 function notebookShot(replay) {
@@ -964,7 +980,7 @@ function playEntryInline(entry) {
       clearInterval(timer);
       const carom = caromResult(simulation.events);
       status.textContent = carom.scored
-        ? `✓ Có điểm — ${carom.cushions} băng`
+        ? `Có điểm, ${carom.cushions} băng`
         : "Bi đã dừng";
       recordGamification("examplesPlayed");
     }
@@ -981,11 +997,10 @@ function practice() {
     state.practiceOrigin = structuredClone(state.balls);
   const draft = state.shotDraft;
   const preview = buildShotPreview({ balls: state.balls, ...draft });
-  const streak = streakSummary(state.gamification.streak, localDay());
   const drill = drills.find((d) => d.id === state.activeDrillId) || drills[0];
   const guide = currentGuide();
   layout(
-    `<section class="page-head practice-head"><h1>Đánh tự do</h1><p>Chọn điểm chạm, chỉnh cú đánh và xem đường bi ngay trên bàn.</p><span class="streak-chip">Chuỗi ngày tập: ${streak.current}</span><label class="drill-select">Đang tập<select id="activeDrill">${drills.map((d) => `<option value="${d.id}"${d.id === drill.id ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><p class="hint">${drill.goal}. Kết quả tính vào kỹ năng ${SKILLS[drill.skill].toLowerCase()}.</p>${guide ? `<p class="calc-note" role="status">Đang vẽ đường ngắm theo ${escape(guide.system)}: ${guide.marks.map((m) => `${{ start: "điểm đầu", aim: "đánh", arrival: "trúng" }[m.role]} ${escape(m.text)}`).join(", ")}. Dời bi thì đường này tự ẩn.</p>` : ""}</section><section class="shot-layout"><article class="card shot-table">${tableMarkup({ interactive: true, preview: true })}<div id="previewMeta" class="preview-meta">${preview.warnings.length ? preview.warnings.map((w) => `<span>⚠ ${w}</span>`).join("") : `✓ Dự đoán đường cơ ~${preview.travel} đơn vị`}</div></article><aside class="card shot-controls"><h2>Thông số cú đánh</h2><label>Ép phê trái / phải <output id="englishValue">${draft.english}</output><input data-shot="english" type="range" min="-5" max="5" value="${draft.english}"/></label><label>Retro / đầu bi <output id="verticalValue">${draft.vertical}</output><input data-shot="vertical" type="range" min="-5" max="5" value="${draft.vertical}"/></label><label>Lực đánh <output id="forceValue">${draft.force}/100</output><input data-shot="force" type="range" min="1" max="100" value="${draft.force}"/></label><label>Hệ số lực <select data-shot="delivery">${Object.entries(DELIVERY_NAMES).map(([id, name]) => `<option value="${id}"${draft.delivery === id ? " selected" : ""}>${name}</option>`).join("")}</select><small class="control-help">Chỉ nhân thêm lực. Kiểu ra cơ thật xem ở trang <a href="#technique">Kỹ thuật</a>.</small></label><label>Điểm ngắm Diamond <output id="aimValue">${draft.aim}</output><input data-shot="aim" type="range" min="0" max="50" step="1" value="${draft.aim}"/></label><button class="button" id="lockShot">Khóa thông số cú đánh</button>${state.lockedShot ? `<div class="locked-shot">✓ Đã khóa: ép phê ${state.lockedShot.english}, lực ${state.lockedShot.force}/100, ${DELIVERY_NAMES[state.lockedShot.delivery]}</div>` : ""}</aside></section>${state.lockedShot ? `<section class="card result-card"><p class="eyebrow">SAU KHI ĐÁNH</p><h2>Ghi kết quả lượt bi</h2><form id="shotResultForm"><label>Tập ở đâu <select name="source"><option value="sim">Mô phỏng trong app</option><option value="table">Bàn thật</option></select></label><label>Kết quả <select name="outcome"><option value="score">Có điểm — đủ 3 băng</option><option value="position">Có điểm, điều bi chưa đạt</option><option value="miss">Trượt / thiếu đường</option></select></label><label>Ghi chú kỹ thuật<textarea name="note" placeholder="Ví dụ: bi chủ chạy dài do ép phê phải nhiều."></textarea></label><div class="result-actions"><button class="button">Lưu lượt bi</button><button type="button" class="button ghost" id="saveToNotebook">Lưu vào sổ tay</button></div></form><form id="notebookQuickSave" hidden><label>Tên thế bi<input name="name" required placeholder="Thế mỏng 3 băng"/></label><label>Bộ<input name="setId" list="practiceSets" placeholder="Bộ của tôi"/><datalist id="practiceSets">${(state.notebook.sets || []).map((set) => `<option value="${set.id}">${escape(set.name)}</option>`).join("")}</datalist></label><label>Tags<input name="tags" placeholder="mỏng, 3 băng"/></label><button class="button">Lưu vào sổ tay</button></form></section>` : ""}`,
+    `<section class="page-head practice-head"><h1>Đánh tự do</h1><label class="drill-select">Đang tập<select id="activeDrill">${drills.map((d) => `<option value="${d.id}"${d.id === drill.id ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><p class="hint">${drill.goal}. Kết quả tính vào kỹ năng ${SKILLS[drill.skill].toLowerCase()}.</p>${guide ? `<p class="calc-note" role="status">Đang vẽ đường ngắm theo ${escape(guide.system)}: ${guide.marks.map((m) => `${{ start: "điểm đầu", aim: "đánh", arrival: "trúng" }[m.role]} ${escape(m.text)}`).join(", ")}. Dời bi thì đường này tự ẩn.</p>` : ""}</section><section class="shot-layout"><article class="card shot-table">${tableMarkup({ interactive: true, preview: true })}<div id="previewMeta" class="preview-meta">${preview.warnings.length ? preview.warnings.map((w) => `<span>⚠ ${w}</span>`).join("") : `✓ Dự đoán đường cơ ~${preview.travel} đơn vị`}</div></article><aside class="card shot-controls"><h2>Thông số cú đánh</h2><label>Ép phê trái / phải <output id="englishValue">${draft.english}</output><input data-shot="english" type="range" min="-5" max="5" value="${draft.english}"/></label><label>Retro / đầu bi <output id="verticalValue">${draft.vertical}</output><input data-shot="vertical" type="range" min="-5" max="5" value="${draft.vertical}"/></label><label>Lực đánh <output id="forceValue">${draft.force}/100</output><input data-shot="force" type="range" min="1" max="100" value="${draft.force}"/></label><label>Hệ số lực <select data-shot="delivery">${Object.entries(DELIVERY_NAMES).map(([id, name]) => `<option value="${id}"${draft.delivery === id ? " selected" : ""}>${name}</option>`).join("")}</select><small class="control-help">Chỉ nhân thêm lực. Kiểu ra cơ thật xem ở trang <a href="#technique">Kỹ thuật</a>.</small></label><label>Điểm ngắm Diamond <output id="aimValue">${draft.aim}</output><input data-shot="aim" type="range" min="0" max="50" step="1" value="${draft.aim}"/></label><button class="button" id="lockShot">Khóa thông số cú đánh</button>${state.lockedShot ? `<div class="locked-shot">✓ Đã khóa: ép phê ${state.lockedShot.english}, lực ${state.lockedShot.force}/100, ${DELIVERY_NAMES[state.lockedShot.delivery]}</div>` : ""}</aside></section>${state.lockedShot ? `<section class="card result-card"><h2>Ghi kết quả lượt bi</h2><form id="shotResultForm"><label>Tập ở đâu <select name="source"><option value="sim">Mô phỏng trong app</option><option value="table">Bàn thật</option></select></label><label>Kết quả <select name="outcome"><option value="score">Có điểm, đủ 3 băng</option><option value="position">Có điểm, điều bi chưa đạt</option><option value="miss">Không có điểm</option></select></label><label>Ghi chú kỹ thuật<textarea name="note" placeholder="Ví dụ: bi chủ chạy dài do ép phê phải nhiều."></textarea></label><div class="result-actions"><button class="button">Lưu lượt bi</button><button type="button" class="button ghost" id="saveToNotebook">Lưu vào sổ tay</button></div></form><form id="notebookQuickSave" hidden><label>Tên thế bi<input name="name" required placeholder="Thế mỏng 3 băng"/></label><label>Bộ<input name="setId" list="practiceSets" placeholder="Bộ của tôi"/><datalist id="practiceSets">${(state.notebook.sets || []).map((set) => `<option value="${set.id}">${escape(set.name)}</option>`).join("")}</datalist></label><label>Nhãn<input name="tags" placeholder="mỏng, 3 băng"/></label><button class="button">Lưu vào sổ tay</button></form></section>` : ""}`,
   );
   bindPractice();
 }
@@ -998,11 +1013,26 @@ function analytics() {
   );
   progressPage.bindAnalytics(ctx);
 }
+const TABLE_NAMES = {
+  "Tournament 3C": "Bàn thi đấu",
+  "Club 3C": "Bàn câu lạc bộ",
+  "Training 3C": "Bàn tập",
+};
 function review() {
   const embed = normalizeVideoUrl(state.review.url);
   const markers = state.review.markers || [];
   layout(
-    `<section class="page-head"><h1>Xem lại cú đánh</h1><p>Lưu video học tập, đánh dấu timestamp và ghi chú kỹ thuật để đối chiếu với shot đã đo.</p></section><section class="review-layout"><article class="card review-player">${embed ? `<iframe id="reviewFrame" src="${embed}" title="${escape(state.review.title || "Video review 3C")}" allowfullscreen></iframe>` : '<div class="empty-video">Dán link YouTube để mở video review.</div>'}<form id="reviewVideoForm"><label>Tên video<input name="title" value="${escape(state.review.title)}" placeholder="Ví dụ: Phân tích lực cú 12"/></label><label>Link YouTube<input name="url" type="url" value="${escape(state.review.url)}" placeholder="https://www.youtube.com/watch?v=..." required/></label><button class="button">Lưu video</button></form></article><aside class="card"><p class="eyebrow">TABLE PRESET</p><h2>Cấu hình bàn & cơ</h2><form id="tableProfileForm"><label>Loại bàn<select name="table"><option ${state.tableProfile.table === "Tournament 3C" ? "selected" : ""}>Tournament 3C</option><option ${state.tableProfile.table === "Club 3C" ? "selected" : ""}>Club 3C</option><option ${state.tableProfile.table === "Training 3C" ? "selected" : ""}>Training 3C</option></select></label><label>Đầu cơ<input name="cue" value="${escape(state.tableProfile.cue)}"/></label><button class="button">Lưu preset</button></form></aside></section><section class="card marker-card"><h2>Timestamp & ghi chú</h2><form id="markerForm"><label>Timestamp (mm:ss)<input name="timestamp" placeholder="03:18" required pattern="\\d{1,2}:[0-5]\\d"/></label><label>Ghi chú kỹ thuật<input name="note" placeholder="Đầu cơ đi xuyên, không giật cổ tay" required/></label><button class="button">Thêm marker</button></form><div class="markers">${markers.length ? markers.map((marker, index) => `<button class="marker" data-marker="${index}"><b>${marker.timestamp}</b><span>${escape(marker.note)}</span></button>`).join("") : "<p>Chưa có marker nào.</p>"}</div></section>`,
+    `<section class="page-head"><h1>Xem lại cú đánh</h1><p>Mở video cú đánh của bạn trên YouTube, ghi mốc thời gian để lần sau xem đúng đoạn.</p></section>
+<section class="split"><article class="card review-player">${embed ? `<iframe id="reviewFrame" src="${embed}" title="${escape(state.review.title || "Video cú đánh")}" allowfullscreen></iframe>` : '<div class="empty-video">Dán link YouTube ở dưới để mở video.</div>'}<form id="reviewVideoForm"><label>Tên video<input name="title" value="${escape(state.review.title)}" placeholder="Ví dụ: Phân tích lực cú 12"/></label><label>Link YouTube<input name="url" type="url" value="${escape(state.review.url)}" placeholder="https://www.youtube.com/watch?v=…" required/></label><button class="button">Lưu video</button></form></article>
+<div class="review-side"><section class="card marker-card"><h2>Mốc thời gian</h2><form id="markerForm"><label>Phút:giây<input name="timestamp" inputmode="numeric" placeholder="03:18" required pattern="\\d{1,2}:[0-5]\\d"/></label><label>Ghi chú<input name="note" placeholder="Đầu cơ đi xuyên, không giật cổ tay" required/></label><button class="button ghost">Thêm mốc</button></form><div class="markers">${markers.length ? markers.map((marker, index) => `<button type="button" class="marker" data-marker="${index}"><b>${marker.timestamp}</b><span>${escape(marker.note)}</span></button>`).join("") : "<p>Chưa có mốc nào.</p>"}</div></section>
+<section class="card"><h2>Bàn và cơ đang dùng</h2><form id="tableProfileForm"><label>Loại bàn<select name="table">${Object.entries(
+      TABLE_NAMES,
+    )
+      .map(
+        ([id, name]) =>
+          `<option value="${id}"${state.tableProfile.table === id ? " selected" : ""}>${name}</option>`,
+      )
+      .join("")}</select></label><label>Đầu cơ<input name="cue" value="${escape(state.tableProfile.cue)}"/></label><button class="button ghost">Lưu bàn và cơ</button></form></section></div></section>`,
   );
   bindReview();
 }
@@ -1010,7 +1040,30 @@ function profile() {
   const streak = streakSummary(state.gamification.streak, localDay());
   const counters = state.gamification.counters || {};
   layout(
-    `<section class="page-head"><p class="eyebrow">TÀI KHOẢN</p><h1>Hồ sơ luyện tập</h1><p>Dữ liệu được lưu trên trình duyệt này.</p></section><section class="stats"><div><b>${Object.keys(state.progress).length}</b><span>Bài đã học</span></div><div><b>${state.bookmarks.length}</b><span>Nội dung đã lưu</span></div><div><b>${state.attempts.length ? Math.round(state.attempts.reduce((a, b) => a + b.score, 0) / state.attempts.length) : "—"}</b><span>Điểm trung bình</span></div><div><b>🔥 ${streak.current}</b><span>Streak (kỷ lục ${streak.best})</span></div></section><section class="stats"><div><b>${counters.shots || 0}</b><span>Cú đã lưu</span></div><div><b>${counters.scores || 0}</b><span>Cú có điểm</span></div><div><b>${counters.examplesPlayed || 0}</b><span>Ví dụ đã xem</span></div><div><b>${(state.notebook.entries || []).length}</b><span>Sổ tay</span></div></section><section class="card"><h2>Bookmarks</h2>${state.bookmarks.length ? state.bookmarks.map((id) => `<p>★ ${escape(allSystems().find((s) => s.id === id)?.name || id)}</p>`).join("") : "<p>Chưa lưu bài học nào.</p>"}</section><section class="card prefs-card"><h2>Tùy chọn luyện tập</h2><label class="pref-toggle"><input type="checkbox" id="countdownPref" ${state.gamification.countdown !== false ? "checked" : ""}/> Đếm ngược 3-2-1 trước khi bi chạy</label></section><section class="card"><h2>Sao lưu dữ liệu</h2><p>Dữ liệu chỉ nằm trên máy này. Xuất ra file để giữ lại hoặc chuyển sang máy khác.</p><div class="actions"><button type="button" class="button" id="exportProfile">Xuất dữ liệu</button><label class="button ghost">Nhập từ file<input type="file" id="importProfile" accept="application/json,.json" class="visually-hidden"/></label></div><p id="backupStatus" role="status"></p><p><a href="#admin">Quản trị nội dung</a></p></section>`,
+    `<section class="page-head"><h1>Hồ sơ</h1><p>Mọi dữ liệu chỉ lưu trên ${hasServer === false ? "trình duyệt" : "máy"} này.</p></section>
+<section class="stats">${[
+      [streak.current, `Ngày tập liên tiếp, kỷ lục ${streak.best}`],
+      [Object.keys(state.progress).length, "Bài đã học"],
+      [
+        state.attempts.length
+          ? Math.round(
+              state.attempts.reduce((a, b) => a + b.score, 0) /
+                state.attempts.length,
+            )
+          : "–",
+        "Điểm trung bình",
+      ],
+      [counters.shots || 0, "Cú đã lưu"],
+      [counters.scores || 0, "Cú có điểm"],
+      [counters.examplesPlayed || 0, "Thế mẫu đã xem"],
+      [(state.notebook.entries || []).length, "Thế trong sổ tay"],
+      [state.bookmarks.length, "Bộ số đã lưu"],
+    ]
+      .map(([value, name]) => `<div><b>${value}</b><span>${name}</span></div>`)
+      .join("")}</section>
+<div class="split is-even"><section class="card"><h2>Sao lưu</h2><p>Xuất ra file để giữ lại hoặc chuyển sang máy khác. Nhập file sẽ thay toàn bộ dữ liệu đang có.</p><div class="actions"><button type="button" class="button" id="exportProfile">Xuất dữ liệu</button><label class="button ghost">Nhập từ file<input type="file" id="importProfile" accept="application/json,.json" class="visually-hidden"/></label></div><p id="backupStatus" role="status"></p></section>
+<section class="card prefs-card"><h2>Tùy chọn</h2><label class="pref-toggle"><input type="checkbox" id="countdownPref" ${state.gamification.countdown !== false ? "checked" : ""}/> Đếm ngược 3-2-1 trước khi bi chạy</label><p><a href="#admin">Quản trị nội dung</a>, dành cho huấn luyện viên và người soạn bài.</p></section>
+<section class="card"><h2>Bộ số đã lưu</h2>${state.bookmarks.length ? `<ul class="plain-list">${state.bookmarks.map((id) => `<li><a href="#learn" data-find-system="${escape(id)}">${escape(allSystems().find((s) => s.id === id)?.name || id)}</a></li>`).join("")}</ul>` : "<p>Chưa lưu bộ nào. Bấm Lưu ở trang Bộ số để ghim vào đây.</p>"}</section></div>`,
   );
   document.querySelector("#countdownPref")?.addEventListener("change", (event) => {
     state.gamification.countdown = event.target.checked;
@@ -1060,19 +1113,10 @@ function bindBackup() {
   };
 }
 function bindCommon() {
-  const search = document.querySelector("#globalSearch");
-  search.addEventListener("input", (e) => (state.query = e.target.value));
-  search.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    if (location.hash === "#library") library();
-    else location.hash = "#library";
+  document.querySelectorAll("main .tabs, main .tags").forEach(centerActive);
+  document.querySelectorAll("[data-find-system]").forEach((link) => {
+    link.onclick = () => (state.selectedSystemId = link.dataset.findSystem);
   });
-  document.querySelector(".menu").onclick = () =>
-    document.querySelector("nav").classList.toggle("open");
-  document.querySelector("#profileButton").onclick = () => {
-    location.hash = "#profile";
-  };
   document.querySelectorAll("[data-system]").forEach(
     (el) =>
       (el.onclick = () => {
@@ -1433,7 +1477,7 @@ function bindReview() {
         url: data.url.trim(),
       };
       save();
-      toast("Đã lưu video review");
+      toast("Đã lưu video");
       review();
     });
   document
@@ -1446,13 +1490,13 @@ function bindReview() {
         cue: data.cue.trim() || "12mm medium",
       };
       save();
-      toast("Đã lưu preset bàn & cơ");
+      toast("Đã lưu bàn và cơ");
     });
   document.querySelector("#markerForm")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.target));
     if (parseTimestamp(data.timestamp) === null)
-      return toast("Timestamp phải có dạng mm:ss");
+      return toast("Mốc thời gian phải có dạng phút:giây, ví dụ 03:18");
     state.review.markers = [
       ...(state.review.markers || []),
       {
@@ -1462,7 +1506,7 @@ function bindReview() {
       },
     ].sort((a, b) => a.seconds - b.seconds);
     save();
-    toast("Đã thêm marker kỹ thuật");
+    toast("Đã thêm mốc");
     review();
   });
   document.querySelectorAll("[data-marker]").forEach((button) =>
@@ -1472,70 +1516,6 @@ function bindReview() {
       if (embed) window.open(`${embed}?start=${marker.seconds}`, "_blank");
     }),
   );
-}
-function bindPerspective() {
-  const host = document.querySelector(".shot-table");
-  if (!host || document.querySelector("#perspectiveCanvas")) return;
-  host.insertAdjacentHTML(
-    "beforeend",
-    '<section class="perspective-card"><div class="section-title"><div><p class="eyebrow">3D AIM PREVIEW</p><h2>Ngắm bi phối cảnh</h2></div><button type="button" class="text-button" id="reset3dView">Đặt lại góc nhìn</button></div><canvas id="perspectiveCanvas" aria-label="Đường bi 3D phối cảnh"></canvas><p class="hint">Đường sáng là dự đoán; vòng tròn vàng là điểm tiếp xúc. Kéo để xoay, cuộn để zoom.</p></section>',
-  );
-  const canvas = document.querySelector("#perspectiveCanvas");
-  const renderer = createPerspectiveRenderer(canvas, { balls: state.balls });
-  const refresh = () => {
-    const preview = buildShotPreview({
-      balls: state.balls,
-      ...state.shotDraft,
-    });
-    renderer.render(state.balls, {
-      route: preview.points,
-      contactPoint: preview.contactPoint,
-    });
-  };
-  refresh();
-  let drag;
-  canvas.addEventListener("pointerdown", (event) => {
-    drag = { x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener("pointermove", (event) => {
-    if (!drag) return;
-    renderer.view.yaw += ((event.clientX - drag.x) / canvas.clientWidth) * 1.5;
-    renderer.view.pitch = Math.max(
-      0.35,
-      Math.min(
-        0.9,
-        renderer.view.pitch + (event.clientY - drag.y) / canvas.clientHeight,
-      ),
-    );
-    drag = { x: event.clientX, y: event.clientY };
-    refresh();
-  });
-  canvas.addEventListener("pointerup", () => {
-    drag = null;
-  });
-  canvas.addEventListener(
-    "wheel",
-    (event) => {
-      event.preventDefault();
-      renderer.view.zoom = Math.max(
-        0.75,
-        Math.min(1.35, renderer.view.zoom - event.deltaY * 0.001),
-      );
-      refresh();
-    },
-    { passive: false },
-  );
-  document
-    .querySelectorAll("[data-shot]")
-    .forEach((input) => input.addEventListener("input", refresh));
-  document.querySelector("#cutMode")?.addEventListener("change", refresh);
-  document.querySelector("#reset3dView").onclick = () => {
-    renderer.view.yaw = 0.12;
-    renderer.view.pitch = 0.62;
-    renderer.view.zoom = 1;
-    refresh();
-  };
 }
 function bindPracticeUX() {
   const layout = document.querySelector(".shot-layout");
@@ -1886,7 +1866,7 @@ const PAGES = {
   admin: showPage(managePage),
   profile,
 };
-let lastPage = null;
+let lastPage;
 function render() {
   game3D?.dispose();
   game3D = null;
@@ -1899,15 +1879,10 @@ function render() {
   const scroll = scrollY;
   (PAGES[page] || home)(param);
   // Đổi trang thì về đầu trang; vẽ lại cùng trang thì giữ chỗ đang đọc.
-  scrollTo(0, lastPage === location.hash ? scroll : 0);
+  const same = lastPage === location.hash;
+  scrollTo(0, same ? scroll : 0);
   lastPage = location.hash;
-  document.querySelectorAll("nav a").forEach((link) => {
-    const active = link.getAttribute("href") === `#${page}`;
-    link.classList.toggle("active", active);
-    if (active) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-  document.querySelector("nav").classList.remove("open");
+  if (!same) drawShell(PAGES[page] ? page : "home");
   bindSimulation();
   bindPracticeUX();
   bindSpinMarker();

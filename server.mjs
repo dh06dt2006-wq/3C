@@ -12,6 +12,7 @@ const types = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
 };
 // Chỉ phục vụ đúng những gì app cần; mọi đường dẫn khác trả 404.
 const PUBLIC_FILES = new Set([

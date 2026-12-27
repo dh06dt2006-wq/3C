@@ -71,7 +71,10 @@ export function tableSvg({
       return `<g class="tv-bi tv-${key}${movable ? " is-movable" : ""}" data-bi="${key}" transform="translate(${px(p)} ${py(p)})"${extra}>${movable ? '<circle class="tv-cham" r="16"/>' : ""}<circle r="${R}"/></g>`;
     })
     .join("");
-  return `<svg class="tv" ${id ? `id="${id}"` : ""} viewBox="-24 -24 332 190" role="group" aria-label="${escape(title)}">
+  // Bàn không ghi số thì cắt sát mép gỗ.
+  const box =
+    labels.length || marks.length ? "-24 -24 332 190" : "-15 -15 314 172";
+  return `<svg class="tv" ${id ? `id="${id}"` : ""} viewBox="${box}" role="group" aria-label="${escape(title)}">
 <rect class="tv-go" x="-14" y="-14" width="312" height="170" rx="5"/><rect class="tv-bang" x="-5.5" y="-5.5" width="295" height="153"/><rect class="tv-ni" width="284" height="142"/>
 ${diamonds()}${labels
     .map((item) =>

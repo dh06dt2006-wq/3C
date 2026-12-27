@@ -114,9 +114,9 @@ function introHtml(ctx) {
   const { content, reviewQueue, quizLabels } = ctx.state;
   const due = dueReviews(reviewQueue, localDay());
   const labeled = content.quiz.filter((i) => quizLabels[i.id]).length;
-  return `<section class="page-head"><p class="eyebrow">LUYỆN MẮT</p><h1>Thế này dùng bộ nào?</h1><p>${ROUND} thế, mỗi thế ${SECONDS} giây. Chọn bộ số, rồi ước lượng điểm đánh. App chấm riêng hai phần.</p></section>
+  return `<div class="quiz-intro">${tableSvg({ balls: content.quiz[0].balls, title: "Một thế trong kho" })}<div><section class="page-head"><h1>Thế này dùng bộ nào?</h1><p>${ROUND} thế, mỗi thế ${SECONDS} giây. Chọn bộ số, rồi ước lượng điểm đánh. App chấm riêng hai phần.</p></section>
 <div class="actions"><button type="button" class="button" id="quizStart">Bắt đầu ${ROUND} thế</button>${due.length ? `<button type="button" class="button ghost" id="quizReview">Ôn ${due.length} thế từng sai</button>` : ""}</div>
-<p class="hint">Kho có ${content.quiz.length} thế. ${labeled ? `Huấn luyện viên đã xác nhận ${labeled} thế; phần còn lại` : "Đáp án"} do mô phỏng của app dựng, chưa có huấn luyện viên xác nhận.</p>`;
+<p class="hint">Kho có ${content.quiz.length} thế. ${labeled ? `Huấn luyện viên đã xác nhận ${labeled} thế; phần còn lại` : "Đáp án"} do mô phỏng của app dựng, chưa có huấn luyện viên xác nhận.</p></div></div>`;
 }
 function questionHtml(ctx) {
   const { quiz } = ctx.state;

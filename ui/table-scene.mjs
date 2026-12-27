@@ -29,7 +29,7 @@ export const ROLE_COLORS = {
   arrival: "#ff9d93",
 };
 const { length: L, width: W, radius: R } = TABLE_WORLD;
-const BACKGROUND = 0x081c15;
+const BACKGROUND = 0x0a1b16;
 const PICK_PIXELS = 34;
 /** Phần khung dành cho hàng nút phía trên và dòng nhắc phía dưới, tính bằng px. */
 const CLEAR = { top: 52, bottom: 24 };
@@ -38,6 +38,8 @@ const toPercent = (p) => ({
   y: (p.z / W + 0.5) * 100,
 });
 const text = (value) => String(value).replace(".", ",");
+const labelFont = (size) =>
+  `700 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
 
 /** @returns {Promise<Object|null>} null khi máy không bật được 3D */
 export async function mountTableScene(
@@ -50,7 +52,11 @@ export async function mountTableScene(
     renderer: wanted,
   } = {},
 ) {
-  const THREE = await import("../node_modules/three/build/three.module.js");
+  const [THREE] = await Promise.all([
+    import("../node_modules/three/build/three.module.js"),
+    // Số trên băng vẽ một lần lên ảnh, nên font phải có trước.
+    document.fonts?.load(labelFont(16)).catch(() => {}),
+  ]);
   const canvas = document.createElement("canvas");
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
@@ -214,7 +220,7 @@ export async function mountTableScene(
       placed.push({ ...item, spot });
       const label = sprite(
         (pen, width) => {
-          pen.font = "700 74px Inter, system-ui, sans-serif";
+          pen.font = labelFont(74);
           pen.lineWidth = 12;
           pen.lineJoin = "round";
           pen.strokeStyle = "rgba(6, 18, 13, 0.85)";
@@ -245,7 +251,9 @@ export async function mountTableScene(
           pen.fill();
           const label = text(item.text);
           pen.fillStyle = "#10201a";
-          pen.font = `800 ${label.length > 3 ? 40 : label.length > 2 ? 48 : 64}px Inter, system-ui, sans-serif`;
+          pen.font = labelFont(
+            label.length > 3 ? 40 : label.length > 2 ? 48 : 64,
+          );
           pen.fillText(label, width / 2, 68);
         },
         { size: 0.13, onTop: true },
@@ -433,7 +441,7 @@ export async function mountTableScene(
         pen.strokeStyle = "#ffffff";
         pen.stroke();
         pen.fillStyle = "#ffffff";
-        pen.font = "700 66px Inter, system-ui, sans-serif";
+        pen.font = labelFont(66);
         pen.fillText(String(order), width / 2, 68);
       },
       { size: 0.075, onTop: true },

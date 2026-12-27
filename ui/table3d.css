@@ -1,10 +1,13 @@
 /* Trang Bàn 3D: bàn chiếm phần lớn màn hình, khung bài tập bên cạnh. */
-main:has(.ban) {
-  max-width: 1640px;
-  padding-top: 14px;
+main:has(.ban),
+.bar:has(+ main .ban) {
+  max-width: 1720px;
 }
-main:has(.ban) .search {
-  display: none;
+main:has(.ban) {
+  padding: 0 24px 16px;
+}
+.bar:has(+ main .ban) {
+  padding-inline: 24px;
 }
 .ban {
   display: grid;
@@ -14,8 +17,8 @@ main:has(.ban) .search {
 }
 .ban-stage {
   position: sticky;
-  top: 12px;
-  height: clamp(440px, calc(100dvh - 112px), 900px);
+  top: 8px;
+  height: clamp(420px, calc(100dvh - 80px), 960px);
 }
 .ban-canvas {
   position: absolute;
@@ -129,11 +132,8 @@ main:has(.ban) .search {
   color: var(--ink);
 }
 .ban-panel h1 {
-  margin: 0 0 12px;
-  font:
-    400 34px/1.1 Georgia,
-    serif;
-  letter-spacing: -0.01em;
+  margin: 0 0 10px;
+  font-size: 26px;
 }
 .ban-panel > .ban-tabs,
 .ban-help .ban-tabs {
@@ -248,9 +248,7 @@ main:has(.ban) .search {
 .ban-aim output {
   min-width: 2.2ch;
   text-align: center;
-  font:
-    400 44px/1 Georgia,
-    serif;
+  font: 700 40px/1 var(--font);
   font-variant-numeric: tabular-nums;
   color: var(--role, var(--aim));
 }
@@ -259,10 +257,7 @@ main:has(.ban) .search {
 }
 .ban-aim.is-free output {
   flex: 1;
-  font:
-    600 17px/1.3 Inter,
-    system-ui,
-    sans-serif;
+  font: 500 17px/1.3 var(--font);
   color: var(--ink);
 }
 .ban-aim input {
@@ -275,9 +270,8 @@ main:has(.ban) .search {
 /* Dính ở đáy để màn hình thấp vẫn đánh được mà không phải cuộn. */
 #banActions {
   position: sticky;
-  bottom: 0;
+  bottom: var(--dock);
   z-index: 1;
-  padding-bottom: env(safe-area-inset-bottom);
   background: var(--dark);
 }
 .ban-panel .actions {
@@ -285,6 +279,10 @@ main:has(.ban) .search {
 }
 .ban-panel .actions .button:first-child {
   flex: 1;
+}
+.ban-panel .button {
+  padding-inline: 14px;
+  white-space: nowrap;
 }
 .ban-result {
   margin: 6px 0 4px;
@@ -297,10 +295,7 @@ main:has(.ban) .search {
 }
 .ban-result h2 {
   margin: 0 0 4px;
-  font:
-    700 19px/1.3 Inter,
-    system-ui,
-    sans-serif;
+  font: 700 19px/1.3 var(--font);
 }
 .is-good h2 {
   color: var(--start);
@@ -332,7 +327,10 @@ main:has(.ban) .search {
 }
 @media (max-width: 1020px) {
   main:has(.ban) {
-    padding: 0 16px 48px;
+    padding: 0 var(--gutter) 24px;
+  }
+  .bar:has(+ main .ban) {
+    padding-inline: var(--gutter) 4px;
   }
   .ban {
     grid-template-columns: minmax(0, 1fr);
@@ -341,8 +339,8 @@ main:has(.ban) .search {
   .ban-stage {
     top: 0;
     z-index: 2;
-    height: clamp(320px, 52dvh, 560px);
-    margin-inline: -16px;
+    height: clamp(270px, 45dvh, 560px);
+    margin-inline: calc(var(--gutter) * -1);
     background: var(--dark);
   }
   .ban-canvas canvas {
@@ -350,6 +348,49 @@ main:has(.ban) .search {
   }
   .ban-panel h1 {
     display: none;
+  }
+  /*
+   * Điểm đánh dính ngay trên nút Đánh: thanh trượt và − / + chung một hàng, lúc
+   * nào cũng với tới mà không phải cuộn.
+   */
+  .ban-aim:has([data-nudge]) {
+    position: sticky;
+    bottom: calc(var(--dock) + 62px);
+    z-index: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin: 0;
+    padding-top: 8px;
+    background: var(--dark);
+  }
+  .ban-aim:has([data-nudge]) label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .ban-aim:has([data-nudge]) input {
+    grid-area: 1 / 1;
+  }
+  .ban-aim:has([data-nudge]) > div {
+    grid-area: 1 / 2;
+  }
+  .ban-aim output {
+    font-size: 32px;
+  }
+  .ban-aim.is-free:has([data-nudge]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .ban-aim.is-free output {
+    font-size: 15px;
+  }
+  .ban-panel .actions {
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 8px 0;
+  }
+  .ban-panel .actions .button {
+    flex: none;
+  }
+  .ban-panel .actions .button:first-child {
+    flex: 1;
   }
   .ban-task {
     margin-top: 12px;
@@ -363,11 +404,23 @@ main:has(.ban) .search {
     gap: 16px;
   }
   .ban-stage {
-    height: max(240px, calc(100dvh - 72px));
-    margin-inline: -16px 0;
+    height: max(240px, calc(100dvh - 12px));
+    margin-inline: calc(var(--gutter) * -1) 0;
   }
   .ban-dots {
     display: none;
+  }
+  .ban-tabs button {
+    font-size: 14px;
+  }
+  .ban-panel .equation {
+    gap: 6px;
+  }
+  .ban-panel .eq-so b {
+    font-size: 26px;
+  }
+  .ban-panel .text-button {
+    padding: 0;
   }
 }
 @media (max-width: 640px) {
@@ -386,15 +439,7 @@ main:has(.ban) .search {
   .ban-task {
     margin: 8px 0 4px;
   }
-  .ban-aim {
-    margin-top: 8px;
-  }
-  .ban-panel .actions {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    margin: 6px 0 12px;
-  }
-  .ban-panel .actions .button {
-    width: auto;
+  .ban-facts {
+    font-size: 14px;
   }
 }

@@ -662,7 +662,8 @@ export function bind(ctx) {
         getComputedStyle(actions).position === "sticky"
           ? actions.offsetHeight
           : 0,
-      height: innerHeight,
+      // Trên điện thoại thanh nút nằm trên thanh điều hướng, không sát đáy.
+      height: innerHeight - (parseFloat(getComputedStyle(actions).bottom) || 0),
     });
     if (top) scrollBy({ top, behavior: calm ? "auto" : "smooth" });
   };

@@ -240,7 +240,7 @@ export function render(ctx) {
   const [low, high] = scaleRange(system.scales.arrival);
   const correction = system.corrections?.[0];
   const own = ctx.state.tableOffsets.filter((t) => t.systemId === system.id);
-  return `<section class="page-head"><p class="eyebrow">MÁY TÍNH BỘ SỐ</p><h1>Kéo bi, đọc số</h1><p>Đặt bi chủ như ngoài bàn, chọn nơi cần chạm trên băng thứ ba. App tính điểm đánh và vẽ đường ngắm.</p></section>
+  return `<section class="page-head"><h1>Kéo bi, đọc số</h1><p>Đặt bi chủ như ngoài bàn, chọn nơi cần chạm trên băng thứ ba. App tính điểm đánh và vẽ đường ngắm.</p></section>
 <section class="calc-layout"><div class="calc-stage">${tableHtml(ctx, solved)}${legendHtml()}<div class="calc-answer" aria-live="polite">${answerHtml(ctx, solved)}</div>
 <div class="actions"><button type="button" class="button" id="calcSimulate"${solved.result.ok ? "" : " disabled"}>Chạy thử mô phỏng</button><button type="button" class="button ghost" id="calcPractice"${solved.result.ok ? "" : " disabled"}>Mở ở Đánh tự do</button></div></div>
 <aside class="calc-controls card"><label>Bộ số<select id="calcSystem">${usableSystems(

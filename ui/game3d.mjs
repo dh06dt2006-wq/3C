@@ -39,11 +39,23 @@ export {
   interpolateShot,
 };
 export const SCENE_PRESETS = {
-  tournament: { background: 0x101820, cloth: 0x1952ba, light: 3 },
+  tournament: { background: 0x0a1b16, cloth: 0x1952ba, light: 3 },
   club: { background: 0x211b16, cloth: 0x126348, light: 2.5 },
-  training: { background: 0x111c25, cloth: 0x28586b, light: 2 },
+  training: { background: 0x10201d, cloth: 0x28586b, light: 2 },
 };
 const GUIDE_COLORS = { start: "#8fdc9c", aim: "#f2c462", arrival: "#ff9d93" };
+/** Chỗ đầu cơ chạm bi chủ, nói bằng lời. */
+export function spinText({ english = 0, vertical = 0 }) {
+  const size = (value) => String(Math.abs(value)).replace(".", ",");
+  return (
+    [
+      english && `${size(english)} EP ${english > 0 ? "phải" : "trái"}`,
+      vertical && `${vertical > 0 ? "đầu bi" : "retro"} ${size(vertical)}`,
+    ]
+      .filter(Boolean)
+      .join(", ") || "Giữa bi"
+  );
+}
 export function restoreSavedReplay(config) {
   if (!config?.balls?.cue || !config?.balls?.one)
     throw new TypeError("Replay thiếu vị trí bi");
@@ -89,9 +101,12 @@ export async function mountGame3D(
     renderer: wanted,
   },
 ) {
-  const THREE = await import("../node_modules/three/build/three.module.js");
+  const [THREE] = await Promise.all([
+    import("../node_modules/three/build/three.module.js"),
+    document.fonts?.load('700 16px "Be Vietnam Pro"').catch(() => {}),
+  ]);
   host.innerHTML =
-    '<div class="game-hud"><strong>3C · Bàn luyện tập</strong><span role="status" aria-live="polite" data-status>Chọn điểm chạm rồi thực hiện cú đánh</span></div><canvas aria-label="Bàn carom 3D tương tác"></canvas><div class="game-toolbar"><label>Camera<select data-camera><option value="player">Người chơi</option><option value="top">Trên cao</option><option value="orbit">Toàn bàn</option><option value="follow">Theo bi</option></select></label><button data-shoot>Đánh thử</button><button data-pause disabled>Tạm dừng</button><button data-reset>Đặt lại</button><label>Tốc độ<select data-speed><option>1</option><option>0.5</option><option>0.25</option><option>0.1</option></select></label><label class="game-seek">Replay<input data-seek type="range" min="0" max="1000" value="0" disabled></label></div><p class="hint">Kéo trên bàn để chỉnh điểm ngắm; chạm trực tiếp bi hoặc băng để chọn điểm tiếp xúc. Bật “Xoay góc nhìn” ngoài bàn khi muốn xoay camera; giữ hai ngón để phóng to.</p>';
+    '<div class="game-hud"><span role="status" aria-live="polite" data-status>Chọn điểm chạm rồi thực hiện cú đánh</span></div><canvas aria-label="Bàn carom 3D tương tác"></canvas><div class="game-toolbar"><label>Camera<select data-camera><option value="player">Người chơi</option><option value="top">Trên cao</option><option value="orbit">Toàn bàn</option><option value="follow">Theo bi</option></select></label><button data-shoot>Đánh thử</button><button data-pause disabled>Tạm dừng</button><button data-reset>Đặt lại</button><label>Tốc độ<select data-speed><option>1</option><option>0.5</option><option>0.25</option><option>0.1</option></select></label><label class="game-seek">Replay<input data-seek type="range" min="0" max="1000" value="0" disabled></label></div><p class="hint">Kéo trên bàn để chỉnh điểm ngắm; chạm trực tiếp bi hoặc băng để chọn điểm tiếp xúc. Bật “Xoay góc nhìn” ngoài bàn khi muốn xoay camera; giữ hai ngón để phóng to.</p>';
   const canvas = host.querySelector("canvas");
   const stage = document.createElement("div");
   stage.className = "game-stage";
@@ -164,7 +179,7 @@ export async function mountGame3D(
   const ballControls = document.createElement("div");
   ballControls.className = "game-ball-controls";
   ballControls.innerHTML =
-    '<div><strong>Bi chủ · Ép phê / Retro</strong><div class="ball-control cue-control" data-spin-ball tabindex="0" role="group" aria-label="Chọn ép phê và retro trên bi chủ"><i></i></div><output data-spin-label>Ép phê 0 · Retro 0</output><small>Chạm/kéo trên bi · phím mũi tên · Home về giữa</small></div><div><strong>Bi ca-de · Dày / mỏng</strong><div class="ball-control target-control" data-cut-ball tabindex="0" role="slider" aria-label="Điểm chạm bi ca-de" aria-valuemin="-60" aria-valuemax="60" aria-valuenow="0"><i></i></div><output data-cut-label>Chính diện</output><small>Chạm trái/phải · ← → · Home về giữa</small></div>';
+    '<div><strong>Chỗ chọc bi chủ</strong><div class="ball-control cue-control" data-spin-ball tabindex="0" role="group" aria-label="Chọn ép phê và retro trên bi chủ"><i></i></div><output data-spin-label>Giữa bi</output><small>Chạm/kéo trên bi · phím mũi tên · Home về giữa</small></div><div><strong>Dày mỏng bi mục tiêu</strong><div class="ball-control target-control" data-cut-ball tabindex="0" role="slider" aria-label="Điểm chạm bi ca-de" aria-valuemin="-60" aria-valuemax="60" aria-valuenow="0"><i></i></div><output data-cut-label>Chính diện</output><small>Chạm trái/phải · ← → · Home về giữa</small></div>';
   host.querySelector(".game-toolbar").after(ballControls);
   ballControls
     .querySelector("[data-cut-ball]")
@@ -175,7 +190,7 @@ export async function mountGame3D(
   const shotActions = document.createElement("div");
   shotActions.className = "game-shot-actions";
   shotActions.innerHTML =
-    "<button data-next disabled>Đánh tiếp từ thế cuối</button><button data-repeat>Đánh lại cú trước</button><button data-origin>Đặt lại thế ban đầu</button>";
+    "<button data-next disabled>Đánh tiếp</button><button data-repeat>Đánh lại cú trước</button><button data-origin>Đặt lại thế ban đầu</button>";
   host.append(shotActions);
   const nextButton = shotActions.querySelector("[data-next]");
   primaryActions.append(host.querySelector("[data-shoot]"), nextButton);
@@ -207,23 +222,23 @@ export async function mountGame3D(
   const lockControl = document.createElement("button");
   lockControl.type = "button";
   lockControl.className = "button";
-  lockControl.textContent = "Khóa thông số cú đánh";
+  lockControl.textContent = "Khóa cú";
   lockControl.onclick = () => document.querySelector("#lockShot")?.click();
   primaryActions.append(lockControl);
   const unlockControl = document.createElement("button");
   unlockControl.type = "button";
   unlockControl.className = "button ghost";
-  unlockControl.textContent = "Chỉnh lại cú đánh";
+  unlockControl.textContent = "Chỉnh lại";
   unlockControl.onclick = () =>
     document.querySelector(".shot-controls #lockShot + button")?.click();
   primaryActions.append(unlockControl);
   host.querySelector(".hint").textContent =
-    "Kéo trên bàn để chỉnh điểm ngắm của bi mục tiêu. Chạm trực tiếp bi hoặc băng để chọn điểm tiếp xúc; bật Xoay góc nhìn khi cần đổi camera.";
+    "Kéo trên bàn để ngắm. Chạm vào bi hoặc băng để chọn chỗ bi chủ tới trước.";
   host
     .querySelector(".game-toolbar")
     .insertAdjacentHTML(
       "beforeend",
-      '<label>Không gian<select data-environment><option value="tournament">Tournament</option><option value="club">Club</option><option value="training">Training</option></select></label><label>Đồ họa<select data-quality><option value="high">Chi tiết</option><option value="low">Tiết kiệm</option></select></label>',
+      '<label>Không gian<select data-environment><option value="tournament">Bàn thi đấu</option><option value="club">Bàn câu lạc bộ</option><option value="training">Bàn tập</option></select></label><label>Đồ họa<select data-quality><option value="high">Chi tiết</option><option value="low">Tiết kiệm</option></select></label>',
     );
   const renderer = createRenderer(THREE, canvas, wanted);
   if (!renderer) {
@@ -233,11 +248,11 @@ export async function mountGame3D(
   }
   if (renderer.isSoft)
     host.querySelector(".hint").textContent +=
-      ' Trình duyệt đang tắt tăng tốc đồ họa nên app dùng bản 3D nhẹ; bật "tăng tốc đồ họa" (hoặc "tăng tốc phần cứng") trong cài đặt trình duyệt để có hình chi tiết hơn.';
+      " Đang dùng bản 3D nhẹ vì trình duyệt tắt tăng tốc đồ họa.";
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#101820");
+  scene.background = new THREE.Color(SCENE_PRESETS.tournament.background);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 30);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -405,8 +420,6 @@ export async function mountGame3D(
   const diamondGuide = document.createElement("output");
   diamondGuide.className = "diamond-guide";
   diamondGuide.setAttribute("aria-live", "polite");
-  diamondGuide.textContent =
-    "Bộ số trên bàn: băng dài 0–8 diamond · băng ngắn 0–4 diamond";
   routeLabel.append(diamondGuide);
   routesToggle.onchange = () => {
     for (const path of paths) path.visible = routesToggle.checked;
@@ -514,7 +527,7 @@ export async function mountGame3D(
       pen.arc(64, 64, 60, 0, Math.PI * 2);
       pen.fill();
       pen.fillStyle = "#10201a";
-      pen.font = `700 ${String(mark.text).length > 2 ? 48 : 68}px system-ui, sans-serif`;
+      pen.font = `700 ${String(mark.text).length > 2 ? 48 : 68}px "Be Vietnam Pro", system-ui, sans-serif`;
       pen.textAlign = "center";
       pen.textBaseline = "middle";
       pen.fillText(mark.text, 64, 70);
@@ -599,10 +612,9 @@ export async function mountGame3D(
       const point = framePositions(frame).cue;
       const longRail = firstCushion.axis === "y";
       const number = point[longRail ? "x" : "y"] / (longRail ? 12.5 : 25);
-      diamondGuide.textContent = `Mốc băng đầu: ${longRail ? "băng dài" : "băng ngắn"} · diamond ${number.toFixed(1)}/${longRail ? "8" : "4"} · tính từ góc chuẩn`;
+      diamondGuide.textContent = `Chạm ${longRail ? "băng dài" : "băng ngắn"} trước, tại nút ${number.toFixed(1).replace(".", ",")}`;
     } else {
-      diamondGuide.textContent =
-        "Chưa có lần chạm băng · dùng thang băng dài 0–8 / băng ngắn 0–4 diamond";
+      diamondGuide.textContent = "";
     }
     if (first) {
       const end = toWorld(
@@ -934,6 +946,13 @@ export async function mountGame3D(
     pause.disabled = false;
     pause.textContent = "Tạm dừng";
     status.textContent = "Đang ra cơ";
+    // Trên điện thoại nút Đánh dính ở đáy, nên bàn có thể đang khuất phía trên.
+    canvas.scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
     onStart();
   };
   host.querySelector("[data-shoot]").onclick = play;
@@ -1024,7 +1043,7 @@ export async function mountGame3D(
         }
       }
       marker.position.copy(hit.point);
-      status.textContent = `Ép phê ${spin.english} · Retro/đầu bi ${spin.vertical}`;
+      status.textContent = `Bi chủ: ${spinText(spin)}`;
     } else {
       const id = object === ballMeshes.two ? "two" : "one";
       onTarget(id);
@@ -1232,7 +1251,7 @@ export async function mountGame3D(
   });
   const coachButton = document.createElement("button");
   coachButton.type = "button";
-  coachButton.textContent = "Gợi ý cách đánh";
+  coachButton.textContent = "Gợi ý";
   coachButton.onclick = () => coach.open();
   primaryActions.append(coachButton);
   preview();
@@ -1339,8 +1358,7 @@ export async function mountGame3D(
       cutPad = host.querySelector("[data-cut-ball]");
     spinPad.querySelector("i").style.left = `${50 + (setup.english || 0) * 8}%`;
     spinPad.querySelector("i").style.top = `${50 - (setup.vertical || 0) * 8}%`;
-    host.querySelector("[data-spin-label]").textContent =
-      `Ép phê ${setup.english || 0} · Retro/đầu bi ${setup.vertical || 0}`;
+    host.querySelector("[data-spin-label]").textContent = spinText(setup);
     cutPad.querySelector("i").style.left =
       `${50 - Math.sin(((setup.cutAngle || 0) * Math.PI) / 180) * 45}%`;
     cutPad.setAttribute(
@@ -1421,7 +1439,7 @@ export async function mountGame3D(
       hudTime = Math.floor(now / 250);
       coach.refresh();
       const hud = getHUD();
-      stats.textContent = `Lượt ${hud.turn} · ${hud.score} lượt có điểm · ${hud.target}${hud.seconds === null ? "" : ` · ${hud.seconds}s`}`;
+      stats.textContent = `Lượt ${hud.turn}, ${hud.score} lượt có điểm${hud.seconds === null ? "" : `, còn ${hud.seconds}s`}`;
       meter.value = String(setup.force || 5);
       meter.disabled = Boolean(getConfig() || archived) || inFlight;
       host.querySelector("[data-contact-preset]").disabled =
