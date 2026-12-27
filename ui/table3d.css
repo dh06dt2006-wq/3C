@@ -16,6 +16,7 @@ main:has(.ban) {
   align-items: start;
 }
 .ban-stage {
+  container-type: inline-size;
   position: sticky;
   top: 8px;
   height: clamp(420px, calc(100dvh - 80px), 960px);
@@ -81,7 +82,13 @@ main:has(.ban) {
   background: #1d3b30;
   color: #fff;
 }
-/* Màn hình cảm ứng phóng bằng hai ngón, và không đủ chỗ cho các nút này. */
+/* Khung bàn hẹp thì xuống hàng dưới, để không đè lên các nút góc nhìn. */
+@container (max-width: 540px) {
+  .ban-tools {
+    top: 62px;
+  }
+}
+/* Màn hình cảm ứng phóng bằng hai ngón nên không cần các nút này. */
 @media (max-width: 1020px) and (pointer: coarse) {
   .ban-tools {
     display: none;
