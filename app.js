@@ -26,6 +26,7 @@ import {
   createNotebookEntry,
   createNotebookSet,
   entryMatchesQuery,
+  isPlayable,
 } from "./ui/boso-model.mjs";
 import {
   PROFILE_KEYS,
@@ -34,7 +35,12 @@ import {
   importProfile,
   migrateProfile,
 } from "./ui/profile-model.mjs";
-import { SKILLS, createAttempt, localDay } from "./ui/skill-model.mjs";
+import {
+  SKILLS,
+  createAttempt,
+  knownReviews,
+  localDay,
+} from "./ui/skill-model.mjs";
 import {
   searchLessons,
   validateQuizDoc,
@@ -1374,7 +1380,7 @@ function bindAdvisor() {
   advisor?.dispose();
   advisor = null;
   const host = document.querySelector(".shot-layout");
-  const systems = state.content.systems.filter((system) => system.scales);
+  const systems = state.content.systems.filter(isPlayable);
   if (!host || !systems.length) return;
   const slot = document.createElement("div");
   host.after(slot);
@@ -1938,6 +1944,7 @@ if (app) {
     });
     useContent(quiz, validateQuizDoc, (doc) => {
       state.content.quiz = doc.items;
+      state.reviewQueue = knownReviews(state.reviewQueue, doc.items);
     });
     render();
   });

@@ -25,10 +25,12 @@ import {
   aimAt,
   numberNear,
   orientationById,
+  predict,
   railPointAt,
   readAim,
   solveSystem,
 } from "../ui/boso-solver.mjs";
+import { atEp, isPlayable } from "../ui/boso-model.mjs";
 import * as table3d from "../ui/pages/table3d.mjs";
 import { diamondPoints } from "../ui/table-mesh.mjs";
 import { cuePath, timedCuePath } from "../ui/table-view.mjs";
@@ -39,7 +41,7 @@ import { createAttempt, dailyPlan } from "../ui/skill-model.mjs";
 const boso = JSON.parse(
   await readFile(new URL("../data/boso.json", import.meta.url), "utf8"),
 );
-const systems = boso.systems.filter((system) => system.scales);
+const systems = boso.systems.filter(isPlayable);
 const byId = (id) => systems.find((system) => system.id === id);
 const every = (run) => {
   for (const system of systems)
@@ -137,8 +139,9 @@ test("every selectable number gives a shot, and the range holds the answer", () 
 });
 
 test("aimAt is the inverse of the solver, readAim reads the number back", () => {
-  every((drill, system) => {
+  every((drill, base) => {
     if (!isRailFirst(drill)) return;
+    const system = atEp(base, drill.shot.english);
     const orientation = orientationById(drill.orientation);
     const origin = drill.balls.cue;
     const { arrival } = drill.numbers;
@@ -228,6 +231,42 @@ test("random layouts are verified by the engine before they are shown", () => {
   assert.equal(spare.systemId, "plus-system");
 });
 
+test("the panel says what each level of english is worth, only for systems on the table", () => {
+  const ctx = makeContext();
+  const html = clean(table3d.render(ctx, "tuzul-goc"), "Tüzül ¼ bàn");
+  const [drill] = drillsOf(boso, "tuzul-goc");
+  const ep = Math.abs(drill.shot.english);
+  assert.match(html, new RegExp(`${ep} EP, tính ${ep * 5}<`));
+  assert.match(html, /<option value="tuzul-ngan"/);
+  for (const system of boso.systems.filter((s) => !isPlayable(s)))
+    assert.ok(!html.includes(`value="${system.id}"`), system.id);
+  // Địa chỉ của bộ chỉ tính số không làm hỏng trang.
+  clean(table3d.render(makeContext(), "tuzul-hai-lan"), "bộ không có bàn");
+});
+
+test("hand placing keeps to the english levels the table can follow", () => {
+  const ctx = makeContext();
+  table3d.render(ctx, "tu-dat");
+  ctx.state.ban.place.ep = 4;
+  ctx.state.ban.place.moved = true;
+  ctx.state.ban.systemId = "tuzul-ngan";
+  ctx.state.ban.placed = { ok: false, reason: null, numbers: null };
+  const html = clean(table3d.render(ctx, "tu-dat"), "tự đặt bi");
+  assert.equal(ctx.state.ban.place.ep, 1);
+  assert.match(html, /<option value="1" selected>/);
+  assert.doesNotMatch(html, /<option value="2">2 EP/);
+  // Thêm một mức ép phê thì điểm đánh tăng đúng phần giá trị của mức đó.
+  const [drill] = drillsOf(boso, "tuzul-goc").filter(isRailFirst);
+  const aimAtLevel = (ep) =>
+    placeDrill({
+      system: byId("tuzul-goc"),
+      balls: drill.balls,
+      arrival: drill.numbers.arrival,
+      ep,
+    }).numbers.aim;
+  assert.ok(aimAtLevel(2) - aimAtLevel(1) > 2);
+});
+
 test("placing the balls by hand gives numbers, a shot, or a reason", () => {
   every((drill, system) => {
     const placed = placeDrill({
@@ -240,8 +279,8 @@ test("placing the balls by hand gives numbers, a shot, or a reason", () => {
     assert.ok(placed.ok, drill.id);
     const { start, aim, arrival } = placed.numbers;
     assert.equal(arrival, drill.numbers.arrival);
-    const sum = system.decimals ? start + aim : start - aim;
-    assert.ok(Math.abs(sum - arrival) < 0.02, drill.id);
+    const own = atEp(system, drill.shot.english);
+    assert.ok(Math.abs(predict(own, start, aim) - arrival) < 0.02, drill.id);
   });
   const stuck = placeDrill({
     system: byId("bo-50"),

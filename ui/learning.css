@@ -140,6 +140,10 @@ main p a:not(.button) {
   font: 700 9px/1 var(--font);
   text-anchor: middle;
 }
+.tv-moc.is-long text {
+  font-size: 6.6px;
+  translate: 0 -0.7px;
+}
 .tv-bi circle:last-child {
   fill: #fff8e7;
   stroke: #0006;
@@ -217,6 +221,25 @@ main p a:not(.button) {
 .eq-so small {
   color: var(--muted);
 }
+/* Giá trị ép phê và hệ số: có trong phép tính nhưng không đọc trên băng. */
+.eq-so.is-fixed b {
+  color: var(--muted);
+}
+.equation.is-long {
+  gap: 8px;
+}
+.equation.is-long i {
+  font-size: 24px;
+  line-height: 34px;
+}
+.equation.is-long .eq-so b {
+  font-size: 31px;
+}
+.equation.is-long small {
+  max-width: 6em;
+  text-align: center;
+  line-height: 1.25;
+}
 
 /* Máy tính */
 .calc-layout {
@@ -259,6 +282,9 @@ main p a:not(.button) {
   border-radius: 8px;
   background: var(--panel);
   color: var(--ink);
+}
+.detail-head + .calc-note {
+  margin-top: 16px;
 }
 .calc-note.is-warning {
   background: #38211f;
@@ -1053,11 +1079,17 @@ figcaption a {
   .tv-moc text {
     font-size: 12px;
   }
+  .tv-moc.is-long text {
+    font-size: 9px;
+  }
   .equation {
     gap: 10px;
   }
   .eq-so b {
     font-size: 32px;
+  }
+  .equation.is-long small {
+    max-width: 4.6em;
   }
   .lesson-path a {
     grid-template-columns: 28px minmax(0, 1fr);
@@ -1181,5 +1213,18 @@ figcaption a {
   }
   .practice-head .calc-note {
     grid-column: 1 / -1;
+  }
+}
+/* Màn hình rất hẹp: phép tính bốn số vẫn nằm trên một hàng. */
+@media (max-width: 360px) {
+  .equation.is-long {
+    gap: 5px;
+  }
+  .equation.is-long i {
+    font-size: 19px;
+  }
+  .equation.is-long .eq-so b {
+    font-size: 24px;
+    line-height: 34px;
   }
 }

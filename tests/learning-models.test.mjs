@@ -9,6 +9,7 @@ import {
   createAttempt,
   dailyPlan,
   dueReviews,
+  knownReviews,
   ladderStats,
   localDay,
   scheduleReview,
@@ -146,6 +147,13 @@ test("wrong answers come back after 1, 3, 7 and 14 days, then retire", () => {
     ).map((item) => item.itemId),
     ["a", "b"],
   );
+  // Thế đã rút khỏi kho thì bỏ khỏi lịch ôn.
+  const waiting = [
+    { itemId: "the-01", box: 0, dueDay: "2026-12-09" },
+    { itemId: "the-39", box: 1, dueDay: "2026-12-09" },
+  ];
+  assert.deepEqual(knownReviews(waiting, quiz.items), [waiting[0]]);
+  assert.deepEqual(knownReviews(undefined, quiz.items), []);
 });
 
 test("daily plan gives at most three items, each with a reason from the data", () => {
@@ -430,7 +438,7 @@ test("a coach label replaces the app answer and drives the agreement rate", () =
   assert.equal(quizAnswer(second, labels).byCoach, true);
   assert.deepEqual(coachAgreement(quiz.items, labels), {
     labeled: 2,
-    total: 50,
+    total: quiz.items.length,
     same: 1,
     rate: 0.5,
   });

@@ -139,6 +139,58 @@ function apply(total, op, value) {
   if (op === "×") return total * value;
   return total / value;
 }
+/**
+ * Công thức có giá trị ép phê (`spinValue` cho mỗi EP) thì mỗi mức ép phê là một
+ * phép tính khác. Trả bộ số với giá trị đó đã điền sẵn; bộ khác giữ nguyên.
+ */
+const byEp = new WeakMap();
+export function atEp(system, ep) {
+  if (!system?.spinValue) return system;
+  const [low, high] = system.conditions.ep;
+  const level = clamp(Math.abs(ep), low, high);
+  if (!byEp.has(system)) byEp.set(system, new Map());
+  const known = byEp.get(system);
+  if (!known.has(level))
+    known.set(level, {
+      ...system,
+      level,
+      formulaTemplate: system.formulaTemplate.map((token) =>
+        token.roleId === "spin"
+          ? { ...token, value: level * system.spinValue }
+          : token,
+      ),
+    });
+  return known.get(level);
+}
+const span = ([low, high]) =>
+  Array.from({ length: high - low + 1 }, (_, i) => low + i);
+/** Các mức ép phê người học được chọn khi tính số bằng bộ này. */
+export function epChoices(system) {
+  const own = system.conditions?.ep;
+  return span(system.spinValue || own?.[1] === 0 ? own : [1, 4]);
+}
+/** Các mức ép phê dùng để bày thế bi, nơi mô phỏng chạy khớp công thức. */
+export const tableLevels = (system) => span(system.tableEp || [2, 2]);
+/** Mức ép phê chọn được khi tự đặt bi trên Bàn 3D. */
+export const placeLevels = (system) =>
+  system.tableEp ? tableLevels(system) : epChoices(system);
+/**
+ * Bộ có thang số nhưng engine chạy lệch công thức thì chỉ dùng để tính, không
+ * đưa lên bàn mô phỏng, luyện mắt hay phần gợi ý bộ số.
+ */
+export const isPlayable = (system) =>
+  Boolean(system?.scales) && system.simulated !== false;
+
+/** "18 + 10 − 20 = 8" theo đúng thứ tự trong công thức của bộ số. */
+export const formulaText = (system, numbers) =>
+  system.formulaTemplate
+    .map((token) =>
+      token.kind === "operator"
+        ? token.op
+        : String(token.value ?? numbers[token.roleId]).replace(".", ","),
+    )
+    .join(" ");
+
 /** Merge boso systems into SYSTEMS without overwriting existing ids. */
 export function mergeBosoSystems(existing, bosoSystems) {
   const known = new Set((existing || []).map((system) => system.id));
@@ -260,6 +312,16 @@ function validateScales(system) {
     !["left", "right"].includes(conditions.runningSide)
   )
     errors.push("Bên ép phê không hợp lệ");
+  const spin = system.formulaTemplate?.some((t) => t?.roleId === "spin");
+  if (Boolean(spin) !== Boolean(system.spinValue))
+    errors.push("Công thức và giá trị ép phê không khớp nhau");
+  if (system.spinValue && !(conditions?.ep?.[0] > 0))
+    errors.push("Bộ có giá trị ép phê phải ghi khoảng ép phê");
+  const levels = system.tableEp;
+  if (levels && !(levels[0] >= 1 && levels[1] >= levels[0]))
+    errors.push("Mức ép phê trên bàn mô phỏng không hợp lệ");
+  if (system.simulated === false && system.examples?.length)
+    errors.push("Bộ chưa mô phỏng được thì không có thế mẫu");
   for (const table of system.corrections || []) {
     const points = table?.points || [];
     if (

@@ -1,5 +1,9 @@
 /** Trang Bộ số: bộ có nguồn đứng trước, bộ chưa kiểm chứng tách riêng. */
-import { formatRailValue, evaluateFormulaTemplate } from "../boso-model.mjs";
+import {
+  evaluateFormulaTemplate,
+  formatRailValue,
+  isPlayable,
+} from "../boso-model.mjs";
 import { contentStatus } from "../content-model.mjs";
 import { caromResult, interpolateShot } from "../replay-model.mjs";
 import { runShot } from "../../physics/route.mjs";
@@ -110,8 +114,9 @@ function detailHtml(ctx, system) {
   const status = contentStatus(system, state.contentReviews);
   return `<div class="detail-head"><div><h2>${ctx.escape(system.name)}</h2><p class="detail-subtitle">${ctx.escape(system.description || system.notes || "")}</p>${badgeHtml(ctx, system)}</div><button type="button" data-bookmark="${system.id}" class="bookmark" aria-pressed="${saved}">${saved ? "★ Đã lưu" : "☆ Lưu"}</button></div>
 ${status === "draft" ? '<p class="calc-note is-warning">Chưa tìm được tài liệu xác nhận bộ này. Chỉ nên đọc để tham khảo, đừng dùng để ngắm ngoài bàn.</p>' : ""}
+${system.scales && !isPlayable(system) ? '<p class="calc-note">Bộ này chỉ dùng để tính số. Bàn mô phỏng của app chưa chạy đúng đường này nên không có thế mẫu và bài tập trên Bàn 3D.</p>' : ""}
 ${system.rule ? `<p class="formula">${ctx.escape(system.rule)}</p>` : ""}
-${system.scales ? `<div class="actions"><a class="button" href="#ban/${system.id}">Luyện trên Bàn 3D</a><button type="button" class="button ghost" data-open-calc="${system.id}">Mở máy tính</button>${state.content.courses.some((c) => c.systemId === system.id) ? '<a class="button ghost" href="#course">Học theo giáo trình</a>' : ""}</div>` : draftFormula(ctx, system)}
+${system.scales ? `<div class="actions">${isPlayable(system) ? `<a class="button" href="#ban/${system.id}">Luyện trên Bàn 3D</a>` : ""}<button type="button" class="button${isPlayable(system) ? " ghost" : ""}" data-open-calc="${system.id}">Mở máy tính</button>${state.content.courses.some((c) => c.systemId === system.id) ? '<a class="button ghost" href="#course">Học theo giáo trình</a>' : ""}</div>` : draftFormula(ctx, system)}
 ${system.conditions?.notes ? `<h3>Khi nào dùng</h3><ul>${system.conditions.notes.map((n) => `<li>${ctx.escape(n)}</li>`).join("")}</ul>` : ""}
 <div class="lesson-grid">${part("Đọc hệ thống", lesson.theory)}${part("Trước khi vào cơ", lesson.setup)}${part("Thực hiện", lesson.execution)}${part("Lực", system.force)}${part("Sai số thường gặp", lesson.errors)}${part("Bài tập", lesson.drill)}</div>
 ${system.examples?.length ? `<h3>Thế bi mẫu</h3>${legendHtml()}${examplesHtml(ctx, system)}` : ""}

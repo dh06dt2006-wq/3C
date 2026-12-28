@@ -1,7 +1,9 @@
 /** Máy tính bộ số: kéo bi, chọn điểm trúng, xem điểm đầu và điểm đánh. */
+import { atEp, epChoices, isPlayable } from "../boso-model.mjs";
 import {
   ORIENTATIONS,
   orientationById,
+  predict,
   scaleLabels,
   scaleRange,
   solveSystem,
@@ -45,14 +47,58 @@ const DEFAULTS = {
     },
     arrival: 6.5,
   },
+  "tuzul-ngan": {
+    balls: {
+      cue: { x: 19.3, y: 24 },
+      one: { x: 25.8, y: 41 },
+      two: { x: 12, y: 72 },
+    },
+    arrival: 5,
+    ep: 1,
+  },
+  "tuzul-goc": {
+    balls: {
+      cue: { x: 82.8, y: 78.5 },
+      one: { x: 90.8, y: 49.4 },
+      two: { x: 92, y: 72 },
+    },
+    arrival: 5,
+  },
+  "tuzul-khong-ep": {
+    balls: {
+      cue: { x: 22, y: 22 },
+      one: { x: 34, y: 38 },
+      two: { x: 12, y: 70 },
+    },
+    arrival: 10,
+    ep: 0,
+  },
+  "tuzul-khong-ep-goc": {
+    balls: {
+      cue: { x: 82.8, y: 84 },
+      one: { x: 82, y: 46 },
+      two: { x: 90, y: 74 },
+    },
+    arrival: 4,
+    ep: 0,
+  },
+  "tuzul-hai-lan": {
+    balls: {
+      cue: { x: 24, y: 76 },
+      one: { x: 34, y: 38 },
+      two: { x: 12, y: 90 },
+    },
+    arrival: 7,
+    ep: 3,
+  },
 };
 export function calcState(systemId = "bo-50") {
   return {
     systemId,
-    ...structuredClone(DEFAULTS[systemId] || DEFAULTS["bo-50"]),
     orientation: "auto",
     mode: "rail",
     ep: 2,
+    ...structuredClone(DEFAULTS[systemId] || DEFAULTS["bo-50"]),
     useCorrection: false,
     tableName: "",
     simulated: null,
@@ -66,7 +112,7 @@ const systemOf = (ctx) =>
 
 function solve(ctx) {
   const { calc, tableOffsets } = ctx.state;
-  const system = systemOf(ctx);
+  const system = atEp(systemOf(ctx), calc.ep);
   const table = tableOffsets.find((item) => item.name === calc.tableName);
   const offset = table?.systemId === system.id ? tableOffset(table) || 0 : 0;
   const orientation =
@@ -80,7 +126,7 @@ function solve(ctx) {
     useCorrection: calc.useCorrection,
     tableOffset: offset,
   };
-  if (calc.mode === "rail")
+  if (calc.mode === "rail" || !isPlayable(system))
     return {
       system,
       orientation,
@@ -164,6 +210,9 @@ function answerHtml(ctx, solved) {
   const d = system.decimals;
   const adjusted = result.correction || offset;
   const numbers = shownNumbers(system, result, adjusted);
+  // Điểm đánh tăng thì điểm trúng giảm ở bộ trừ, và ngược lại ở bộ cộng.
+  const lowers =
+    predict(system, result.start, 1) < predict(system, result.start, 0);
   const steps = [];
   if (result.correction)
     steps.push(
@@ -171,12 +220,14 @@ function answerHtml(ctx, solved) {
     );
   if (offset)
     steps.push(
-      `Bàn này chạy ${offset > 0 ? "dài" : "ngắn"} ${vi(Math.abs(offset), 1)}: ${offset > 0 ? "tăng" : "giảm"} điểm đánh tương ứng`,
+      `Bàn này chạy ${offset > 0 ? "dài" : "ngắn"} ${vi(Math.abs(offset), 1)}: ${offset > 0 === lowers ? "tăng" : "giảm"} điểm đánh tương ứng`,
     );
   const shot = shotOf(solved, calc);
   const facts = [
-    `Ép phê ${sideName(shot.english)} ${Math.abs(shot.english)} EP`,
-    `Lực khoảng ${shot.force}/100`,
+    shot.english
+      ? `Ép phê ${sideName(shot.english)} ${Math.abs(shot.english)} EP`
+      : "Không ép phê, đầu cơ hơi trên tâm",
+    isPlayable(system) ? `Lực khoảng ${shot.force}/100` : system.force,
     ball
       ? `Chạm bi vàng ${contactDescription(shot.cutAngle)}`
       : "Đánh thẳng vào băng",
@@ -197,10 +248,11 @@ ${
 function tableHtml(ctx, solved) {
   const { calc } = ctx.state;
   const { system, orientation, result } = solved;
+  const ballMode = calc.mode === "ball" && isPlayable(system);
   return tableSvg({
     id: "calcTable",
-    balls: calc.mode === "rail" ? { cue: calc.balls.cue } : calc.balls,
-    draggable: calc.mode === "rail" ? ["cue"] : ["cue", "one", "two"],
+    balls: ballMode ? calc.balls : { cue: calc.balls.cue },
+    draggable: ballMode ? ["cue", "one", "two"] : ["cue"],
     labels: scaleLabels(system, orientation),
     marks: result.ok
       ? numberMarks(
@@ -234,15 +286,18 @@ ${
 
 export function render(ctx) {
   const { calc } = ctx.state;
-  const system = systemOf(ctx);
-  if (!system) return '<p class="empty-note">Chưa tải được dữ liệu bộ số.</p>';
+  if (!systemOf(ctx))
+    return '<p class="empty-note">Chưa tải được dữ liệu bộ số.</p>';
   const solved = solve(ctx);
+  const { system } = solved;
+  const playable = isPlayable(system);
+  const levels = epChoices(system);
   const [low, high] = scaleRange(system.scales.arrival);
   const correction = system.corrections?.[0];
   const own = ctx.state.tableOffsets.filter((t) => t.systemId === system.id);
   return `<section class="page-head"><h1>Kéo bi, đọc số</h1><p>Đặt bi chủ như ngoài bàn, chọn nơi cần chạm trên băng thứ ba. App tính điểm đánh và vẽ đường ngắm.</p></section>
 <section class="calc-layout"><div class="calc-stage">${tableHtml(ctx, solved)}${legendHtml()}<div class="calc-answer" aria-live="polite">${answerHtml(ctx, solved)}</div>
-<div class="actions"><button type="button" class="button" id="calcSimulate"${solved.result.ok ? "" : " disabled"}>Chạy thử mô phỏng</button><button type="button" class="button ghost" id="calcPractice"${solved.result.ok ? "" : " disabled"}>Mở ở Đánh tự do</button></div></div>
+${playable ? `<div class="actions"><button type="button" class="button" id="calcSimulate"${solved.result.ok ? "" : " disabled"}>Chạy thử mô phỏng</button><button type="button" class="button ghost" id="calcPractice"${solved.result.ok ? "" : " disabled"}>Mở ở Đánh tự do</button></div>` : '<p class="calc-note">Số tính theo sách. Bàn mô phỏng của app chưa chạy đúng đường này nên chưa xem thử được, hãy kiểm bằng cú mốc trên bàn thật.</p>'}</div>
 <aside class="calc-controls card"><label>Bộ số<select id="calcSystem">${usableSystems(
     ctx,
   )
@@ -251,11 +306,11 @@ export function render(ctx) {
         `<option value="${s.id}"${s.id === system.id ? " selected" : ""}>${ctx.escape(s.name)}</option>`,
     )
     .join("")}</select></label>${badgeHtml(ctx, system)}
-<fieldset><legend>Cú đánh</legend><label class="choice"><input type="radio" name="calcMode" value="rail"${calc.mode === "rail" ? " checked" : ""}/> Đánh băng trước</label><label class="choice"><input type="radio" name="calcMode" value="ball"${calc.mode === "ball" ? " checked" : ""}/> Chạm bi vàng trước</label></fieldset>
+${playable ? `<fieldset><legend>Cú đánh</legend><label class="choice"><input type="radio" name="calcMode" value="rail"${calc.mode === "rail" ? " checked" : ""}/> Đánh băng trước</label><label class="choice"><input type="radio" name="calcMode" value="ball"${calc.mode === "ball" ? " checked" : ""}/> Chạm bi vàng trước</label></fieldset>` : '<p class="hint">Chạm bi trước thì kéo bi chủ tới đúng chỗ nó đứng lúc chạm bi đó, rồi đọc số.</p>'}
 <label>Điểm trúng <output id="calcArrivalValue">${vi(calc.arrival, system.decimals)}</output><input id="calcArrival" type="range" min="${low}" max="${high}" step="${system.decimals ? 0.5 : 1}" value="${calc.arrival}"/></label>
 <label>Hướng đánh<select id="calcOrientation"><option value="auto">Tự chọn theo vị trí bi chủ</option>${ORIENTATIONS.map((o) => `<option value="${o.id}"${calc.orientation === o.id ? " selected" : ""}>${routeName(system, o)}</option>`).join("")}</select></label>
 <p class="hint" id="calcRoute">Đang tính: ${routeName(system, solved.orientation)}</p>
-<label>Ép phê<select id="calcEp">${[1, 2, 3, 4].map((ep) => `<option value="${ep}"${calc.ep === ep ? " selected" : ""}>${ep} EP</option>`).join("")}</select></label>
+${levels.length > 1 ? `<label>Ép phê<select id="calcEp">${levels.map((ep) => `<option value="${ep}"${calc.ep === ep ? " selected" : ""}>${ep} EP${system.spinValue ? `, tính ${ep * system.spinValue}` : ""}</option>`).join("")}</select></label>` : ""}
 ${correction ? `<label class="choice"><input type="checkbox" id="calcCorrection"${calc.useCorrection ? " checked" : ""}/> ${ctx.escape(correction.label)}</label><p class="hint">Theo <a href="${ctx.escape(system.sources[correction.source].url)}" target="_blank" rel="noreferrer">${ctx.escape(system.sources[correction.source].title)}</a>. ${ctx.escape(correction.note || "")}</p>` : ""}
 ${own.length ? `<label>Bù theo bàn<select id="calcTableName"><option value="">Không bù</option>${own.map((t) => `<option value="${ctx.escape(t.name)}"${t.name === calc.tableName ? " selected" : ""}>${ctx.escape(t.name)}</option>`).join("")}</select></label>` : ""}
 </aside></section>${offsetHtml(ctx, solved)}
@@ -289,8 +344,9 @@ export function bind(ctx) {
     root.querySelector(".calc-answer").innerHTML = answerHtml(ctx, solved);
     root.querySelector("#calcRoute").textContent =
       `Đang tính: ${routeName(solved.system, solved.orientation)}`;
-    for (const id of ["#calcSimulate", "#calcPractice"])
-      root.querySelector(id).disabled = !solved.result.ok;
+    // Bộ chỉ tính số không có hai nút này.
+    for (const button of root.querySelectorAll("#calcSimulate, #calcPractice"))
+      button.disabled = !solved.result.ok;
   };
   let frame = 0;
   bindTable(
@@ -360,8 +416,7 @@ export function bind(ctx) {
     const system = systemOf(ctx);
     const start = Number(data.start),
       aim = Number(data.aim);
-    const expected =
-      system.formulaTemplate[1].op === "+" ? start + aim : start - aim;
+    const expected = predict(atEp(system, calc.ep), start, aim);
     ctx.state.tableOffsets = addReferenceShot(ctx.state.tableOffsets, {
       name: data.name.trim(),
       systemId: system.id,

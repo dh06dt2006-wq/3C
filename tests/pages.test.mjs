@@ -14,10 +14,10 @@ import * as manage from "../ui/pages/manage.mjs";
 import * as progress from "../ui/pages/progress.mjs";
 import * as quizPage from "../ui/pages/quiz.mjs";
 import * as technique from "../ui/pages/technique.mjs";
-import { shownNumbers, videosFor } from "../ui/pages/shared.mjs";
+import { equationHtml, shownNumbers, videosFor } from "../ui/pages/shared.mjs";
 import { cuePath } from "../ui/table-view.mjs";
 import { runShot } from "../physics/route.mjs";
-import { validateBosoSystem } from "../ui/boso-model.mjs";
+import { isPlayable, validateBosoSystem } from "../ui/boso-model.mjs";
 import { approveContent } from "../ui/content-model.mjs";
 import { solveSystem } from "../ui/boso-solver.mjs";
 import { emptyProfile } from "../ui/profile-model.mjs";
@@ -118,7 +118,15 @@ test("every system opens in the systems page, drafts carry a warning", () => {
   const { known, drafts } = learn.groupSystems(ctx);
   assert.deepEqual(
     known.map((s) => s.id),
-    ["bo-50", "plus-system"],
+    [
+      "bo-50",
+      "plus-system",
+      "tuzul-ngan",
+      "tuzul-goc",
+      "tuzul-khong-ep",
+      "tuzul-khong-ep-goc",
+      "tuzul-hai-lan",
+    ],
   );
   for (const system of ctx.systems()) {
     ctx.state.selectedSystemId = system.id;
@@ -177,8 +185,8 @@ test("calculator shows the three numbers and explains an unsolvable position", (
   assert.match(failed, /id="calcSimulate" disabled/);
 });
 
-test("calculator solves the default ball-first position of both systems", () => {
-  for (const id of ["bo-50", "plus-system"]) {
+test("calculator solves the default ball-first position of every table system", () => {
+  for (const { id } of boso.systems.filter(isPlayable)) {
     const ctx = makeContext({ calc: calculator.calcState(id) });
     ctx.state.calc.mode = "ball";
     const html = clean(calculator.render(ctx), id);
@@ -189,7 +197,7 @@ test("calculator solves the default ball-first position of both systems", () => 
 
 test("trying a calculated rail-first shot is never blocked by a parked ball", () => {
   let checked = 0;
-  for (const id of ["bo-50", "plus-system"]) {
+  for (const { id } of boso.systems.filter(isPlayable)) {
     const ctx = makeContext({ calc: calculator.calcState(id) });
     const { calc } = ctx.state;
     const start = { ...calc.balls.cue };
@@ -212,7 +220,7 @@ test("trying a calculated rail-first shot is never blocked by a parked ball", ()
       checked++;
     }
   }
-  assert.equal(checked, 10);
+  assert.equal(checked, 20);
 });
 
 test("the equation on screen always adds up after rounding", () => {
@@ -228,6 +236,79 @@ test("the equation on screen always adds up after rounding", () => {
   // Có bù sai số thì phép tính không còn tròn, giữ số thật.
   const corrected = { start: 70.2, aim: 25.2, arrival: 50 };
   assert.deepEqual(shownNumbers(boso.systems[0], corrected, -5), corrected);
+});
+
+test("equations show every term of the formula, spoken in the same order", () => {
+  const by = (id) => boso.systems.find((s) => s.id === id);
+  const spoken = (id, numbers, ep) =>
+    clean(equationHtml(by(id), numbers, ep), id).match(
+      /aria-label="([^"]+)"/,
+    )[1];
+  assert.equal(
+    spoken("bo-50", { start: 50, aim: 30, arrival: 20 }, 2),
+    "50 − 30 bằng 20",
+  );
+  assert.equal(
+    spoken("tuzul-ngan", { start: 18, aim: 18, arrival: 5 }, -1),
+    "18 + 5 − 18 bằng 5",
+  );
+  assert.equal(
+    spoken("tuzul-khong-ep", { start: 40, aim: 25, arrival: 10 }),
+    "40 − 25 bằng 10 × 1,5",
+  );
+  assert.match(
+    equationHtml(by("tuzul-hai-lan"), { start: 12, aim: 11, arrival: 7 }, 3),
+    /is-fixed"><b>30<\/b><small>Ép phê 3 EP/,
+  );
+});
+
+test("a system the engine cannot follow is offered for numbers only", () => {
+  for (const system of boso.systems.filter((s) => s.simulated === false)) {
+    const { id } = system;
+    const ctx = makeContext({ calc: calculator.calcState(id) });
+    // Chuyển từ bộ khác sang khi đang ở kiểu chạm bi trước cũng không hỏng.
+    ctx.state.calc.mode = "ball";
+    const html = clean(calculator.render(ctx), id);
+    assert.doesNotMatch(html, /Chưa tính được/, id);
+    assert.doesNotMatch(html, /calcSimulate|calcPractice|calcMode/, id);
+    assert.match(html, /Số tính theo sách/, id);
+    ctx.state.selectedSystemId = id;
+    const page = clean(learn.render(ctx), id);
+    assert.match(page, /chỉ dùng để tính số/, id);
+    assert.doesNotMatch(page, new RegExp(`#ban/${id}"`), id);
+    ctx.state.quiz = {
+      items: quizItems.slice(0, 1),
+      index: 0,
+      replies: [],
+      shown: false,
+    };
+    assert.ok(!quizPage.render(ctx).includes(`value="${id}"`), id);
+    assert.ok(!manage.render(ctx, "dap-an").includes(`value="${id}"`), id);
+  }
+  // Bộ không ép phê thì không hỏi ép phê; bộ Tüzül hiện giá trị từng mức.
+  const levels = (id) =>
+    calculator.render(makeContext({ calc: calculator.calcState(id) }));
+  assert.doesNotMatch(levels("tuzul-khong-ep"), /id="calcEp"/);
+  assert.match(levels("tuzul-khong-ep"), /Không ép phê/);
+  assert.match(levels("tuzul-hai-lan"), /3 EP, tính 30/);
+  assert.match(levels("tuzul-goc"), /1 EP, tính 5/);
+  assert.match(levels("bo-50"), />4 EP</);
+});
+
+test("table offset tells the right way to move the aim", () => {
+  const shot = { start: 3, aim: 3, expected: 6, actual: 7 };
+  const shots = Array.from({ length: 5 }, () => shot);
+  const note = (id) => {
+    const ctx = makeContext({
+      calc: { ...calculator.calcState(id), tableName: "Bàn 3" },
+      tableOffsets: [{ name: "Bàn 3", systemId: id, shots }],
+    });
+    return calculator.render(ctx).match(/chạy dài 1: (\S+) điểm đánh/)[1];
+  };
+  // Bàn chạy dài: bộ trừ phải đánh số lớn hơn, bộ cộng phải đánh số nhỏ hơn.
+  assert.equal(note("bo-50"), "tăng");
+  assert.equal(note("tuzul-goc"), "tăng");
+  assert.equal(note("plus-system"), "giảm");
 });
 
 test("reference shots group by table and system", () => {
@@ -280,7 +361,8 @@ test("a quiz round has ten different layouts and mixes the answers", () => {
     const drawn = quizPage.drawQuiz(quizItems, quizPage.ROUND, random);
     assert.equal(drawn.length, 10);
     assert.equal(new Set(drawn.map((i) => i.id)).size, 10);
-    assert.equal(new Set(drawn.map((i) => i.answer.systemId)).size, 3);
+    // Bốn bộ trên bàn và "không bộ nào" đều có mặt trong mỗi lượt.
+    assert.equal(new Set(drawn.map((i) => i.answer.systemId)).size, 5);
   }
   assert.equal(quizPage.drawQuiz(quizItems.slice(0, 4)).length, 4);
 });

@@ -3,10 +3,12 @@
  * thứ tự băng, đúng số, ghi điểm, không đá bi và chịu được sai lệch nhỏ.
  * Dùng cho script dựng thế mẫu và cho thế ngẫu nhiên trên Bàn 3D.
  */
+import { atEp, tableLevels } from "../ui/boso-model.mjs";
 import {
   ORIENTATIONS,
   flipPoint,
   positionOf,
+  predict,
   railPointAt,
   scaleRange,
   solveSystem,
@@ -56,8 +58,7 @@ export function verify(system, balls, shot, orientation) {
   const unit = system.decimals ? 0.5 : 1;
   const start = Math.round(measured.start / unit) * unit,
     aim = Math.round(measured.aim / unit) * unit;
-  const plus = system.formulaTemplate[1].op === "+";
-  const arrival = plus ? start + aim : start - aim;
+  const arrival = predict(atEp(system, route.ep), start, aim);
   const { aim: aimLimit, fit } = system.tolerance;
   if (
     Math.abs(measured.start - start) > aimLimit ||
@@ -95,6 +96,18 @@ function choices(system) {
     };
   if (system.id === "plus-system")
     return { starts: [3, 4, 5], aims: [2, 3, 4], arrivals: [5, 6, 7] };
+  if (system.id === "tuzul-ngan")
+    return {
+      starts: [10, 12, 15, 18, 20, 23, 24],
+      aims: [8, 10, 12, 15, 18, 20, 22, 25],
+      arrivals: [3, 5, 8, 10, 12],
+    };
+  if (system.id === "tuzul-goc")
+    return {
+      starts: [8, 10, 12, 15, 18, 20],
+      aims: [8, 10, 12, 15, 18, 20, 25],
+      arrivals: [2, 3, 5, 8, 10],
+    };
   const spread = (segments) => {
     const [low, high] = scaleRange(segments);
     return [0.3, 0.45, 0.6, 0.75].map((t) =>
@@ -107,6 +120,14 @@ function choices(system) {
     arrivals: spread(system.scales.arrival),
   };
 }
+/** Vùng đặt bi vàng, và chỗ bi chủ so với bi vàng, cho cú chạm bi trước. */
+const BALL_FIRST = {
+  "bo-50": { x: [10, 40], y: [35, 78], back: [2, -14], down: [10, 40] },
+  "tuzul-ngan": { x: [15, 50], y: [12, 60], back: [-4, -22], down: [-25, 25] },
+  "tuzul-goc": { x: [76, 95], y: [25, 70], back: [9, -9], down: [14, 42] },
+};
+const ELSEWHERE = { x: [40, 80], y: [35, 80], back: [2, -14], down: [10, 40] };
+
 /** Lật thế bi sang hướng khác; lật một trục thì đổi bên ép phê và góc cắt. */
 export function mirror(item, orientation) {
   const odd = orientation.flipX !== orientation.flipY;
@@ -130,8 +151,14 @@ export function mirror(item, orientation) {
 export function layoutMaker(random) {
   const between = (a, b) => a + (b - a) * random();
   const pick = (list) => list[Math.floor(random() * list.length)];
+  const pickEp = (system) => {
+    const list = tableLevels(system);
+    return list.length > 1 ? pick(list) : list[0];
+  };
 
-  function railFirst(system, orientation) {
+  function railFirst(base, orientation) {
+    const ep = pickEp(base);
+    const system = atEp(base, ep);
     const { starts, aims } = choices(system);
     const start = pick(starts);
     const aim = pick(aims);
@@ -142,15 +169,14 @@ export function layoutMaker(random) {
     const t = between(0.15, 0.6);
     const cue = tidy({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
     if (!inside(cue)) return null;
-    const plus = system.formulaTemplate[1].op === "+";
-    const arrival = plus ? start + aim : start - aim;
+    const arrival = predict(system, start, aim);
     const solved = solveSystem({ system, origin: cue, arrival });
     if (!solved.ok) return null;
     const shot = {
       targetBall: "one",
       cutAngle: 0,
       force: system.conditions.force + 5,
-      english: solved.spinSide * 2,
+      english: solved.spinSide * ep,
       vertical: 0,
       delivery: "Vừa",
       aimPoint: { x: r1(solved.aimPoint.x), y: r1(solved.aimPoint.y) },
@@ -175,17 +201,14 @@ export function layoutMaker(random) {
     return null;
   }
   function ballFirst(system, orientation) {
-    const bo50 = system.id === "bo-50";
-    const one = tidy(
-      bo50
-        ? { x: between(10, 40), y: between(35, 78) }
-        : { x: between(40, 80), y: between(35, 80) },
-    );
+    const { x, y, back, down } = BALL_FIRST[system.id] || ELSEWHERE;
+    const one = tidy({ x: between(...x), y: between(...y) });
     const cue = tidy({
-      x: one.x - between(-2, 14),
-      y: one.y + between(10, 40),
+      x: one.x + between(...back),
+      y: one.y + between(...down),
     });
     if (!inside(cue) || cm(cue, one) < 12) return null;
+    const ep = pickEp(system);
     const arrival = pick(choices(system).arrivals);
     const solved = solveBallFirst({
       system,
@@ -193,7 +216,7 @@ export function layoutMaker(random) {
       arrival,
       orientation: ORIENTATIONS[0],
       force: 75,
-      ep: 2,
+      ep,
       spinSide: system.conditions.runningSide === "right" ? 1 : -1,
     });
     if (!solved.ok || solved.kiss) return null;

@@ -69,7 +69,7 @@ ${step(
       ? `<div class="tabs" role="group" aria-label="Chọn thế bi">${examples.map((_, i) => `<button type="button" data-example-tab="${i}" class="${i === state.example ? "active" : ""}" aria-pressed="${i === state.example}">Thế ${i + 1}</button>`).join("")}</div>`
       : ""
   }<div class="lesson-table">${exampleTable(system, example, { id: "lessonTable", reveal: state.reveal })}${legendHtml()}</div>
-${state.reveal ? `${equationHtml(system, example.numbers)}<p>${ctx.escape(example.notes)}</p>` : '<p class="hint">Tự đọc ba số trên bàn trước, rồi mới xem đáp án.</p>'}
+${state.reveal ? `${equationHtml(system, example.numbers, example.shot.english)}<p>${ctx.escape(example.notes)}</p>` : '<p class="hint">Tự đọc ba số trên bàn trước, rồi mới xem đáp án.</p>'}
 <div class="actions"><button type="button" class="button ghost" id="lessonReveal">${state.reveal ? "Ẩn đáp án" : "Xem đáp án"}</button><button type="button" class="button" id="lessonPlay">Chạy bi</button><button type="button" class="button ghost" id="lessonPractice">Đánh trên Bàn 3D</button></div><p id="lessonStatus" role="status"></p>`,
   "danh",
 )}

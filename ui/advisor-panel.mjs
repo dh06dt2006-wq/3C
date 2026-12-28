@@ -64,7 +64,7 @@ export function mountAdvisorPanel(
 
   function optionHtml(option, index) {
     const system = systems.find((s) => s.id === option.systemId);
-    return `<article class="advisor-option is-${option.verdict}"><h3>${VERDICTS[option.verdict]}${system ? `: ${escape(system.name)}` : ""}</h3>${system ? equationHtml(system, option.numbers) : ""}<ul>${option.reasons.map((r) => `<li>${escape(r)}</li>`).join("")}</ul>${option.kissRisk ? '<p class="is-wrong">Nguy cơ đá bi trước khi ghi điểm.</p>' : ""}<p class="hint">Ổn định ${option.robust}/4 lần thử lệch nhẹ · lực ${option.shot.force}/100</p><button type="button" class="button ghost" data-advice="${index}">Đặt cú này lên bàn</button></article>`;
+    return `<article class="advisor-option is-${option.verdict}"><h3>${VERDICTS[option.verdict]}${system ? `: ${escape(system.name)}` : ""}</h3>${system ? equationHtml(system, option.numbers, option.shot.english) : ""}<ul>${option.reasons.map((r) => `<li>${escape(r)}</li>`).join("")}</ul>${option.kissRisk ? '<p class="is-wrong">Nguy cơ đá bi trước khi ghi điểm.</p>' : ""}<p class="hint">Ổn định ${option.robust}/4 lần thử lệch nhẹ · lực ${option.shot.force}/100</p><button type="button" class="button ghost" data-advice="${index}">Đặt cú này lên bàn</button></article>`;
   }
   function draw() {
     const { result } = state;

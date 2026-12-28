@@ -2,6 +2,7 @@
  * Trang Bàn 3D: chọn bộ số và thế bi, chọn điểm đánh ngay trên bàn, đánh rồi
  * xem mình lệch bao nhiêu. Máy không có 3D thì dùng bàn 2D với cùng bài tập.
  */
+import { atEp, isPlayable, placeLevels } from "../boso-model.mjs";
 import {
   numberNear,
   orientationById,
@@ -87,7 +88,7 @@ export const tableState = (systemId = "bo-50") => ({
   },
 });
 const view = (ctx) => (ctx.state.ban ||= tableState());
-const systemsOf = (ctx) => ctx.state.content.systems.filter((s) => s.scales);
+const systemsOf = (ctx) => ctx.state.content.systems.filter(isPlayable);
 const systemOf = (ctx) =>
   systemsOf(ctx).find((s) => s.id === view(ctx).systemId) || null;
 const drillsHere = (ctx) => drillsOf(ctx.state.content, view(ctx).systemId);
@@ -196,6 +197,8 @@ function solvePlace(ctx) {
   const system = systemOf(ctx);
   const { place } = v;
   const [low, high] = scaleRange(system.scales.arrival);
+  const levels = placeLevels(system);
+  if (!levels.includes(place.ep)) place.ep = levels[0];
   place.arrival ??= Math.round((low + (high - low) * 0.35) / 5) * 5 || high / 2;
   v.placed = placeDrill({
     system,
@@ -302,14 +305,17 @@ const side = (english) =>
     ? `Ép phê ${english > 0 ? "phải" : "trái"} ${vi(Math.abs(english), 1)} EP`
     : "Không ép phê";
 const ballName = (id) => (id === "two" ? "đỏ" : "vàng");
-function factsHtml(shot) {
+function factsHtml(shot, system) {
   const first = shot.aimPoint
     ? "Đánh băng trước"
     : `Chạm bi ${ballName(shot.targetBall)} trước`;
   const height = shot.vertical
     ? `<li>${shot.vertical > 0 ? "Đầu bi" : "Đuôi bi"} ${vi(Math.abs(shot.vertical), 1)}</li>`
     : "";
-  return `<ul class="ban-facts"><li>${first}</li><li>${side(shot.english)}</li>${height}<li>Lực ${shot.force}/100</li></ul>`;
+  const worth = system?.spinValue
+    ? `, tính ${vi(Math.abs(shot.english) * system.spinValue)}`
+    : "";
+  return `<ul class="ban-facts"><li>${first}</li><li>${side(shot.english)}${worth}</li>${height}<li>Lực ${shot.force}/100</li></ul>`;
 }
 /** Các thế mẫu đã đánh đúng ít nhất một lần. */
 const solvedIds = (ctx) =>
@@ -366,7 +372,7 @@ function liveHtml(ctx) {
     ? ""
     : `<p class="hint">App chỉnh độ dày cho khớp: ${contactDescription(chosen.shot.cutAngle)}.</p>`;
   const { start, arrival } = chosen;
-  return `${v.help === "tinh" ? equationHtml(system, { start, aim: v.aim, arrival }) : ""}${thickness}`;
+  return `${v.help === "tinh" ? equationHtml(system, { start, aim: v.aim, arrival }, v.drill.shot.english) : ""}${thickness}`;
 }
 function resultHtml(ctx) {
   const v = view(ctx);
@@ -394,7 +400,7 @@ function resultHtml(ctx) {
       : `Bạn đánh vào ${n(v.aim)}, số chuẩn là ${n(numbers.aim)}.${landed} Đề cần ${n(numbers.arrival)}.`;
   }
   const kiss = result.kiss ? " Hai bi chạm nhau trên đường đi (đá bi)." : "";
-  return `<div class="ban-result ${result.correct ? "is-good" : "is-bad"}"><h2>${title}</h2><p>${detail}${kiss}</p>${system ? equationHtml(system, v.drill.numbers) : ""}</div>`;
+  return `<div class="ban-result ${result.correct ? "is-good" : "is-bad"}"><h2>${title}</h2><p>${detail}${kiss}</p>${system ? equationHtml(system, v.drill.numbers, v.drill.shot.english) : ""}</div>`;
 }
 function actionsHtml(ctx) {
   const v = view(ctx);
@@ -412,7 +418,7 @@ function drillHtml(ctx) {
     return `${pickerHtml(ctx)}<p class="empty-note" role="status">${v.mode === "ngau-nhien" ? "Đang bày thế bi…" : "Bộ số này chưa có thế mẫu. Thử Ngẫu nhiên hoặc Tự đặt bi."}</p>`;
   const { numbers, shot } = v.drill;
   const answer = system
-    ? equationHtml(system, numbers)
+    ? equationHtml(system, numbers, shot.english)
     : `<p>${shot.aimPoint ? "Bi chủ chạm băng trước." : contactDescription(shot.cutAngle)}</p>`;
   const control =
     v.phase === "xong"
@@ -420,7 +426,7 @@ function drillHtml(ctx) {
       : v.sample
         ? `<div class="ban-result" role="status"><h2>Cú mẫu</h2>${answer}</div>`
         : controlHtml(ctx);
-  const route = `${factsHtml(shot)}${system ? `<p class="hint">${routeName(system, orientationById(v.drill.orientation))}</p>` : ""}`;
+  const route = `${factsHtml(shot, system)}${system ? `<p class="hint">${routeName(system, orientationById(v.drill.orientation))}</p>` : ""}`;
   const task = system
     ? `Đưa bi chủ về <b class="tv-arrival">${vi(numbers.arrival, system.decimals)}</b> ở băng thứ ba. Đánh vào số mấy?`
     : "Chỉnh cú đánh để bi chủ đi đủ ba băng rồi ăn cả hai bi.";
@@ -434,14 +440,19 @@ function placeHtml(ctx) {
   return `<p class="ban-task">Kéo ba bi tới chỗ bạn muốn. App tính ngay điểm đánh.</p>
 ${tabs(FIRSTS, place.first, "first", 'aria-label="Cú đánh"')}
 <div class="ban-aim"><label for="banArrival">Điểm trúng</label><div><output id="banArrivalValue" class="tv-arrival" for="banArrival">${vi(place.arrival, system.decimals)}</output></div><input id="banArrival" type="range" min="${low}" max="${high}" step="${system.decimals ? 0.5 : 1}" value="${place.arrival}"/></div>
-<label class="ban-ep">Ép phê<select id="banEp">${[1, 2, 3, 4].map((ep) => `<option value="${ep}"${place.ep === ep ? " selected" : ""}>${ep} EP</option>`).join("")}</select></label>
+<label class="ban-ep">Ép phê<select id="banEp">${placeLevels(system)
+    .map(
+      (ep) =>
+        `<option value="${ep}"${place.ep === ep ? " selected" : ""}>${ep} EP</option>`,
+    )
+    .join("")}</select></label>
 <div id="banLive" role="status">${placeLiveHtml(ctx)}</div>
 <div id="banActions">${v.phase === "chay" ? actionsHtml(ctx) : `<div class="actions"><button type="button" class="button" data-shoot${placed.ok ? "" : " disabled"}>Đánh thử</button><button type="button" class="button ghost" data-reset-balls>Đặt lại bi</button></div>`}</div>`;
 }
 function placeLiveHtml(ctx) {
   const v = view(ctx);
   const system = systemOf(ctx);
-  const { placed, result } = v;
+  const { place, placed, result } = v;
   if (!placed.ok)
     return placed.reason
       ? `<p class="is-wrong">${ctx.escape(placed.reason)}</p>`
@@ -452,7 +463,8 @@ function placeLiveHtml(ctx) {
   const thickness = placed.shot.aimPoint
     ? ""
     : `<p class="hint">Độ dày: ${contactDescription(placed.shot.cutAngle)}.</p>`;
-  return `${equationHtml(system, shownNumbers(system, placed.numbers))}${factsHtml(placed.shot)}${thickness}${after}`;
+  const own = atEp(system, place.ep);
+  return `${equationHtml(own, shownNumbers(own, placed.numbers))}${factsHtml(placed.shot, system)}${thickness}${after}`;
 }
 export function panelHtml(ctx) {
   const v = view(ctx);

@@ -82,8 +82,14 @@ main:has(.ban) {
   background: #1d3b30;
   color: #fff;
 }
-/* Khung bàn hẹp thì xuống hàng dưới, để không đè lên các nút góc nhìn. */
+/* Cửa sổ hẹp: cuộn chuột đã phóng được bàn, nên bỏ hai nút phóng để không che
+   hàng số trên băng. */
 @container (max-width: 540px) {
+  .ban-tools [data-zoom] {
+    display: none;
+  }
+}
+@container (max-width: 400px) {
   .ban-tools {
     top: 62px;
   }
@@ -423,7 +429,8 @@ main:has(.ban) {
   .ban-panel .equation {
     gap: 6px;
   }
-  .ban-panel .eq-so b {
+  .ban-panel .eq-so b,
+  .ban-panel .is-long .eq-so b {
     font-size: 26px;
   }
   .ban-panel .text-button {

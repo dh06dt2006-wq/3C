@@ -19,6 +19,7 @@ import {
   solveSystem,
   suggestOrientation,
 } from "./boso-solver.mjs";
+import { atEp } from "./boso-model.mjs";
 import { MAX_CUT_ANGLE, TABLE_WORLD } from "./replay-model.mjs";
 
 /** Bước chọn điểm đánh, và độ lệch còn được tính là đúng. */
@@ -44,6 +45,8 @@ export function toDrill(item, system = null) {
   };
 }
 export const isRailFirst = (drill) => Boolean(drill.shot.aimPoint);
+/** Bộ số với đúng mức ép phê của thế đang tập. */
+export const systemAt = (drill, system) => atEp(system, drill.shot.english);
 
 /**
  * Chạm bi trước: với mỗi góc cắt, đọc số nơi bi chủ sẽ chạm băng đầu. Chỉ chạy
@@ -61,7 +64,8 @@ function readCut(drill, system, cutAngle) {
   if (leg?.ballFirst !== (targetBall === "two" ? 2 : 1) || !leg.rails.length)
     return null;
   const orientation = orientationById(drill.orientation);
-  const read = readAim(system, orientation, leg.origin, leg.rails[0].at);
+  const own = systemAt(drill, system);
+  const read = readAim(own, orientation, leg.origin, leg.rails[0].at);
   return read && { ...read, cutAngle, contact: leg.origin };
 }
 const sweeps = new WeakMap();
@@ -125,7 +129,7 @@ export function aimDrill(drill, system, aim) {
   const exact = drill.numbers && Math.abs(aim - drill.numbers.aim) < 1e-6;
   if (isRailFirst(drill)) {
     const read = aimAt({
-      system,
+      system: systemAt(drill, system),
       origin: drill.balls.cue,
       aim,
       orientation,
@@ -254,13 +258,14 @@ function decisionTime(shot, route) {
 export const canPlace = (balls) => apart(balls, 200 * TABLE_WORLD.radius + 0.1);
 /** Tự đặt bi: app tính ba số và cú đánh cho chỗ bi đang đứng. */
 export function placeDrill({
-  system,
+  system: base,
   balls,
   arrival,
   first = "rail",
   ep = 2,
   tableProfile,
 }) {
+  const system = atEp(base, ep);
   const { force } = system.conditions;
   const attempt = (orientation) => {
     const spinSide = runningSide(system, orientation) || 1;

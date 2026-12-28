@@ -19,6 +19,10 @@ import {
   createNotebookSet,
   createNotebookEntry,
   entryMatchesQuery,
+  atEp,
+  formulaText,
+  isPlayable,
+  tableLevels,
 } from "../ui/boso-model.mjs";
 import { simulatePhysicsShot } from "../physics/engine.mjs";
 import { replayPhysicsShot } from "../physics/engine.mjs";
@@ -285,10 +289,10 @@ const runExample = (example) =>
       ...WORLD_PHYSICS,
     }),
   );
-const usable = bosoDoc.systems.filter((system) => system.scales);
+const usable = bosoDoc.systems.filter(isPlayable);
 
 test("every boso example scores deterministically under CURRENT_SHOT", () => {
-  assert.ok(usable.length >= 2);
+  assert.ok(usable.length >= 4);
   for (const system of usable) {
     assert.ok(system.examples.length >= 8, system.id);
     for (const example of system.examples) {
@@ -314,8 +318,14 @@ test("every boso example really follows its system: equation, route, spin, no ki
   for (const system of usable)
     for (const example of system.examples) {
       const { start, aim, arrival } = example.numbers;
-      const solved = evaluateFormulaTemplate(system.formulaTemplate, { start, aim });
+      const own = atEp(system, example.shot.english);
+      const solved = evaluateFormulaTemplate(own.formulaTemplate, { start, aim });
       assert.ok(Math.abs(solved.result - arrival) < 1e-9, `${example.id}: phép tính sai`);
+      assert.ok(
+        tableLevels(system).includes(Math.abs(example.shot.english)),
+        `${example.id}: ép phê ngoài mức của bàn mô phỏng`,
+      );
+      assert.ok(example.name.startsWith(formulaText(own, example.numbers)), example.id);
       const route = cueRoute(runExample(example));
       assert.equal(route.kiss, false, `${example.id}: có đá bi`);
       const measured = measureRoute(system, route);
@@ -350,7 +360,8 @@ test("systems without a source are drafts and carry no examples", () => {
   for (const system of bosoDoc.systems)
     if (!system.sources?.length)
       assert.equal(system.examples?.length || 0, 0, system.id);
-  for (const system of usable) assert.ok(system.sources.length, system.id);
+  for (const system of bosoDoc.systems.filter((item) => item.scales))
+    assert.ok(system.sources.length, system.id);
 });
 
 test("validateBosoDoc catches missing sources, broken scales and incomplete lessons", () => {

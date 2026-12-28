@@ -5,7 +5,12 @@
  */
 import { assertPlayableLayout, shotCandidates, stability } from "./coach.mjs";
 import { cueRoute, describeRails, measureRoute, runShot } from "./route.mjs";
-import { evaluateFormulaTemplate } from "../ui/boso-model.mjs";
+import {
+  atEp,
+  evaluateFormulaTemplate,
+  isPlayable,
+  tableLevels,
+} from "../ui/boso-model.mjs";
 import {
   CURRENT_SHOT,
   MAX_CUT_ANGLE,
@@ -13,46 +18,58 @@ import {
 } from "../ui/replay-model.mjs";
 
 const ORDER = { fit: 0, near: 1, none: 2 };
-const SWEEP_EP = 2;
 const text = (value) => String(value).replace(".", ",");
 const round = (value, system) => {
   const digits = system.decimals ?? 0;
   return Math.round(value * 10 ** digits) / 10 ** digits;
 };
 
-/** Quét riêng cho bộ số: ép phê 2, góc cắt và điểm băng dày hơn trợ lý chung. */
+/**
+ * Quét riêng cho bộ số: đúng mức ép phê của từng bộ, góc cắt và điểm băng dày
+ * hơn trợ lý chung.
+ */
 export function systemCandidates(systems) {
   const force = systems[0]?.conditions?.force || 60;
   const base = { ...CURRENT_SHOT, vertical: 0, delivery: "Vừa" };
   const list = [];
-  for (const side of [-1, 1])
-    for (const targetBall of ["one", "two"])
-      for (let cut = -70; cut <= 70; cut += 2.5)
-        list.push({
-          ...base,
-          targetBall,
-          cutAngle: Math.max(-MAX_CUT_ANGLE, Math.min(MAX_CUT_ANGLE, cut)),
-          // Chạm bi trước mất bớt lực nên cần mạnh hơn đánh băng trước.
-          force: Math.min(100, force + 15),
-          english: side * SWEEP_EP,
-          aimPoint: null,
-        });
-  for (const side of [-1, 1])
-    for (const edge of ["left", "right", "top", "bottom"]) {
-      const long = edge === "top" || edge === "bottom";
-      for (let spot = 6; spot <= 94; spot += long ? 2 : 4)
-        list.push({
-          ...base,
-          targetBall: "one",
-          cutAngle: 0,
-          force,
-          english: side * SWEEP_EP,
-          aimPoint: cushionAimPoint({
-            x: edge === "left" ? 0 : edge === "right" ? 100 : spot,
-            y: edge === "top" ? 0 : edge === "bottom" ? 100 : spot,
-          }),
-        });
-    }
+  const levels = [...new Set(systems.flatMap(tableLevels))].sort(
+    (a, b) => b - a,
+  );
+  for (const ep of levels) {
+    for (const side of [-1, 1])
+      for (const targetBall of ["one", "two"])
+        for (let cut = -70; cut <= 70; cut += 2.5)
+          list.push({
+            ...base,
+            targetBall,
+            cutAngle: Math.max(-MAX_CUT_ANGLE, Math.min(MAX_CUT_ANGLE, cut)),
+            // Chạm bi trước mất bớt lực nên cần mạnh hơn đánh băng trước.
+            force: Math.min(100, force + 15),
+            english: side * ep,
+            aimPoint: null,
+          });
+    // Đánh băng trước: chỉ thử loại băng mà bộ dùng mức ép phê này nhắm vào.
+    const kinds = systems
+      .filter((system) => tableLevels(system).includes(ep))
+      .flatMap((system) => system.scales.aim.map((s) => s.rail.split("-")[0]));
+    for (const side of [-1, 1])
+      for (const edge of ["left", "right", "top", "bottom"]) {
+        const long = edge === "top" || edge === "bottom";
+        if (!kinds.includes(long ? "long" : "short")) continue;
+        for (let spot = 6; spot <= 94; spot += long ? 2 : 4)
+          list.push({
+            ...base,
+            targetBall: "one",
+            cutAngle: 0,
+            force,
+            english: side * ep,
+            aimPoint: cushionAimPoint({
+              x: edge === "left" ? 0 : edge === "right" ? 100 : spot,
+              y: edge === "top" ? 0 : edge === "bottom" ? 100 : spot,
+            }),
+          });
+      }
+  }
   return list;
 }
 
@@ -110,8 +127,10 @@ export function classifyShot(route, systems) {
       start,
       aim,
       arrival: round(
-        evaluateFormulaTemplate(best.system.formulaTemplate, { start, aim })
-          .result,
+        evaluateFormulaTemplate(atEp(best.system, route.ep).formulaTemplate, {
+          start,
+          aim,
+        }).result,
         best.system,
       ),
     },
@@ -187,7 +206,7 @@ export function advisePosition({
   candidates,
 }) {
   assertPlayableLayout(balls);
-  const usable = systems.filter((system) => system.scales);
+  const usable = systems.filter(isPlayable);
   const sweep = candidates ? [] : systemCandidates(usable);
   // Bỏ các cú vừa ép phê vừa retro/đầu bi: trợ lý chiến thuật đã phủ phần đó.
   const general =

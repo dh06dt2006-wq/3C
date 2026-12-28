@@ -13,6 +13,7 @@ npm install
 npm start                  # node server.mjs, serves :4173 (ES modules require HTTP — never file://)
 npm test                   # NODE_ENV=test node --test tests/*.test.mjs
 npm run test:golden        # physics engine golden scenarios only
+npm run calibrate:all      # every number system vs the engine (decides `simulated` / `tableEp`)
 npm run calibrate          # engine v6 vs the Bộ 50 formula (add `-- --search` to sweep coefficients)
 node scripts/generate-layouts.mjs   # rebuild examples + quiz after an engine change (~10 min)
 node --test --test-name-pattern "<name>" tests/game3d.test.mjs   # single test (inferred)
@@ -53,7 +54,7 @@ Each shot simulation runs under a `physicsVersion` (1–6). Version 6 is current
 
 ### Bộ số (diamond systems)
 
-`data/boso.json` is `schemaVersion: 2`, validated by `validateBosoDoc` (`ui/boso-model.mjs`). A computable system declares `scales` for start/aim/arrival in ONE orientation; `ui/boso-solver.mjs` flips the table for the other three and solves cue ball → aim. `read: "ray"` values are read at diamond centres (`DIAMOND_INSET`, 9 cm behind the cushion edge — an assumption, but 7.8–10 cm moves the aim number by ≤ 0.22; see `PHYSICS-V6.md`), `read: "edge"` at the cushion edge. Examples, free layouts and `data/quiz.json` are generated (`physics/layouts.mjs`, also used live by `#ban`) and pinned by tests (scores, rail order, english side, numbers, no kiss) — a failing example breaks the suite; regenerate instead of hand-editing. See `BOSO-SYSTEMS.md`.
+`data/boso.json` is `schemaVersion: 2`, validated by `validateBosoDoc` (`ui/boso-model.mjs`). A computable system declares `scales` for start/aim/arrival in ONE orientation; `ui/boso-solver.mjs` flips the table for the other three and solves cue ball → aim. A system whose equation contains the value of english declares `spinValue` and a `spin` token; `atEp(system, ep)` (`ui/boso-model.mjs`) fills it in — `measureRoute`, `solveBallFirst`, `placeDrill` and the drill model do this themselves, but callers of `solveSystem`/`aimAt`/`predict` must pass the filled system. `simulated: false` marks a sourced system the engine cannot follow: it stays in `#learn` and `#calc` and must be filtered with `isPlayable` everywhere else; a test compares the flag with `npm run calibrate:all`. `read: "ray"` values are read at diamond centres (`DIAMOND_INSET`, 9 cm behind the cushion edge — an assumption, but 7.8–10 cm moves the aim number by ≤ 0.22; see `PHYSICS-V6.md`), `read: "edge"` at the cushion edge. Examples, free layouts and `data/quiz.json` are generated (`physics/layouts.mjs`, also used live by `#ban`) and pinned by tests (scores, rail order, english side, numbers, no kiss) — a failing example breaks the suite; regenerate instead of hand-editing. See `BOSO-SYSTEMS.md`.
 
 ### Content status
 
@@ -73,4 +74,4 @@ Never mark content as coach-reviewed in the repo: `contentStatus` is draft (no s
 - Feature work is documented in top-level `*.md` files (e.g. `SPIN-PHYSICS.md`, `DIRECT-CONTACT.md`, `TACTICAL-COACH.md` — newest last), each recording what changed, the physics basis, limits, and verification evidence (test counts, browser logs, `docs/qa/` screenshots). Update the relevant doc when changing a feature.
 - The engine is a simplified coaching model, **not** calibrated to a real table; docs state limits explicitly (no squirt/swerve/massé/3D cushion deformation). Don't claim real-world accuracy in code comments or docs.
 - ESLint intentionally has no style rules; Prettier covers only part of the tree; typecheck covers only `ui/replay-model.mjs` (JSDoc types). Don't widen these gates casually.
-- Current suite: 224 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.
+- Current suite: 236 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.

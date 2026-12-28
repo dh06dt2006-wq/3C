@@ -32,7 +32,7 @@ const { length: L, width: W, radius: R } = TABLE_WORLD;
 const BACKGROUND = 0x0a1b16;
 const PICK_PIXELS = 34;
 /** Phần khung dành cho hàng nút phía trên và dòng nhắc phía dưới, tính bằng px. */
-const CLEAR = { top: 52, bottom: 24 };
+const CLEAR = { top: 62, bottom: 24 };
 const toPercent = (p) => ({
   x: (p.x / L + 0.5) * 100,
   y: (p.z / W + 0.5) * 100,

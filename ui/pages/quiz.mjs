@@ -1,4 +1,5 @@
 /** Luyện mắt: 10 thế, 20 giây mỗi thế, chấm riêng chọn bộ và tính số. */
+import { isPlayable } from "../boso-model.mjs";
 import { gradeQuiz, quizAnswer, quizTolerance } from "../content-model.mjs";
 import { orientationById, scaleLabels } from "../boso-solver.mjs";
 import { tableSvg } from "../table-view.mjs";
@@ -37,7 +38,7 @@ export function drawQuiz(items, count = ROUND, random = Math.random) {
 /** Chỉ hỏi các bộ có nguồn; bộ tự thêm chưa kiểm chứng không làm phương án. */
 const systemsOf = (ctx) =>
   ctx.state.content.systems.filter(
-    (system) => system.scales && system.sources?.length,
+    (system) => isPlayable(system) && system.sources?.length,
   );
 
 function start(ctx, items) {
@@ -103,16 +104,20 @@ function questionTable(ctx, item, answer) {
     title: "Thế bi cần đọc",
   });
 }
-const firstContact = (item) =>
-  item.shot.aimPoint
-    ? "Đánh băng trước"
-    : `Chạm bi ${item.shot.targetBall === "two" ? "đỏ" : "vàng"} trước`;
+/** Ép phê nằm trong đề, vì có bộ số tính khác nhau theo từng mức ép phê. */
+const firstContact = ({ shot }) =>
+  `${shot.aimPoint ? "Đánh băng trước" : `Chạm bi ${shot.targetBall === "two" ? "đỏ" : "vàng"} trước`} · ${shot.english ? `ép phê ${vi(Math.abs(shot.english), 1)} EP` : "không ép phê"}`;
 const nameOf = (ctx, id) =>
   systemsOf(ctx).find((s) => s.id === id)?.name || "Không bộ nào";
 
+/** Các thế đã tới ngày ôn. */
+function dueItems({ content, reviewQueue }) {
+  const ids = new Set(dueReviews(reviewQueue, localDay()).map((i) => i.itemId));
+  return content.quiz.filter((item) => ids.has(item.id));
+}
 function introHtml(ctx) {
-  const { content, reviewQueue, quizLabels } = ctx.state;
-  const due = dueReviews(reviewQueue, localDay());
+  const { content, quizLabels } = ctx.state;
+  const due = dueItems(ctx.state);
   const labeled = content.quiz.filter((i) => quizLabels[i.id]).length;
   return `<div class="quiz-intro">${tableSvg({ balls: content.quiz[0].balls, title: "Một thế trong kho" })}<div><section class="page-head"><h1>Thế này dùng bộ nào?</h1><p>${ROUND} thế, mỗi thế ${SECONDS} giây. Chọn bộ số, rồi ước lượng điểm đánh. App chấm riêng hai phần.</p></section>
 <div class="actions"><button type="button" class="button" id="quizStart">Bắt đầu ${ROUND} thế</button>${due.length ? `<button type="button" class="button ghost" id="quizReview">Ôn ${due.length} thế từng sai</button>` : ""}</div>
@@ -126,7 +131,7 @@ function questionHtml(ctx) {
     const { grade, reply } = last;
     const { answer, system } = grade;
     return `<section class="quiz"><p class="crumb">Thế ${quiz.index + 1}/${quiz.items.length} · ${firstContact(item)}</p>${questionTable(ctx, item, answer)}
-<div class="quiz-result" role="status"><p class="${grade.systemOk ? "is-ok" : "is-wrong"}">${reply.timeout ? "Hết giờ. " : ""}${grade.systemOk ? "Chọn đúng" : "Chưa đúng, đáp án là"}: ${ctx.escape(nameOf(ctx, answer.systemId))}</p>${grade.numberOk === null ? "" : `<p class="${grade.numberOk ? "is-ok" : "is-wrong"}">${grade.numberOk ? "Tính số đúng" : "Tính số chưa đúng"}${Number.isFinite(reply.aim) ? `: bạn chọn ${vi(reply.aim, 1)}` : ""}. Đáp án ${vi(answer.numbers.aim, system.decimals)}, cho phép lệch ${vi(quizTolerance(system), 1)}.</p>`}${system && answer.numbers ? equationHtml(system, answer.numbers) : ""}<p>${ctx.escape(answer.why || "")}</p>${answer.byCoach ? '<span class="status-badge is-reviewed">Bộ số do huấn luyện viên xác nhận</span>' : ""}</div>
+<div class="quiz-result" role="status"><p class="${grade.systemOk ? "is-ok" : "is-wrong"}">${reply.timeout ? "Hết giờ. " : ""}${grade.systemOk ? "Chọn đúng" : "Chưa đúng, đáp án là"}: ${ctx.escape(nameOf(ctx, answer.systemId))}</p>${grade.numberOk === null ? "" : `<p class="${grade.numberOk ? "is-ok" : "is-wrong"}">${grade.numberOk ? "Tính số đúng" : "Tính số chưa đúng"}${Number.isFinite(reply.aim) ? `: bạn chọn ${vi(reply.aim, 1)}` : ""}. Đáp án ${vi(answer.numbers.aim, system.decimals)}, cho phép lệch ${vi(quizTolerance(system), 1)}.</p>`}${system && answer.numbers ? equationHtml(system, answer.numbers, item.shot.english) : ""}<p>${ctx.escape(answer.why || "")}</p>${answer.byCoach ? '<span class="status-badge is-reviewed">Bộ số do huấn luyện viên xác nhận</span>' : ""}</div>
 <div class="actions"><button type="button" class="button" id="quizNext">${quiz.index + 1 < quiz.items.length ? "Thế tiếp" : "Xem tổng kết"}</button><button type="button" class="button ghost" id="quizTry">Đánh thử thế này</button></div></section>`;
   }
   const chosen = systemsOf(ctx).find((s) => s.id === quiz.choice);
@@ -168,14 +173,7 @@ export function bind(ctx, param) {
     start(ctx, items);
     ctx.rerender();
   };
-  const due = () => {
-    const ids = new Set(
-      dueReviews(state.reviewQueue, localDay()).map((i) => i.itemId),
-    );
-    return state.content.quiz
-      .filter((item) => ids.has(item.id))
-      .slice(0, ROUND);
-  };
+  const due = () => dueItems(state).slice(0, ROUND);
   click("#quizStart", () => begin(drawQuiz(state.content.quiz)));
   click("#quizReview", () => begin(due()));
   if (param === "on-lai" && !state.quiz && due().length) return begin(due());

@@ -86,8 +86,15 @@ ${diamonds()}${labels
     .join("")}
 ${paths.map((points, index) => `<polyline class="tv-duong tv-duong-${index}" points="${points.map((p) => `${px(p)},${py(p)}`).join(" ")}"/>`).join("")}
 ${ray ? `<line class="tv-tia" x1="${px(ray.from)}" y1="${py(ray.from)}" x2="${px(ray.to)}" y2="${py(ray.to)}"/>` : ""}
-${marks.map((m) => `<g class="tv-moc tv-${m.role}" transform="translate(${px(m.point)} ${py(m.point)})"><circle r="8"/><text y="3.4">${escape(String(m.text ?? m.value).replace(".", ","))}</text></g>`).join("")}
+${marks.map(markSvg).join("")}
 ${ballNodes}</svg>`;
+}
+
+/** Đĩa số trên băng; số có phần lẻ như "36,1" thì chữ nhỏ lại cho vừa đĩa. */
+function markSvg({ role, point, text, value }) {
+  const label = String(text ?? value).replace(".", ",");
+  const small = label.length > 3 ? " is-long" : "";
+  return `<g class="tv-moc tv-${role}${small}" transform="translate(${px(point)} ${py(point)})"><circle r="8"/><text y="3.4">${escape(label)}</text></g>`;
 }
 
 const clampBall = (p) => ({

@@ -142,6 +142,11 @@ export function scheduleReview(queue, itemId, correct, day) {
   if (box >= REVIEW_DAYS.length) return others;
   return [...others, { itemId, box, dueDay: addDays(day, REVIEW_DAYS[box]) }];
 }
+/** Bỏ lịch ôn của các thế đã rút khỏi kho, để không nhắc ôn thế không còn. */
+export function knownReviews(queue, items) {
+  const ids = new Set(items.map((item) => item.id));
+  return (queue || []).filter((item) => ids.has(item.itemId));
+}
 export function dueReviews(queue, day) {
   return (queue || [])
     .filter((item) => item.dueDay <= day)

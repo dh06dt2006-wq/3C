@@ -9,6 +9,7 @@ import {
   MAX_CUT_ANGLE,
   caromResult,
 } from "../ui/replay-model.mjs";
+import { atEp } from "../ui/boso-model.mjs";
 import {
   matchOrientation,
   readNumbers,
@@ -70,6 +71,7 @@ export function cueRoute(shot) {
     steps,
     leg,
     kiss,
+    ep: Math.abs(shot.replay.english || 0),
     scored: caromResult(shot.events).scored,
   };
 }
@@ -94,10 +96,10 @@ export function measureRoute(system, route) {
     rails.map((step) => step.rail),
   );
   if (!orientation) return null;
-  const spinOk =
-    system.conditions?.spin !== "running" || rails[0].running === 1;
+  const wanted = { running: 1, reverse: -1 }[system.conditions?.spin];
+  const spinOk = !wanted || rails[0].running === wanted;
   const numbers = readNumbers(
-    system,
+    atEp(system, route.ep),
     orientation,
     route.leg.origin,
     rails.slice(0, 3).map((step) => step.at),
@@ -134,18 +136,19 @@ export function runShot(
  * Điểm đầu và điểm đánh tính từ vị trí bi chủ lúc chạm bi, không phải lúc đầu.
  */
 export function solveBallFirst({
-  system,
+  system: base,
   balls,
   targetBall = "one",
   arrival,
   orientation,
-  force = system.conditions?.force ?? 60,
-  ep = system.conditions?.ep?.[0] ?? 2,
+  force = base.conditions?.force ?? 60,
+  ep = base.conditions?.ep?.[0] ?? 2,
   spinSide = 1,
   useCorrection = false,
   tableOffset = 0,
   tableProfile = "tournament",
 }) {
+  const system = atEp(base, ep);
   const reachable = [];
   const aimFirst = (cutAngle) => {
     const config = {

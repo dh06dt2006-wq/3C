@@ -114,31 +114,37 @@ export function scaleRange(segments) {
 /** Nhãn số tại từng nút của mọi thang, theo hướng đang đánh. */
 export function scaleLabels(system, orientation = ORIENTATIONS[0]) {
   const starts = system.scales?.start || [];
-  return Object.entries(system.scales || {}).flatMap(([role, segments]) =>
-    segments.flatMap((s) => {
+  return Object.entries(system.scales || {}).flatMap(([role, segments]) => {
+    const labels = [];
+    for (const s of segments) {
       // Điểm trúng chung hàng nút với điểm đầu (Plus System) thì viết phía trong
       // băng, nếu không hai hàng số chồng khít lên nhau.
       const inside =
         s.read === "edge" ||
         (role === "arrival" &&
           starts.some((o) => o.rail === s.rail && o.read === s.read));
-      const direction = Math.sign(s.to - s.from),
-        labels = [];
-      for (let k = 0; k <= Math.abs(s.to - s.from); k++)
-        labels.push({
-          role,
-          read: s.read,
-          inside,
-          rail: flipRail(s.rail, orientation),
-          value: s.value + k * s.step,
-          point: flipPoint(
-            railPointAt(s.rail, s.from + k * direction, s.read),
-            orientation,
-          ),
-        });
-      return labels;
-    }),
-  );
+      const direction = Math.sign(s.to - s.from);
+      const at = (k) =>
+        flipPoint(
+          railPointAt(s.rail, s.from + k * direction, s.read),
+          orientation,
+        );
+      for (let k = 0; k <= Math.abs(s.to - s.from); k++) {
+        const value = s.value + k * s.step;
+        let point = at(k);
+        const same = labels.find(
+          (l) => Math.hypot(l.point.x - point.x, l.point.y - point.y) < 1e-6,
+        );
+        // Hai đoạn thang nối nhau thì nút chung chỉ ghi một lần. Góc bàn mang hai
+        // số khác nhau (Tüzül: 20 và 23) thì dời số sau vào trong một chút.
+        if (same?.value === value) continue;
+        if (same) point = at(k + 0.35);
+        const rail = flipRail(s.rail, orientation);
+        labels.push({ role, read: s.read, inside, rail, value, point });
+      }
+    }
+    return labels;
+  });
 }
 
 /** Điểm đường thẳng from→to rời khung chữ nhật mở rộng `inset`, tính từ `from`. */
@@ -190,7 +196,8 @@ export function correctionAt(table, start) {
   }
   return points.at(-1)[1];
 }
-const predict = (system, start, aim) => {
+/** Điểm trúng theo công thức, hoặc null khi công thức còn thiếu giá trị. */
+export const predict = (system, start, aim) => {
   const result = evaluateFormulaTemplate(system.formulaTemplate, {
     start,
     aim,
@@ -350,15 +357,19 @@ export function runningSide(system, orientation) {
   const side = system.conditions?.runningSide;
   return side ? (side === "right" ? 1 : -1) * spinSign(orientation) || 0 : 0;
 }
-/** Hướng hợp lý nhất cho bi chủ: góc gần bi chủ, rồi tới các hướng giải được. */
+/**
+ * Hướng hợp lý nhất cho bi chủ: góc gần bi chủ, rồi tới các hướng giải được.
+ * `home` là góc bàn mà cú đánh hay xuất phát ở hướng chuẩn, mặc định dưới trái.
+ */
 export function suggestOrientation(system, origin, arrival) {
+  const home = system.home || { x: 0, y: 100 };
   const near = ORIENTATIONS.map((orientation) => ({
     orientation,
     p: flipPoint(origin, orientation),
   }))
     .map(({ orientation, p }) => ({
       orientation,
-      distance: p.x / 100 + (100 - p.y) / 100,
+      distance: Math.abs(p.x - home.x) + Math.abs(p.y - home.y),
     }))
     .sort((a, b) => a.distance - b.distance)
     .map((item) => item.orientation);

@@ -8,7 +8,7 @@ import {
   flipPoint,
   scaleLabels,
 } from "../boso-solver.mjs";
-import { evaluateFormulaTemplate } from "../boso-model.mjs";
+import { atEp, evaluateFormulaTemplate } from "../boso-model.mjs";
 import {
   STATUS_LABELS,
   clock,
@@ -101,12 +101,34 @@ export function legendHtml() {
     .map(([role, name]) => `<li class="tv-${role}"><i></i>${name}</li>`)
     .join("")}</ul>`;
 }
-/** Phép tính cỡ lớn, đúng dạng công thức của bộ số. */
-export function equationHtml(system, numbers) {
-  const sign = system.formulaTemplate[1].op;
-  const cell = (role) =>
-    `<span class="eq-so tv-${role}"><b>${vi(numbers[role], system.decimals)}</b><small>${ROLE_NAMES[role]}</small></span>`;
-  return `<div class="equation" role="math" aria-label="${vi(numbers.start, system.decimals)} ${sign} ${vi(numbers.aim, system.decimals)} bằng ${vi(numbers.arrival, system.decimals)}">${cell("start")}<i>${sign}</i>${cell("aim")}<i>=</i>${cell("arrival")}</div>`;
+/**
+ * Phép tính cỡ lớn, đúng dạng công thức của bộ số. Truyền `ep` khi phép tính có
+ * giá trị ép phê; các số không đo trên băng hiện bằng màu phụ.
+ */
+export function equationHtml(system, numbers, ep) {
+  const own = ep === undefined ? system : atEp(system, ep);
+  const fixed = { spin: `Ép phê ${own.level} EP`, factor: "Hệ số" };
+  const parts = own.formulaTemplate.map((token) => {
+    if (token.kind === "operator") return { op: token.op };
+    const role = token.roleId;
+    return role in fixed
+      ? { text: vi(token.value, 1), name: fixed[role], css: "is-fixed" }
+      : {
+          text: vi(numbers[role], own.decimals),
+          name: ROLE_NAMES[role],
+          css: `tv-${role}`,
+        };
+  });
+  const spoken = parts
+    .map(({ op, text }) => (op === "=" ? "bằng" : op || text))
+    .join(" ");
+  return `<div class="equation${parts.length > 5 ? " is-long" : ""}" role="math" aria-label="${spoken}">${parts
+    .map(({ op, text, name, css }) =>
+      op
+        ? `<i>${op}</i>`
+        : `<span class="eq-so ${css}"><b>${text}</b><small>${name}</small></span>`,
+    )
+    .join("")}</div>`;
 }
 /** Bàn của một ví dụ có sẵn; `reveal` quyết định có hiện số và tia hay không. */
 export function exampleTable(system, example, { id = "", reveal = true } = {}) {

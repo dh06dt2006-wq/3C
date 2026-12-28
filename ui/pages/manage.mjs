@@ -1,5 +1,11 @@
 /** Quản trị nội dung: duyệt bài, gắn đáp án, thêm video, thêm bộ số. */
-import { RAILS, parseRailValue, validateBosoSystem } from "../boso-model.mjs";
+import {
+  RAILS,
+  atEp,
+  isPlayable,
+  parseRailValue,
+  validateBosoSystem,
+} from "../boso-model.mjs";
 import {
   approveContent,
   clock,
@@ -71,7 +77,7 @@ function labelHtml(ctx) {
   const label = labels[item.id];
   // Chưa gắn thì giấu câu trả lời của app, nếu không tỷ lệ trùng ý vô nghĩa.
   const answer = label ? { ...item.answer, ...label } : {};
-  const usable = systems.filter((s) => s.scales);
+  const usable = systems.filter(isPlayable);
   const system = usable.find((s) => s.id === answer.systemId);
   const orientation = orientationById(answer.orientation);
   const agree = coachAgreement(quiz, labels);
@@ -91,7 +97,10 @@ export function buildLabel(item, systems, { by, systemId, arrival }) {
   if (systemId === "none")
     return { label: { ...stamp, systemId: null, numbers: null } };
   const { answer } = item;
-  const system = systems.find((s) => s.id === systemId);
+  const system = atEp(
+    systems.find((s) => s.id === systemId),
+    item.shot.english,
+  );
   if (
     answer.systemId === systemId &&
     (!Number.isFinite(arrival) || arrival === answer.numbers.arrival)
@@ -319,7 +328,7 @@ export function bind(ctx) {
     const item = state.content.quiz[v.quizIndex];
     const { label, error } = buildLabel(
       item,
-      state.content.systems.filter((s) => s.scales),
+      state.content.systems.filter(isPlayable),
       {
         by: data.by,
         systemId: data.systemId,
