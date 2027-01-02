@@ -126,8 +126,19 @@ test("every system opens in the systems page, drafts carry a warning", () => {
       "tuzul-khong-ep",
       "tuzul-khong-ep-goc",
       "tuzul-hai-lan",
+      "a-bang-dai",
+      "nhan-khong-ep",
+      "ba-bang-con",
+      "tuzul-mol",
+      "boso-0-3-6",
+      "ngan-hai-dai",
+      "dai-hai-ngan",
+      "tuzul-doi-goc",
+      "bo-50-bon-bang",
+      "he-3-6-9",
     ],
   );
+  assert.ok(drafts.some((s) => s.id === "boso-corner"));
   for (const system of ctx.systems()) {
     ctx.state.selectedSystemId = system.id;
     const html = clean(learn.render(ctx), system.id);
@@ -186,12 +197,12 @@ test("calculator shows the three numbers and explains an unsolvable position", (
 });
 
 test("calculator solves the default ball-first position of every table system", () => {
-  for (const { id } of boso.systems.filter(isPlayable)) {
+  for (const { id, railOnly } of boso.systems.filter(isPlayable)) {
     const ctx = makeContext({ calc: calculator.calcState(id) });
     ctx.state.calc.mode = "ball";
     const html = clean(calculator.render(ctx), id);
     assert.doesNotMatch(html, /Chưa tính được/, id);
-    assert.match(html, /Chạm bi vàng/, id);
+    assert.match(html, railOnly ? /Đánh thẳng vào băng/ : /Chạm bi vàng/, id);
   }
 });
 
@@ -220,7 +231,7 @@ test("trying a calculated rail-first shot is never blocked by a parked ball", ()
       checked++;
     }
   }
-  assert.equal(checked, 20);
+  assert.equal(checked, 40);
 });
 
 test("the equation on screen always adds up after rounding", () => {
@@ -260,6 +271,23 @@ test("equations show every term of the formula, spoken in the same order", () =>
     equationHtml(by("tuzul-hai-lan"), { start: 12, aim: 11, arrival: 7 }, 3),
     /is-fixed"><b>30<\/b><small>Ép phê 3 EP/,
   );
+  // Ngoặc, số âm và các số phụ cũng hiện đúng chỗ, có tên.
+  assert.equal(
+    spoken("ngan-hai-dai", { start: 2, aim: 12, arrival: 4 }, 1),
+    "( 2 + 1 ) × 4 bằng 12",
+  );
+  const four = equationHtml(
+    by("bo-50-bon-bang"),
+    { start: 70, aim: 45, arrival: 30 },
+    2,
+  );
+  assert.match(four, /<b>\(−5\)<\/b><small>Số bù/);
+  const mol = equationHtml(
+    by("tuzul-mol"),
+    { start: 20, aim: 30, arrival: 15 },
+    3,
+  );
+  assert.match(mol, /<b>25<\/b><small>Giá trị bàn/);
 });
 
 test("a system the engine cannot follow is offered for numbers only", () => {
@@ -272,6 +300,8 @@ test("a system the engine cannot follow is offered for numbers only", () => {
     assert.doesNotMatch(html, /Chưa tính được/, id);
     assert.doesNotMatch(html, /calcSimulate|calcPractice|calcMode/, id);
     assert.match(html, /Số tính theo sách/, id);
+    const rail = ["hai", "ba", "tư"][system.route.length - 2];
+    assert.match(html, new RegExp(`băng thứ ${rail}`), id);
     ctx.state.selectedSystemId = id;
     const page = clean(learn.render(ctx), id);
     assert.match(page, /chỉ dùng để tính số/, id);
@@ -293,6 +323,13 @@ test("a system the engine cannot follow is offered for numbers only", () => {
   assert.match(levels("tuzul-hai-lan"), /3 EP, tính 30/);
   assert.match(levels("tuzul-goc"), /1 EP, tính 5/);
   assert.match(levels("bo-50"), />4 EP</);
+  // Bộ chỉ dành cho cú a băng thì không hỏi chạm bi trước.
+  assert.doesNotMatch(levels("a-bang-dai"), /calcMode/);
+  assert.match(levels("a-bang-dai"), /calcSimulate/);
+  assert.match(levels("ba-bang-con"), /calcMode/);
+  assert.match(levels("ba-bang-con"), /Không ép phê, đánh giữa bi/);
+  assert.match(levels("he-3-6-9"), /class="tv-ke"/);
+  assert.doesNotMatch(levels("bo-50"), /class="tv-ke"/);
 });
 
 test("table offset tells the right way to move the aim", () => {
@@ -309,6 +346,8 @@ test("table offset tells the right way to move the aim", () => {
   assert.equal(note("bo-50"), "tăng");
   assert.equal(note("tuzul-goc"), "tăng");
   assert.equal(note("plus-system"), "giảm");
+  // Bộ nhân: điểm trúng lớn lên theo điểm đánh, nên bàn chạy dài thì đánh nhỏ.
+  assert.equal(note("a-bang-dai"), "giảm");
 });
 
 test("reference shots group by table and system", () => {
@@ -361,8 +400,8 @@ test("a quiz round has ten different layouts and mixes the answers", () => {
     const drawn = quizPage.drawQuiz(quizItems, quizPage.ROUND, random);
     assert.equal(drawn.length, 10);
     assert.equal(new Set(drawn.map((i) => i.id)).size, 10);
-    // Bốn bộ trên bàn và "không bộ nào" đều có mặt trong mỗi lượt.
-    assert.equal(new Set(drawn.map((i) => i.answer.systemId)).size, 5);
+    // Tám bộ trên bàn và "không bộ nào" đều có mặt trong mỗi lượt.
+    assert.equal(new Set(drawn.map((i) => i.answer.systemId)).size, 9);
   }
   assert.equal(quizPage.drawQuiz(quizItems.slice(0, 4)).length, 4);
 });

@@ -2,6 +2,8 @@
  * Sinh thế bi cho data/boso.json (ví dụ) và data/quiz.json (luyện mắt).
  * Mỗi thế được engine kiểm chứng: đúng thứ tự băng, đúng số của bộ số, ghi
  * điểm và không đá bi. Chạy lại sau khi hiệu chỉnh engine: node scripts/generate-layouts.mjs
+ * Chỉ dựng lại vài bộ số: node scripts/generate-layouts.mjs <mã bộ> <mã bộ>
+ * Mã "khong-bo-so" là kho thế không hợp bộ nào trong phần luyện mắt.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { atEp, formulaText, isPlayable } from "../ui/boso-model.mjs";
@@ -23,10 +25,17 @@ const systems = Object.fromEntries(doc.systems.map((s) => [s.id, s]));
 const seeded = (seed) => () =>
   (seed = (seed * 16807) % 2147483647) / 2147483647;
 const first = layoutMaker(seeded(20261226));
-const { between } = first;
 const r1 = (v) => Math.round(v * 10) / 10;
 
-function collect(system, count, { railFirst, ballFirst } = first) {
+/** Trong mọi bộ trên bàn, thế này khớp đúng bộ đó: câu đố chỉ có một đáp án. */
+const belongs = (system, { balls, shot }) => {
+  const match = classifyShot(
+    cueRoute(runShot(balls, shot)),
+    doc.systems.filter(isPlayable),
+  );
+  return match.systemId === system.id && match.verdict === "fit";
+};
+function collect(system, count, { railFirst, ballFirst }, strict) {
   const found = [],
     seen = new Map();
   for (let guard = 0; found.length < count && guard < 20000; guard++) {
@@ -37,11 +46,15 @@ function collect(system, count, { railFirst, ballFirst } = first) {
       rails >= cap ? false : found.length - rails >= cap || guard % 2 === 0;
     const orientation =
       ORIENTATIONS[found.length % 4 === 3 ? 3 : (found.length >> 1) % 3];
-    const item = (wantRail ? railFirst : ballFirst)(system, orientation);
+    const item = (wantRail || system.railOnly ? railFirst : ballFirst)(
+      system,
+      orientation,
+    );
     if (!item) continue;
     const key = Object.values(item.numbers).join("-");
     if ((seen.get(key) || 0) >= 2) continue;
     if (!verify(system, item.balls, item.shot, orientation)) continue;
+    if (strict && !belongs(system, item)) continue;
     seen.set(key, (seen.get(key) || 0) + 1);
     found.push(item);
     console.log(`  ${system.id}: ${found.length}/${count} (thử ${guard + 1})`);
@@ -55,12 +68,19 @@ const formula = (system, item) =>
   formulaText(atEp(system, item.shot.english), item.numbers);
 const describe = (item) =>
   item.shot.aimPoint ? "đánh băng trước" : "chạm bi vàng trước";
+const spinText = ({ shot }) =>
+  shot.english
+    ? `ép phê thuận ${Math.abs(shot.english)} EP`
+    : shot.vertical
+      ? "không ép phê, đầu cơ hơi trên tâm"
+      : "không ép phê";
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 function toExample(system, item, index) {
   return {
     id: `${system.id}-vd${index + 1}`,
     name: `${formula(system, item)} · ${describe(item)}`,
-    notes: `Điểm đầu ${vi(item.numbers.start)}, đánh vào ${vi(item.numbers.aim)}, bi về ${vi(item.numbers.arrival)}. Ép phê thuận ${Math.abs(item.shot.english)} EP, lực ${item.shot.force}.`,
+    notes: `Điểm đầu ${vi(item.numbers.start)}, đánh vào ${vi(item.numbers.aim)}, bi về ${vi(item.numbers.arrival)}. ${capital(spinText(item))}, lực ${item.shot.force}.`,
     orientation: item.orientation,
     balls: item.balls,
     numbers: item.numbers,
@@ -94,8 +114,14 @@ function noSystemLayouts(count, known) {
           { ...c, english: c.english * 1.5 },
         ],
   );
-  const list = [];
+  const { between } = layoutMaker(seeded(20270106));
+  const list = [],
+    seen = new Set();
   const add = (balls, id) => {
+    // Bốc trùng một thế đã xét thì bỏ, mỗi thế chỉ có một mã.
+    const key = JSON.stringify(balls);
+    if (seen.has(key)) return;
+    seen.add(key);
     const item = apart(balls, 25) && offSystem(balls, usable, dense);
     if (!item) return;
     list.push({ id, ...item });
@@ -158,7 +184,8 @@ if (process.argv.includes("--layouts")) {
  * Chia kho của một bộ thêm sau: thế mẫu có cả hai kiểu cú, đánh băng trước đứng
  * đầu vì không phải lo độ dày; phần còn lại để luyện mắt.
  */
-function split(items, shown) {
+function split(items, shown, railOnly) {
+  if (railOnly) return [items.slice(0, shown), items.slice(shown)];
   const rails = items
     .filter((item) => item.shot.aimPoint)
     .slice(0, Math.round(shown * 0.4));
@@ -170,66 +197,69 @@ function split(items, shown) {
     throw new Error("Thiếu một kiểu cú trong kho thế mẫu");
   return [chosen, items.filter((item) => !chosen.includes(item))];
 }
-/** [bộ số, số thế mẫu, số thế luyện mắt, hạt giống riêng] */
-const PLAN = [
-  ["bo-50", 14, 22],
-  ["plus-system", 8, 14],
-  ["tuzul-ngan", 10, 10, 20261228],
-  ["tuzul-goc", 10, 10, 20261229],
-];
-const quizOf = {};
-const oldNone = JSON.parse(await readFile(quizPath, "utf8")).items.filter(
-  (item) => item.answer.systemId === null,
-);
-let none;
-for (const [id, shown, asked, seed] of PLAN) {
-  // Kho "không bộ số" bốc tiếp hạt giống chung, ngay sau hai bộ đầu.
-  if (seed) none ??= noSystemLayouts(14, oldNone);
-  const maker = seed ? layoutMaker(seeded(seed)) : first;
-  const items = collect(systems[id], shown + asked, maker);
-  const [examples, rest] = seed
-    ? split(items, shown)
-    : [items.slice(0, shown), items.slice(shown)];
-  systems[id].examples = examples.map((item, i) =>
-    toExample(systems[id], item, i),
-  );
-  quizOf[id] = rest.map((item) => ({ systemId: id, ...item }));
-}
 /**
+ * [bộ số, số thế mẫu, số thế luyện mắt, mã thế đầu tiên, hạt giống riêng].
  * Kết quả ôn tập và đáp án của huấn luyện viên lưu theo mã thế, nên mã không
- * bao giờ chuyển sang thế khác: thế không bộ số giữ mã cũ, thế mới lấy mã sau.
+ * bao giờ chuyển sang thế khác: bộ mới lấy mã sau mã lớn nhất đang có.
  */
-const code = (n) => `the-${String(n).padStart(2, "0")}`;
-const numbered = (items, from) =>
-  items.map((item, i) => ({ ...item, id: code(from + i) }));
-const coded = [
-  ...numbered([...quizOf["bo-50"], ...quizOf["plus-system"]], 1),
-  ...numbered([...quizOf["tuzul-ngan"], ...quizOf["tuzul-goc"]], 51),
+const PLAN = [
+  ["bo-50", 14, 22, 1],
+  ["plus-system", 8, 14, 23],
+  ["tuzul-ngan", 10, 10, 51, 20261228],
+  ["tuzul-goc", 10, 10, 61, 20261229],
+  ["a-bang-dai", 8, 8, 75, 20270102],
+  ["nhan-khong-ep", 8, 8, 83, 20270103],
+  ["ba-bang-con", 10, 10, 91, 20270104],
+  ["tuzul-mol", 8, 8, 101, 20270105],
 ];
-let last = Math.max(
-  ...[...coded, ...none.filter((item) => item.id)].map((item) =>
-    Number(item.id.slice(4)),
-  ),
-);
-for (const item of none)
-  coded.push({ ...item, id: item.id || code(++last), systemId: null });
-coded.sort((a, b) => Number(a.id.slice(4)) - Number(b.id.slice(4)));
-const quiz = coded.map((item) => ({
+const code = (n) => `the-${String(n).padStart(2, "0")}`;
+const number = (item) => Number(item.id.slice(4));
+const toQuiz = (item) => ({
   id: item.id,
   balls: item.balls,
   shot: item.shot,
   answer: {
-    systemId: item.systemId,
+    systemId: item.systemId ?? null,
     numbers: item.numbers || null,
     orientation: item.orientation || null,
     why:
       item.why ||
-      `${formula(systems[item.systemId], item)}, ${describe(item)}, ép phê thuận`,
+      `${formula(systems[item.systemId], item)}, ${describe(item)}, ${item.shot.english ? "ép phê thuận" : "không ép phê"}`,
   },
   // Đáp án do engine dựng. Huấn luyện viên xác nhận trong trang Quản trị.
   labeledBy: null,
   labeledAt: null,
-}));
+});
+
+const old = JSON.parse(await readFile(quizPath, "utf8")).items;
+const wanted = process.argv.slice(2);
+const quiz = [];
+for (const [id, shown, asked, from, seed] of PLAN) {
+  if (wanted.length && !wanted.includes(id)) {
+    quiz.push(...old.filter((item) => item.answer.systemId === id));
+    continue;
+  }
+  const system = systems[id];
+  const maker = seed ? layoutMaker(seeded(seed)) : first;
+  const items = collect(system, shown + asked, maker, Boolean(seed));
+  const [examples, rest] = seed
+    ? split(items, shown, system.railOnly)
+    : [items.slice(0, shown), items.slice(shown)];
+  system.examples = examples.map((item, i) => toExample(system, item, i));
+  quiz.push(
+    ...rest.map((item, i) =>
+      toQuiz({ ...item, id: code(from + i), systemId: id }),
+    ),
+  );
+}
+const known = old.filter((item) => item.answer.systemId === null);
+if (!wanted.length || wanted.includes("khong-bo-so")) {
+  // Thế không bộ số giữ mã cũ nếu còn, thế mới lấy mã sau mã lớn nhất.
+  let last = Math.max(...[...old, ...quiz].map(number));
+  for (const item of noSystemLayouts(14, known))
+    quiz.push(toQuiz({ ...item, id: item.id || code(++last) }));
+} else quiz.push(...known);
+quiz.sort((a, b) => number(a) - number(b));
 await writeFile(bosoPath, JSON.stringify(doc, null, 2) + "\n");
 await writeFile(
   quizPath,

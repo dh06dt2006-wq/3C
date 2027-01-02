@@ -378,7 +378,7 @@ test("validateBosoDoc catches missing sources, broken scales and incomplete less
   for (const expected of [
     /schemaVersion phải là 2/,
     /thiếu cách đọc/,
-    /ba băng/,
+    /hai tới bốn băng/,
     /mức sai số/,
     /mốc tăng dần/,
     /Thiếu nguồn/,

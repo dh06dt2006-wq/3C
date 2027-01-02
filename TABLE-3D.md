@@ -4,14 +4,14 @@ Trang `#ban`, mục **Bàn 3D** trên thanh điều hướng.
 
 ## Người học làm gì ở đây
 
-1. Chọn bộ số (Bộ 50, Plus System, Tüzül ngắn–dài–ngắn, Tüzül ¼ bàn, bộ tự thêm có thang số) hoặc **Thế tự do**. Ba bộ Tüzül chỉ tính số không có ở đây, lý do ở `BOSO-SYSTEMS.md`.
+1. Chọn bộ số (Bộ 50, Plus System, Tüzül ngắn–dài–ngắn, Tüzül ¼ bàn, A băng chạm dài, Ngắn–dài–ngắn nhân, Ba băng con không ép phê, Tüzül MOL, bộ tự thêm có thang số) hoặc **Thế tự do**. Chín bộ chỉ tính số không có ở đây, lý do ở `BOSO-SYSTEMS.md`.
 2. Đọc đề: "Đưa bi chủ về 25 ở băng thứ ba. Đánh vào số mấy?"
 3. Chọn điểm đánh: kéo đĩa vàng trên băng, kéo thanh trượt hoặc bấm − / +.
 4. Bấm **Đánh**. App chạy cú, ghi 1, 2, 3 ở các lần chạm băng, rồi cho biết số chuẩn, bi về đâu, có điểm hay không, và vẽ đường đúng cạnh đường vừa đánh.
 
 | Kiểu tập | Thế bi lấy từ đâu |
 | --- | --- |
-| Thế mẫu | 14 thế Bộ 50, 8 thế Plus System, 10 thế mỗi bộ Tüzül, 5 thế tự do trong `data/boso.json` |
+| Thế mẫu | 14 thế Bộ 50, 8 thế Plus System, 10 thế cho Tüzül ngắn–dài–ngắn, Tüzül ¼ bàn và Ba băng con, 8 thế cho A băng chạm dài, Ngắn–dài–ngắn nhân và MOL, 5 thế tự do trong `data/boso.json` |
 | Ngẫu nhiên | Sinh tại chỗ bằng `physics/layouts.mjs`, chỉ hiện khi engine xác nhận ghi điểm. Tìm quá 1,2 giây thì lấy một thế mẫu lật sang góc khác |
 | Tự đặt bi | Kéo ba bi, chọn điểm trúng và kiểu cú; app tính điểm đánh rồi cho đánh thử |
 
@@ -25,7 +25,7 @@ Trang `#ban`, mục **Bàn 3D** trên thanh điều hướng.
 
 ## Chấm
 
-- Đúng khi điểm đánh lệch không quá 2 (Bộ 50, Tüzül) hoặc 0,25 (Plus System). Đây là mức app tự đặt, không phải số đo ngoài bàn.
+- Đúng khi điểm đánh lệch không quá 2 (Bộ 50, Tüzül, hai bộ nhân), 3 (MOL), 0,5 (Ba băng con) hoặc 0,25 (Plus System). Đây là mức app tự đặt, không phải số đo ngoài bàn.
 - Chỉ lần đánh đầu của mỗi lượt mở thế được lưu (`kind: "ban3d"`, kỹ năng Tính số; thế tự do tính vào Độ dày). Xem mẫu hoặc bật Tính hộ thì không lưu.
 - Thế chạm bi trước: app tìm độ dày để bi chủ đi theo đúng số người học chọn, nên bài này chỉ chấm việc tính số.
 

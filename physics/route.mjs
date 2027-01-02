@@ -90,19 +90,23 @@ export function describeRails(rails) {
  */
 export function measureRoute(system, route) {
   if (!route.leg || !system.scales) return null;
+  // Bộ không ép phê chỉ nói về cú không ép phê; có bộ chỉ dành cho cú a băng.
+  const { spin } = system.conditions || {};
+  if (spin === "none" && route.ep) return null;
+  if (system.railOnly && route.leg.ballFirst) return null;
   const rails = route.leg.rails;
   const orientation = matchOrientation(
     system,
     rails.map((step) => step.rail),
   );
   if (!orientation) return null;
-  const wanted = { running: 1, reverse: -1 }[system.conditions?.spin];
+  const wanted = { running: 1, reverse: -1 }[spin];
   const spinOk = !wanted || rails[0].running === wanted;
   const numbers = readNumbers(
     atEp(system, route.ep),
     orientation,
     route.leg.origin,
-    rails.slice(0, 3).map((step) => step.at),
+    rails.slice(0, system.route.length).map((step) => step.at),
   );
   return {
     residual: null,
@@ -155,7 +159,7 @@ export function solveBallFirst({
       targetBall,
       cutAngle,
       force,
-      english: spinSide * ep,
+      english: spinSide * ep || 0,
       aimPoint: null,
     };
     const shot = runShot(balls, config, tableProfile);

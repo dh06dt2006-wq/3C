@@ -142,7 +142,8 @@ export function quizAnswer(item, labels = {}) {
   return label ? { ...item.answer, ...label, byCoach: true } : item.answer;
 }
 /** Sai số cho phép khi tính số: 3 điểm ở Bộ 50, nửa nút ở Plus System. */
-export const quizTolerance = (system) => (system?.decimals ? 0.5 : 3);
+export const quizTolerance = (system) =>
+  system?.aimSlack ? system.aimSlack * 1.5 : system?.decimals ? 0.5 : 3;
 export function gradeQuiz(item, reply, systems, labels) {
   const answer = quizAnswer(item, labels);
   const system = systems.find((s) => s.id === answer.systemId) || null;

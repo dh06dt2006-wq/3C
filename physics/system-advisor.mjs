@@ -7,8 +7,8 @@ import { assertPlayableLayout, shotCandidates, stability } from "./coach.mjs";
 import { cueRoute, describeRails, measureRoute, runShot } from "./route.mjs";
 import {
   atEp,
-  evaluateFormulaTemplate,
   isPlayable,
+  roundNumbers,
   tableLevels,
 } from "../ui/boso-model.mjs";
 import {
@@ -36,7 +36,9 @@ export function systemCandidates(systems) {
     (a, b) => b - a,
   );
   for (const ep of levels) {
-    for (const side of [-1, 1])
+    const users = systems.filter((system) => tableLevels(system).includes(ep));
+    const sides = ep ? [-1, 1] : [1];
+    for (const side of users.every((system) => system.railOnly) ? [] : sides)
       for (const targetBall of ["one", "two"])
         for (let cut = -70; cut <= 70; cut += 2.5)
           list.push({
@@ -45,29 +47,38 @@ export function systemCandidates(systems) {
             cutAngle: Math.max(-MAX_CUT_ANGLE, Math.min(MAX_CUT_ANGLE, cut)),
             // Chạm bi trước mất bớt lực nên cần mạnh hơn đánh băng trước.
             force: Math.min(100, force + 15),
-            english: side * ep,
+            english: side * ep || 0,
             aimPoint: null,
           });
-    // Đánh băng trước: chỉ thử loại băng mà bộ dùng mức ép phê này nhắm vào.
-    const kinds = systems
-      .filter((system) => tableLevels(system).includes(ep))
-      .flatMap((system) => system.scales.aim.map((s) => s.rail.split("-")[0]));
-    for (const side of [-1, 1])
+    // Đánh băng trước: chỉ thử loại băng mà bộ dùng mức ép phê này nhắm vào,
+    // với độ cao đầu cơ và lực của bộ đó.
+    const styles = (kind) => {
+      const found = new Map();
+      for (const { scales, conditions = {} } of users) {
+        if (!scales.aim.some(({ rail }) => rail.startsWith(kind))) continue;
+        const height = conditions.vertical || 0;
+        const own = Math.max(conditions.force || 0, found.get(height) || force);
+        found.set(height, own);
+      }
+      return found;
+    };
+    for (const side of sides)
       for (const edge of ["left", "right", "top", "bottom"]) {
         const long = edge === "top" || edge === "bottom";
-        if (!kinds.includes(long ? "long" : "short")) continue;
-        for (let spot = 6; spot <= 94; spot += long ? 2 : 4)
-          list.push({
-            ...base,
-            targetBall: "one",
-            cutAngle: 0,
-            force,
-            english: side * ep,
-            aimPoint: cushionAimPoint({
-              x: edge === "left" ? 0 : edge === "right" ? 100 : spot,
-              y: edge === "top" ? 0 : edge === "bottom" ? 100 : spot,
-            }),
-          });
+        for (const [vertical, own] of styles(long ? "long" : "short"))
+          for (let spot = 6; spot <= 94; spot += long ? 2 : 4)
+            list.push({
+              ...base,
+              targetBall: "one",
+              cutAngle: 0,
+              force: own,
+              english: side * ep || 0,
+              vertical,
+              aimPoint: cushionAimPoint({
+                x: edge === "left" ? 0 : edge === "right" ? 100 : spot,
+                y: edge === "top" ? 0 : edge === "bottom" ? 100 : spot,
+              }),
+            });
       }
   }
   return list;
@@ -80,10 +91,18 @@ export function systemCandidates(systems) {
 export function classifyShot(route, systems) {
   let best = null,
     reverse = null,
+    otherEp = null,
     outside = null;
   for (const system of systems) {
+    const [low, high] = system.conditions?.ep || [0, 9];
+    const ownEp = route.ep >= low && route.ep <= high;
     const numbers = measureRoute(system, route);
     if (!numbers) continue;
+    // Bộ ghi rõ mức ép phê đã kiểm thì không đem so với cú ở mức khác.
+    if (system.tableEp && !ownEp) {
+      otherEp ??= system;
+      continue;
+    }
     if (!numbers.spinOk) {
       reverse ??= system;
       continue;
@@ -95,8 +114,10 @@ export function classifyShot(route, systems) {
     const gap = Math.abs(numbers.residual);
     const { fit, near } = system.tolerance;
     const verdict = gap <= fit ? "fit" : gap <= near ? "near" : "none";
-    if (!best || gap / near < best.rank)
-      best = { system, numbers, verdict, rank: gap / near, gap };
+    // Cùng khớp thì ưu tiên bộ dùng đúng mức ép phê của cú này.
+    const rank = gap / near + (ownEp ? 0 : 1);
+    if (!best || rank < best.rank)
+      best = { system, numbers, verdict, rank, gap };
   }
   if (!best)
     return {
@@ -105,11 +126,11 @@ export function classifyShot(route, systems) {
         ? `Đường băng giống ${outside.name} nhưng điểm đầu hoặc điểm trúng nằm ngoài thang số`
         : reverse
           ? `Đường băng giống ${reverse.name} nhưng bi không có ép phê thuận`
-          : "Thứ tự băng không thuộc bộ số nào đang có",
+          : otherEp
+            ? `Đường băng giống ${otherEp.name} nhưng bộ đó không tính cho cú ${route.ep ? `${text(route.ep)} EP` : "không ép phê"}`
+            : "Thứ tự băng không thuộc bộ số nào đang có",
     };
   const residual = round(best.gap, best.system);
-  const start = round(best.numbers.start, best.system),
-    aim = round(best.numbers.aim, best.system);
   if (best.verdict === "none")
     return {
       verdict: "none",
@@ -123,17 +144,11 @@ export function classifyShot(route, systems) {
     residual,
     // Điểm trúng lấy theo công thức để phép tính luôn đúng; phần bi lệch khỏi
     // công thức nằm ở `residual`.
-    numbers: {
-      start,
-      aim,
-      arrival: round(
-        evaluateFormulaTemplate(atEp(best.system, route.ep).formulaTemplate, {
-          start,
-          aim,
-        }).result,
-        best.system,
-      ),
-    },
+    numbers: roundNumbers(
+      atEp(best.system, route.ep),
+      best.numbers,
+      10 ** -(best.system.decimals ?? 0),
+    ),
   };
 }
 

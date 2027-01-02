@@ -14,8 +14,8 @@ import {
   systemCandidates,
 } from "../physics/system-advisor.mjs";
 import { gradeChoice, guideFor } from "../ui/advisor-panel.mjs";
-import { atEp, isPlayable } from "../ui/boso-model.mjs";
-import { ORIENTATIONS, orientationById, predict } from "../ui/boso-solver.mjs";
+import { atEp, isPlayable, predict } from "../ui/boso-model.mjs";
+import { ORIENTATIONS, orientationById } from "../ui/boso-solver.mjs";
 import { CURRENT_SHOT, caromResult } from "../ui/replay-model.mjs";
 
 const read = async (name) =>
@@ -207,7 +207,14 @@ test("advisor returns at most three scoring options with reasons", () => {
 });
 
 test("advisor recognises the new table systems at their own english", () => {
-  for (const id of ["tuzul-ngan", "tuzul-goc"]) {
+  for (const id of [
+    "tuzul-ngan",
+    "tuzul-goc",
+    "a-bang-dai",
+    "nhan-khong-ep",
+    "ba-bang-con",
+    "tuzul-mol",
+  ]) {
     const system = byId(usable, id);
     for (const example of system.examples) {
       const route = cueRoute(runShot(example.balls, example.shot));
@@ -216,9 +223,11 @@ test("advisor recognises the new table systems at their own english", () => {
       assert.equal(match.orientation, example.orientation, example.id);
       const { start, aim, arrival } = match.numbers;
       const filled = atEp(system, example.shot.english);
-      assert.equal(predict(filled, start, aim), arrival, example.id);
+      const gap = Math.abs(predict(filled, start, aim) - arrival);
+      assert.ok(gap < 1e-6, example.id);
     }
-    const first = system.examples.find((e) => !e.shot.aimPoint);
+    const first =
+      system.examples.find((e) => !e.shot.aimPoint) || system.examples[0];
     const { options } = advisePosition({
       balls: first.balls,
       systems,
@@ -229,8 +238,22 @@ test("advisor recognises the new table systems at their own english", () => {
   }
   // Bộ chỉ tính số không bao giờ được gợi ý.
   const names = systems.filter((s) => s.scales && !isPlayable(s));
-  assert.equal(names.length, 3);
+  assert.equal(names.length, 9);
   assert.ok(names.every((s) => !usable.includes(s)));
+});
+
+test("a system is only compared with shots at its own english", () => {
+  const system = byId(usable, "a-bang-dai");
+  const example = system.examples.find((e) => Math.abs(e.shot.english) === 4);
+  const read = (english) =>
+    classifyShot(
+      cueRoute(runShot(example.balls, { ...example.shot, english })),
+      [system],
+    );
+  assert.equal(read(example.shot.english).verdict, "fit");
+  const weak = read(example.shot.english / 2);
+  assert.equal(weak.verdict, "none");
+  assert.match(weak.why, /A băng chạm dài nhưng bộ đó không tính cho cú 2 EP/);
 });
 
 test("advisor says no system when every scoring shot misses the formulas", () => {
@@ -266,10 +289,10 @@ test("advisor returns no options when nothing scores and rejects bad layouts", (
 
 test("sweep covers both sides, both object balls and all four rails", () => {
   const list = systemCandidates(usable);
-  assert.ok(list.length > 600 && list.length < 1100, `${list.length}`);
+  assert.ok(list.length > 1500 && list.length < 2000, `${list.length}`);
   assert.deepEqual(
     [...new Set(list.map((c) => c.english))].sort((a, b) => a - b),
-    [-2, -1, 1, 2],
+    [-4, -3, -2, -1, 0, 1, 2, 3, 4],
   );
   // Chỉ có bộ 2 EP nhắm băng dài thì không phí lượt thử vào mức khác.
   const alone = systemCandidates([BO_50]);
@@ -277,6 +300,9 @@ test("sweep covers both sides, both object balls and all four rails", () => {
   assert.ok(
     alone.every((c) => !c.aimPoint || c.aimPoint.y < 4 || c.aimPoint.y > 96),
   );
+  // Bộ chỉ dành cho cú a băng thì không thử chạm bi trước.
+  const railOnly = systemCandidates([byId(usable, "a-bang-dai")]);
+  assert.ok(railOnly.length && railOnly.every((c) => c.aimPoint));
   assert.ok(list.some((c) => c.targetBall === "two"));
   for (const [axis, value] of [
     ["x", 0],
@@ -291,9 +317,12 @@ test("sweep covers both sides, both object balls and all four rails", () => {
 });
 
 test("quiz answers are what the engine actually produces", () => {
-  assert.equal(quiz.items.length, 70);
+  assert.equal(quiz.items.length, 104);
   const ids = quiz.items.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
+  // Mỗi thế chỉ có một mã, không hỏi lại cùng một thế dưới mã khác.
+  const layouts = new Set(quiz.items.map((i) => JSON.stringify(i.balls)));
+  assert.equal(layouts.size, quiz.items.length);
   for (const item of quiz.items) {
     const route = cueRoute(runShot(item.balls, item.shot));
     assert.equal(route.scored, true, item.id);

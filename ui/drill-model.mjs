@@ -23,8 +23,10 @@ import { atEp } from "./boso-model.mjs";
 import { MAX_CUT_ANGLE, TABLE_WORLD } from "./replay-model.mjs";
 
 /** Bước chọn điểm đánh, và độ lệch còn được tính là đúng. */
-export const aimStep = (system) => (system.decimals ? 0.25 : 1);
-export const aimTolerance = (system) => (system.decimals ? 0.25 : 2);
+export const aimStep = (system) =>
+  system.aimStep ?? (system.decimals ? 0.25 : 1);
+export const aimTolerance = (system) =>
+  system.aimSlack ?? (system.decimals ? 0.25 : 2);
 export const FREE = "tu-do";
 
 /** Các thế mẫu của một bộ số, hoặc thế tự do khi `systemId` là FREE. */
@@ -182,8 +184,13 @@ export function firstAim(drill, system) {
   const gap = aimTolerance(system) * 2;
   if (!drill.numbers || Math.abs(middle - drill.numbers.aim) > gap)
     return middle;
-  const away = middle + gap * 2 <= high ? middle + gap * 2 : middle - gap * 2;
-  return Math.max(low, Math.min(high, away));
+  // Khoảng đánh được có khi rất hẹp, lúc đó đứng ở đầu xa đáp án hơn.
+  const ends = [low, high];
+  const off = (aim) => Math.abs(aim - drill.numbers.aim);
+  if (off(low) < off(high)) ends.reverse();
+  return [middle + gap * 2, middle - gap * 2, ...ends].find(
+    (aim) => aim >= low && aim <= high && off(aim) > aimTolerance(system),
+  );
 }
 
 /**
@@ -312,8 +319,8 @@ export function placeDrill({
           targetBall: "one",
           cutAngle: 0,
           force: force + 5,
-          english: spinSide * ep,
-          vertical: 0,
+          english: spinSide * ep || 0,
+          vertical: system.conditions.vertical || 0,
           delivery: "Vừa",
           aimPoint: solved.aimPoint,
         },
@@ -338,7 +345,8 @@ export function randomDrill(system, { random = Math.random, tries = 4 } = {}) {
   const maker = layoutMaker(random);
   for (let i = 0; i < tries; i++) {
     const orientation = maker.pick(ORIENTATIONS);
-    const find = random() < 0.5 ? maker.railFirst : maker.ballFirst;
+    const find =
+      system.railOnly || random() < 0.5 ? maker.railFirst : maker.ballFirst;
     const item = find(system, orientation);
     if (item) return toDrill(item, system);
   }

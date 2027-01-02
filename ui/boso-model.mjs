@@ -167,7 +167,12 @@ const span = ([low, high]) =>
 /** Các mức ép phê người học được chọn khi tính số bằng bộ này. */
 export function epChoices(system) {
   const own = system.conditions?.ep;
-  return span(system.spinValue || own?.[1] === 0 ? own : [1, 4]);
+  const fixed =
+    system.spinValue ||
+    system.tableEp ||
+    system.simulated === false ||
+    own?.[1] === 0;
+  return span(fixed ? own : [1, 4]);
 }
 /** Các mức ép phê dùng để bày thế bi, nơi mô phỏng chạy khớp công thức. */
 export const tableLevels = (system) => span(system.tableEp || [2, 2]);
@@ -181,15 +186,126 @@ export const placeLevels = (system) =>
 export const isPlayable = (system) =>
   Boolean(system?.scales) && system.simulated !== false;
 
-/** "18 + 10 − 20 = 8" theo đúng thứ tự trong công thức của bộ số. */
+/** Giá trị nội suy giữa các mốc [điểm đầu, số] của một bảng tra. */
+export function correctionAt(table, start) {
+  const points = table?.points;
+  if (!points?.length) return 0;
+  if (start <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1],
+      [x1, y1] = points[i];
+    if (start <= x1) return y0 + ((y1 - y0) * (start - x0)) / (x1 - x0);
+  }
+  return points.at(-1)[1];
+}
+/** Số phụ tra theo điểm đầu (Bộ 50 bốn băng), rỗng với bộ không có bảng. */
+export const extraNumbers = (system, start) =>
+  system.startTable ? { extra: correctionAt(system.startTable, start) } : {};
+
+const covers = (range, value) =>
+  !range || (value >= range[0] - 1e-9 && value <= range[1] + 1e-9);
+/**
+ * Công thức áp dụng cho một cặp điểm đầu, điểm trúng. Hệ 3-6-9 đổi phép tính
+ * theo từng khoảng (`formulas`); bộ khác chỉ có một công thức.
+ */
+export function formulaAt(system, { start, arrival }) {
+  const own = (system.formulas || []).find(
+    (item) => covers(item.start, start) && covers(item.arrival, arrival),
+  );
+  return own?.template || system.formulaTemplate;
+}
+/** Điểm trúng theo công thức, hoặc null khi công thức còn thiếu giá trị. */
+export function predict(system, start, aim) {
+  const values = { start, aim, ...extraNumbers(system, start) };
+  const solve = (template) => {
+    const { ok, result } = evaluateFormulaTemplate(template, values);
+    return ok ? result : null;
+  };
+  for (const item of system.formulas || []) {
+    if (!covers(item.start, start)) continue;
+    const arrival = solve(item.template);
+    if (arrival !== null && covers(item.arrival, arrival)) return arrival;
+  }
+  return system.formulas ? null : solve(system.formulaTemplate);
+}
+/** Điểm đánh theo công thức khi đã biết điểm đầu và điểm trúng. */
+export function aimFor(system, start, arrival) {
+  const { ok, result } = evaluateFormulaTemplate(
+    formulaAt(system, { start, arrival }),
+    { start, arrival, ...extraNumbers(system, start) },
+  );
+  return ok ? result : null;
+}
+/** Bộ ghi điểm đánh ở vế kết quả, ví dụ "đầu × trúng = đánh". */
+export const givesAim = (system) =>
+  system.formulaTemplate.at(-1).roleId === "aim";
+/**
+ * Làm tròn số đo được mà phép tính vẫn đúng: hai số đem tính được làm tròn theo
+ * bước `unit`, số còn lại lấy từ công thức. Bộ "đầu × trúng = đánh" thì điểm
+ * trúng suy từ điểm đánh rồi mới làm tròn.
+ */
+export function roundNumbers(system, { start, aim }, unit) {
+  const tidy = (value) => value && Number(value.toFixed(6));
+  const snap = (value) => tidy(Math.round(value / unit) * unit);
+  const first = snap(start);
+  const target = givesAim(system) ? null : snap(aim);
+  const arrival =
+    target === null
+      ? snap(predict(system, first, aim))
+      : tidy(predict(system, first, target));
+  return {
+    start: first,
+    aim: target ?? tidy(aimFor(system, first, arrival)),
+    arrival,
+  };
+}
+
+/**
+ * Các thành phần của phép tính với số đã điền, theo đúng thứ tự trong công thức.
+ * Công thức tính lần lượt từ trái sang, nên nhân chia đứng sau cộng trừ thì phần
+ * trước nó được đặt trong ngoặc.
+ */
+export function equationTerms(system, numbers) {
+  const all = { ...numbers, ...extraNumbers(system, numbers.start) };
+  const sides = [[]];
+  for (const token of formulaAt(system, numbers)) {
+    if (token.op === "=") sides.push([]);
+    else if (token.kind === "operator") sides.at(-1).push({ op: token.op });
+    else
+      sides.at(-1).push({
+        role: token.roleId,
+        value: token.value ?? all[token.roleId],
+        ...(token.name ? { name: token.name } : {}),
+      });
+  }
+  const wrapped = sides.map((terms) => {
+    const sum = terms.findIndex((t) => t.op === "+" || t.op === "−");
+    const product = terms.findIndex((t) => t.op === "×" || t.op === "÷");
+    return sum < 0 || product < sum
+      ? terms
+      : [
+          { op: "(" },
+          ...terms.slice(0, product),
+          { op: ")" },
+          ...terms.slice(product),
+        ];
+  });
+  return [...wrapped[0], { op: "=" }, ...wrapped[1]];
+}
+/** Số kiểu Việt; số âm đứng sau một dấu tính thì nằm trong ngoặc. */
+export function termText({ value }, before, digits = 2) {
+  const text = String(Number(value.toFixed(digits)))
+    .replace("-", "−")
+    .replace(".", ",");
+  return value < 0 && before && before.op !== "(" ? `(${text})` : text;
+}
+/** "18 + 10 − 20 = 8" hoặc "(14 − 6) ÷ 2 = 4". */
 export const formulaText = (system, numbers) =>
-  system.formulaTemplate
-    .map((token) =>
-      token.kind === "operator"
-        ? token.op
-        : String(token.value ?? numbers[token.roleId]).replace(".", ","),
-    )
-    .join(" ");
+  equationTerms(system, numbers)
+    .map((term, i, all) => term.op || termText(term, all[i - 1]))
+    .join(" ")
+    .replace("( ", "(")
+    .replace(" )", ")");
 
 /** Merge boso systems into SYSTEMS without overwriting existing ids. */
 export function mergeBosoSystems(existing, bosoSystems) {
@@ -300,10 +416,11 @@ function validateScales(system) {
   }
   if (
     !Array.isArray(system.route) ||
-    system.route.length !== 3 ||
+    system.route.length < 2 ||
+    system.route.length > 4 ||
     system.route.some((rail) => !RAILS[rail])
   )
-    errors.push("Thiếu thứ tự ba băng");
+    errors.push("Thiếu thứ tự băng, hoặc không phải hai tới bốn băng");
   const { fit, near, aim } = system.tolerance || {};
   if (!(aim > 0 && fit > 0 && near >= fit)) errors.push("Thiếu mức sai số");
   const { conditions } = system;
@@ -315,10 +432,10 @@ function validateScales(system) {
   const spin = system.formulaTemplate?.some((t) => t?.roleId === "spin");
   if (Boolean(spin) !== Boolean(system.spinValue))
     errors.push("Công thức và giá trị ép phê không khớp nhau");
-  if (system.spinValue && !(conditions?.ep?.[0] > 0))
+  if (system.spinValue && !(conditions?.ep?.[0] >= 0))
     errors.push("Bộ có giá trị ép phê phải ghi khoảng ép phê");
   const levels = system.tableEp;
-  if (levels && !(levels[0] >= 1 && levels[1] >= levels[0]))
+  if (levels && !(levels[0] >= 0 && levels[1] >= levels[0]))
     errors.push("Mức ép phê trên bàn mô phỏng không hợp lệ");
   if (system.simulated === false && system.examples?.length)
     errors.push("Bộ chưa mô phỏng được thì không có thế mẫu");

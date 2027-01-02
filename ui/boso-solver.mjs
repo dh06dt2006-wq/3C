@@ -6,7 +6,7 @@
  * DIAMOND_INSET mét; số đọc tại mép băng (`edge`) lấy ngay chỗ bi chạm băng.
  */
 import { TABLE_WORLD } from "./replay-model.mjs";
-import { evaluateFormulaTemplate } from "./boso-model.mjs";
+import { correctionAt, predict } from "./boso-model.mjs";
 
 /** Khoảng cách tâm nút tới mép băng, mét. Giả định, cần đo lại trên bàn thật. */
 export const DIAMOND_INSET = 0.09;
@@ -129,7 +129,11 @@ export function scaleLabels(system, orientation = ORIENTATIONS[0]) {
           railPointAt(s.rail, s.from + k * direction, s.read),
           orientation,
         );
-      for (let k = 0; k <= Math.abs(s.to - s.from); k++) {
+      // Đoạn thang dừng giữa hai nút (Tüzül MOL) thì ghi thêm số ở chỗ dừng.
+      const length = Math.abs(s.to - s.from);
+      const marks = Array.from({ length: Math.floor(length) + 1 }, (_, k) => k);
+      if (length % 1) marks.push(length);
+      for (const k of marks) {
         const value = s.value + k * s.step;
         let point = at(k);
         const same = labels.find(
@@ -184,26 +188,23 @@ function readAlong(segments, from, to) {
   return null;
 }
 
-/** Sai số cộng thêm vào điểm trúng, nội suy giữa các mốc trong bảng. */
-export function correctionAt(table, start) {
-  const points = table?.points;
-  if (!points?.length) return 0;
-  if (start <= points[0][0]) return points[0][1];
-  for (let i = 1; i < points.length; i++) {
-    const [x0, y0] = points[i - 1],
-      [x1, y1] = points[i];
-    if (start <= x1) return y0 + ((y1 - y0) * (start - x0)) / (x1 - x0);
+/**
+ * Điểm đầu của tia đi từ `origin` tới `target`. Phần lớn bộ số kéo dài tia về
+ * phía sau; hệ 3-6-9 (`startCorner`) kẻ từ góc bàn đối diện qua bi chủ, nên số
+ * này không đổi theo điểm đánh. `from` là đầu kia của tia ngắm để vẽ.
+ */
+function startOf(system, origin, target) {
+  const corner = system.startCorner;
+  if (!corner) {
+    const start = readAlong(system.scales.start, target, origin);
+    return start && { value: start.value, from: start.point };
   }
-  return points.at(-1)[1];
+  const from = railMeters(corner.rail, corner.position, "ray");
+  const start = readAlong(system.scales.start, from, origin);
+  return (
+    start && { value: start.value, from: origin, guide: [from, start.point] }
+  );
 }
-/** Điểm trúng theo công thức, hoặc null khi công thức còn thiếu giá trị. */
-export const predict = (system, start, aim) => {
-  const result = evaluateFormulaTemplate(system.formulaTemplate, {
-    start,
-    aim,
-  });
-  return result.ok ? result.result : null;
-};
 /** Đọc điểm đầu khi tia hướng tới số `aim` đi qua `origin` (mét, hướng chuẩn). */
 function rayFor(system, origin, aim) {
   const mark = positionOf(system.scales.aim, aim);
@@ -211,9 +212,15 @@ function rayFor(system, origin, aim) {
   const target = railMeters(mark.rail, mark.position, mark.read);
   const edge = exitFrame(origin, target, 0);
   if (!edge || edge.rail !== mark.rail) return null;
-  const start = readAlong(system.scales.start, target, origin);
+  const start = startOf(system, origin, target);
   return start
-    ? { start: start.value, from: start.point, to: target, edge: edge.point }
+    ? {
+        start: start.value,
+        from: start.from,
+        guide: start.guide,
+        to: target,
+        edge: edge.point,
+      }
     : null;
 }
 
@@ -238,7 +245,7 @@ export function readAim(system, orientation, origin, at) {
   const [o, first] = [origin, at].map((p) =>
     toMeters(flipPoint(p, orientation)),
   );
-  const start = readAlong(system.scales.start, first, o);
+  const start = startOf(system, o, first);
   const aim = readAlong(system.scales.aim, o, first);
   if (!start || !aim) return null;
   const back = (p) => flipPoint(toPercent(p), orientation);
@@ -246,7 +253,7 @@ export function readAim(system, orientation, origin, at) {
     start: start.value,
     aim: aim.value,
     arrival: predict(system, start.value, aim.value),
-    ray: { from: back(start.point), to: back(aim.point) },
+    ray: { from: back(start.from), to: back(aim.point) },
   };
 }
 /** Số của thang gần `point` nhất, tính theo bước `step`, kèm khoảng cách mét. */
@@ -289,8 +296,9 @@ export function solveSystem({
   const gap = (aim) => {
     const ray = rayFor(system, point, aim);
     if (!ray) return null;
-    const wanted = arrival + correctionAt(table, ray.start);
-    return predict(system, ray.start, aim) + tableOffset - wanted;
+    const predicted = predict(system, ray.start, aim);
+    if (predicted === null) return null;
+    return predicted + tableOffset - arrival - correctionAt(table, ray.start);
   };
   const [low, high] = scaleRange(system.scales.aim);
   const step = (high - low) / 70;
@@ -336,6 +344,7 @@ export function solveSystem({
     tableOffset,
     orientation: orientation.id,
     ray: { from: back(ray.from), to: back(ray.to) },
+    guide: ray.guide && { from: back(ray.guide[0]), to: back(ray.guide[1]) },
     aimPoint: clampPoint(back(ray.edge)),
     arrivalPoint: arrivalPoint(system, arrival, orientation),
     spinSide: runningSide(system, orientation),
@@ -398,18 +407,21 @@ export function matchOrientation(system, rails) {
 /**
  * Đọc ba số của một đường bi đã mô phỏng.
  * @param {{x:number,y:number}} origin nơi bi chủ xuất phát tới băng đầu
- * @param {Array<{x:number,y:number}>} contacts tọa độ ba lần chạm băng đầu
+ * @param {Array<{x:number,y:number}>} contacts tọa độ các lần chạm băng; điểm
+ * trúng đọc ở lần cuối của `route`, có thể là băng thứ hai, thứ ba hay thứ tư
  */
 export function readNumbers(system, orientation, origin, contacts) {
-  const [o, first, second, third] = [origin, ...contacts].map((p) =>
+  const points = [origin, ...contacts].map((p) =>
     toMeters(flipPoint(p, orientation)),
   );
-  const start = readAlong(system.scales.start, first, o);
+  const [o, first] = points;
+  const [before, last] = points.slice(system.route.length - 1);
+  const start = startOf(system, o, first);
   const aim = readAlong(system.scales.aim, o, first);
   const edgeRead = system.scales.arrival[0].read === "edge";
   const arrival = edgeRead
-    ? edgeValue(system.scales.arrival, third)
-    : readAlong(system.scales.arrival, second, third)?.value;
+    ? edgeValue(system.scales.arrival, last)
+    : readAlong(system.scales.arrival, before, last)?.value;
   if (!start || !aim || !Number.isFinite(arrival)) return null;
   const predicted = predict(system, start.value, aim.value);
   return {

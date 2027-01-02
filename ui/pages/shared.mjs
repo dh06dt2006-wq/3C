@@ -8,7 +8,7 @@ import {
   flipPoint,
   scaleLabels,
 } from "../boso-solver.mjs";
-import { atEp, evaluateFormulaTemplate } from "../boso-model.mjs";
+import { aimFor, atEp, equationTerms, termText } from "../boso-model.mjs";
 import {
   STATUS_LABELS,
   clock,
@@ -19,8 +19,13 @@ import { ROLE_NAMES, tableSvg } from "../table-view.mjs";
 
 export const vi = (value, digits = 0) => {
   const factor = 10 ** digits;
-  return String(Math.round(value * factor) / factor).replace(".", ",");
+  return String(Math.round(value * factor) / factor)
+    .replace("-", "−")
+    .replace(".", ",");
 };
+/** Điểm trúng của bộ này nằm ở băng thứ mấy: "băng thứ ba". */
+export const arrivalRail = (system) =>
+  `băng thứ ${["nhất", "hai", "ba", "tư"][system.route.length - 1]}`;
 const RAIL_NAMES = {
   "long-top": "băng dài trên",
   "long-bottom": "băng dài dưới",
@@ -64,11 +69,11 @@ export function shownNumbers(system, { start, aim, arrival }, adjusted) {
   if (adjusted) return { start, aim, arrival };
   const factor = 10 ** (system.decimals ?? 0);
   const rounded = Math.round(start * factor) / factor;
-  const exact = evaluateFormulaTemplate(system.formulaTemplate, {
+  return {
     start: rounded,
+    aim: aimFor(system, rounded, arrival) ?? aim,
     arrival,
-  });
-  return { start: rounded, aim: exact.ok ? exact.result : aim, arrival };
+  };
 }
 /** Ba số của một thế, đặt đúng chỗ trên bàn. */
 export function numberMarks(system, numbers, orientation) {
@@ -108,15 +113,19 @@ export function legendHtml() {
 export function equationHtml(system, numbers, ep) {
   const own = ep === undefined ? system : atEp(system, ep);
   const fixed = { spin: `Ép phê ${own.level} EP`, factor: "Hệ số" };
-  const parts = own.formulaTemplate.map((token) => {
-    if (token.kind === "operator") return { op: token.op };
-    const role = token.roleId;
-    return role in fixed
-      ? { text: vi(token.value, 1), name: fixed[role], css: "is-fixed" }
-      : {
-          text: vi(numbers[role], own.decimals),
+  const parts = equationTerms(own, numbers).map((term, i, all) => {
+    if (term.op) return term;
+    const { role } = term;
+    return role in ROLE_NAMES
+      ? {
+          text: termText(term, all[i - 1], own.decimals),
           name: ROLE_NAMES[role],
           css: `tv-${role}`,
+        }
+      : {
+          text: termText(term, all[i - 1]),
+          name: term.name || fixed[role] || "",
+          css: "is-fixed",
         };
   });
   const spoken = parts
@@ -126,7 +135,7 @@ export function equationHtml(system, numbers, ep) {
     .map(({ op, text, name, css }) =>
       op
         ? `<i>${op}</i>`
-        : `<span class="eq-so ${css}"><b>${text}</b><small>${name}</small></span>`,
+        : `<span class="eq-so ${css}"><b>${text}</b>${name ? `<small>${name}</small>` : ""}</span>`,
     )
     .join("")}</div>`;
 }

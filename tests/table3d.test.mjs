@@ -25,12 +25,11 @@ import {
   aimAt,
   numberNear,
   orientationById,
-  predict,
   railPointAt,
   readAim,
   solveSystem,
 } from "../ui/boso-solver.mjs";
-import { atEp, isPlayable } from "../ui/boso-model.mjs";
+import { atEp, isPlayable, predict } from "../ui/boso-model.mjs";
 import * as table3d from "../ui/pages/table3d.mjs";
 import { diamondPoints } from "../ui/table-mesh.mjs";
 import { cuePath, timedCuePath } from "../ui/table-view.mjs";
@@ -253,8 +252,13 @@ test("hand placing keeps to the english levels the table can follow", () => {
   ctx.state.ban.placed = { ok: false, reason: null, numbers: null };
   const html = clean(table3d.render(ctx, "tu-dat"), "tự đặt bi");
   assert.equal(ctx.state.ban.place.ep, 1);
-  assert.match(html, /<option value="1" selected>/);
-  assert.doesNotMatch(html, /<option value="2">2 EP/);
+  // Chỉ có một mức thì không bắt chọn, mức đó ghi ngay dưới phép tính.
+  assert.doesNotMatch(html, /id="banEp"/);
+  assert.match(html, /Ép phê phải 1 EP, tính 5/);
+  Object.assign(ctx.state.ban, { systemId: "tuzul-goc" });
+  ctx.state.ban.placed = { ok: false, reason: null, numbers: null };
+  const quarter = clean(table3d.render(ctx, "tu-dat"), "¼ bàn");
+  assert.match(quarter, /<option value="2">2 EP/);
   // Thêm một mức ép phê thì điểm đánh tăng đúng phần giá trị của mức đó.
   const [drill] = drillsOf(boso, "tuzul-goc").filter(isRailFirst);
   const aimAtLevel = (ep) =>
@@ -433,7 +437,7 @@ test("a layout from the eye quiz opens on the table with its numbers", async () 
 
 test("hand-placed balls start from a playable layout for both kinds of shot", () => {
   for (const system of systems)
-    for (const first of ["rail", "one"]) {
+    for (const first of system.railOnly ? ["rail"] : ["rail", "one"]) {
       const ctx = makeContext();
       ctx.state.ban = table3d.tableState(system.id);
       ctx.state.ban.place.first = first;
@@ -445,6 +449,16 @@ test("hand-placed balls start from a playable layout for both kinds of shot", ()
       assert.deepEqual(model.movable, ["cue", "one", "two"]);
       assert.equal(model.marks.length, 3);
     }
+  // Đang chọn "chạm bi vàng trước" mà sang bộ chỉ có cú a băng thì về băng trước.
+  const ctx = makeContext();
+  ctx.state.ban = table3d.tableState("ba-bang-con");
+  ctx.state.ban.place.first = "one";
+  table3d.render(ctx, "ba-bang-con");
+  const html = clean(table3d.render(ctx, "a-bang-dai"), "a băng");
+  assert.match(html, /ở băng thứ hai/);
+  assert.equal(ctx.state.ban.place.first, "rail");
+  ctx.state.ban.param = undefined;
+  assert.doesNotMatch(table3d.render(ctx, "tu-dat"), /data-first/);
 });
 
 test("a system the coach just added works without any sample layout", () => {

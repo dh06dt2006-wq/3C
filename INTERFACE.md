@@ -30,7 +30,7 @@ Trước đây có 9 mục ngang hàng, trên điện thoại giấu sau nút �
 
 - Bàn 3D và Đánh tự do: nút Đánh và phần chỉnh cú luôn thấy khi mở trang, không phải cuộn. Trên điện thoại, bấm Đánh thì trang tự đưa bàn vào tầm nhìn.
 - Hôm nay: một thế mẫu thật, đổi theo ngày, không lộ đáp án.
-- Kỹ thuật: phần chấm nằm cạnh bài trên màn hình rộng. Bộ số: hiện 4 thế đầu, còn lại nằm trong "Xem thêm".
+- Kỹ thuật: phần chấm nằm cạnh bài trên màn hình rộng. Bộ số: hiện 4 thế đầu, còn lại nằm trong "Xem thêm". Danh sách bộ số chia ba nhóm: tập được trên Bàn 3D (luôn mở), chỉ tính số và chưa kiểm chứng (gập lại). Trên điện thoại, chọn một bộ thì trang cuộn tới bài của bộ đó.
 
 ## Màu và chữ
 

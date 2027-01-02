@@ -6,7 +6,7 @@
 | --- | --- |
 | `#home` | Hôm nay tập gì: một thế mẫu đổi theo ngày, tối đa 3 bài kèm lý do lấy từ kết quả đã lưu, sáu kỹ năng |
 | `#course` | Giáo trình Bộ 50, 6 bài, mỗi bài 5 bước: hiểu, xem, tính, đánh thử, ghi kết quả |
-| `#learn` | Các bộ số, bộ có nguồn đứng trước: Bộ 50, Plus System và 5 bộ Tüzül |
+| `#learn` | Các bộ số, bộ có nguồn đứng trước: Bộ 50, Plus System, 7 bộ Tüzül và 8 bộ khác |
 | `#calc` | Máy tính cho cả 7 bộ: kéo bi, chọn điểm trúng, ra điểm đầu và điểm đánh |
 | `#quiz` | Luyện mắt: 10 thế, 20 giây mỗi thế, chấm riêng chọn bộ và tính số |
 | `#technique` | Ra cơ, thang lực, ép phê và lực, tư thế, so mình với video mẫu |
@@ -59,7 +59,7 @@ Phần mềm đã có chỗ cho các việc này, nhưng dữ liệu phải đ�
 
 1. **Đánh cú mốc trên bàn thật.** Đánh các cặp số chuẩn, ghi điểm trúng rồi nhập ở `#calc` để bù theo bàn. Khoảng cách tâm nút tới mép băng không cần đo, vì chỉ làm số đánh đổi khoảng 0,2 điểm (`PHYSICS-V6.md`).
 2. **Huấn luyện viên duyệt nội dung** ở `#admin`. Hiện chưa mục nào được duyệt.
-3. **Huấn luyện viên gắn đáp án 70 thế luyện mắt** ở `#admin/dap-an`. Form giấu câu trả lời của app tới khi lưu, để tỷ lệ trùng ý không bị dẫn dắt. Điểm trúng có thể bỏ trống; khi đó thế chỉ chấm phần chọn bộ nếu khác bộ với app. Mốc cần đạt là app trùng ý từ 80%.
+3. **Huấn luyện viên gắn đáp án 104 thế luyện mắt** ở `#admin/dap-an`. Form giấu câu trả lời của app tới khi lưu, để tỷ lệ trùng ý không bị dẫn dắt. Điểm trúng có thể bỏ trống; khi đó thế chỉ chấm phần chọn bộ nếu khác bộ với app. Mốc cần đạt là app trùng ý từ 80%.
 4. **Người học thử và huấn luyện viên cùng chấm tư thế** ở `#technique/tu-the`, mỗi người chấm riêng. Trang tự so từng mục; mốc cần đạt là lệch tối đa 1 mục mỗi bài.
 
 ## Giới hạn
@@ -75,10 +75,10 @@ Phần mềm đã có chỗ cho các việc này, nhưng dữ liệu phải đ�
 
 ## Kiểm chứng
 
-- `npm test`: 236 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
+- `npm test`: 241 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
 - Trình duyệt Chromium ở bề ngang 1280 và 360 px, mỗi cỡ 25 bước: kéo bi và phím mũi tên ở máy tính, chạy thử mô phỏng, bù theo bàn, mở sang bàn 3D có tia và ba số, chọn bộ số, trọn 10 thế luyện mắt, học xong một bài, thang lực, so ba mức lực, checklist, duyệt nội dung, gắn đáp án, thêm video, thêm bộ số, xuất và nhập dữ liệu, tải lại trang. Không có lỗi console. Mọi trang không tràn ngang ở 360 px.
 - Video tự quay: mở hai video cùng lúc, đổi tốc độ và tua từng nấc; không có yêu cầu mạng nào. Rời trang là video biến mất.
-- Chọn bộ số cho 70 thế luyện mắt (28/12/2026, bốn bộ trên bàn): trùng đáp án dựng sẵn 67/70. Đáp án này do cùng engine dựng, **không thay được** đáp án của huấn luyện viên. Mỗi thế mất khoảng 7 giây trên máy kiểm tra.
+- Chọn bộ số cho 104 thế luyện mắt (02/01/2027, tám bộ trên bàn): bộ trong đáp án dựng sẵn nằm trong tối đa ba gợi ý ở 93/104 thế. 11 thế còn lại app gợi ý bộ khác cũng ghi điểm được. Đáp án này do cùng engine dựng, **không thay được** đáp án của huấn luyện viên. Mỗi thế mất khoảng 7–9 giây trên máy kiểm tra.
 - Ảnh: `docs/qa/learning-*.jpg`.
 
 Chưa kiểm trên điện thoại thật, và chưa phát thử được video YouTube ngay trong app.

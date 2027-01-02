@@ -7,40 +7,26 @@
  */
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { cueRoute, runShot } from "../physics/route.mjs";
+import { cueRoute, measureRoute, runShot } from "../physics/route.mjs";
 import { atEp } from "../ui/boso-model.mjs";
 import {
   aimAt,
   positionOf,
   railPointAt,
   scaleRange,
-  valueAt,
 } from "../ui/boso-solver.mjs";
 
 const inside = (p) => p.x > 3 && p.x < 97 && p.y > 5 && p.y < 95;
-/** Điểm trúng đo được: lần chạm băng đầu tiên trên băng của thang điểm trúng. */
-function landing(system, rails) {
-  const { arrival } = system.scales;
-  const step = rails
-    .slice(system.route.length - 1)
-    .find((item) => item.rail === arrival[0].rail);
-  if (!step) return null;
-  const along = arrival[0].rail.startsWith("long")
-    ? (step.at.x / 100) * 8
-    : (step.at.y / 100) * 4;
-  return valueAt(arrival, step.rail, along);
-}
-
-/** Các băng bi chủ chạm khi bi vàng được gác ở chỗ không cản đường. */
-function railsAlone(cue, shot) {
+/** Đường bi chủ khi bi vàng được gác ở chỗ không cản đường. */
+function routeAlone(cue, shot, rails) {
   for (const x of [1.6, 98.4])
     for (const y of [3.2, 50, 96.8]) {
       if (Math.hypot((x - cue.x) * 2, y - cue.y) < 12) continue;
-      const { steps, leg } = cueRoute(runShot({ cue, one: { x, y } }, shot));
-      if (!steps.slice(0, 5).some((step) => step.kind === "ball"))
-        return leg?.rails || [];
+      const route = cueRoute(runShot({ cue, one: { x, y } }, shot));
+      if (!route.steps.slice(0, rails).some((step) => step.kind === "ball"))
+        return route;
     }
-  return [];
+  return null;
 }
 /** Độ lệch điểm trúng của một cặp số, null khi bi không đi đúng đường băng. */
 export function deviation(base, { start, arrival, ep }) {
@@ -48,7 +34,7 @@ export function deviation(base, { start, arrival, ep }) {
   const [low, high] = scaleRange(system.scales.aim);
   const from = positionOf(system.scales.start, start);
   if (!from) return undefined;
-  const a = railPointAt(from.rail, from.position);
+  const a = railPointAt(from.rail, from.position, from.read);
   // Điểm đánh khớp công thức cho đúng cặp điểm đầu, điểm trúng này.
   let best = null;
   for (let aim = low; aim <= high + 1e-9; aim += 0.5) {
@@ -62,17 +48,22 @@ export function deviation(base, { start, arrival, ep }) {
     if (read && (!best || gap < best.gap)) best = { gap, read, cue: at(t) };
   }
   if (!best || best.gap > 0.6) return undefined;
-  const rails = railsAlone(best.cue, {
-    force: system.conditions.force,
-    english: ep * (system.conditions.runningSide === "left" ? -1 : 1),
-    targetBall: "one",
-    cutAngle: 0,
-    vertical: system.conditions.vertical || 0,
-    aimPoint: best.read.aimPoint,
-  });
-  const ok = system.route.every((rail, i) => rails[i]?.rail === rail);
-  const value = ok ? landing(system, rails) : null;
-  return value === null ? null : value - best.read.arrival;
+  const route = routeAlone(
+    best.cue,
+    {
+      force: system.conditions.force,
+      english: ep * (system.conditions.runningSide === "left" ? -1 : 1),
+      targetBall: "one",
+      cutAngle: 0,
+      vertical: system.conditions.vertical || 0,
+      aimPoint: best.read.aimPoint,
+    },
+    system.route.length,
+  );
+  const measured = route && measureRoute(base, route);
+  return Number.isFinite(measured?.arrival)
+    ? measured.arrival - best.read.arrival
+    : null;
 }
 
 /** Quét điểm đầu trong vùng chuẩn và điểm trúng ở nửa dễ đánh của thang. */

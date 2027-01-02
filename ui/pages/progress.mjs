@@ -8,7 +8,7 @@ import {
 import { streakSummary } from "../boso-model.mjs";
 import { arrivalPoint, orientationById, scaleLabels } from "../boso-solver.mjs";
 import { tableSvg } from "../table-view.mjs";
-import { vi } from "./shared.mjs";
+import { arrivalRail, vi } from "./shared.mjs";
 
 const lessonsOf = (ctx) =>
   ctx.state.content.courses.flatMap((course) => course.lessons);
@@ -58,7 +58,7 @@ function todayTableHtml(ctx) {
       },
     ],
     title: "Thế bi hôm nay",
-  })}<p class="today-ask">${ctx.escape(system.name)}: đưa bi chủ về <b class="tv-arrival">${goal}</b> ở băng thứ ba. Đánh vào số mấy?</p><a class="button ghost" href="#ban/${example.id}">Đánh thế này trên Bàn 3D</a></section>`;
+  })}<p class="today-ask">${ctx.escape(system.name)}: đưa bi chủ về <b class="tv-arrival">${goal}</b> ở ${arrivalRail(system)}. Đánh vào số mấy?</p><a class="button ghost" href="#ban/${example.id}">Đánh thế này trên Bàn 3D</a></section>`;
 }
 export function homeHtml(ctx) {
   const streak = streakSummary(ctx.state.gamification.streak, localDay());

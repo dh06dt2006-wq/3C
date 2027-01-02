@@ -3,12 +3,18 @@
  * thứ tự băng, đúng số, ghi điểm, không đá bi và chịu được sai lệch nhỏ.
  * Dùng cho script dựng thế mẫu và cho thế ngẫu nhiên trên Bàn 3D.
  */
-import { atEp, tableLevels } from "../ui/boso-model.mjs";
+import {
+  aimFor,
+  atEp,
+  givesAim,
+  predict,
+  roundNumbers,
+  tableLevels,
+} from "../ui/boso-model.mjs";
 import {
   ORIENTATIONS,
   flipPoint,
   positionOf,
-  predict,
   railPointAt,
   scaleRange,
   solveSystem,
@@ -55,13 +61,14 @@ export function verify(system, balls, shot, orientation) {
     measured.orientation !== orientation.id
   )
     return null;
-  const unit = system.decimals ? 0.5 : 1;
-  const start = Math.round(measured.start / unit) * unit,
-    aim = Math.round(measured.aim / unit) * unit;
-  const arrival = predict(atEp(system, route.ep), start, aim);
+  const { start, aim, arrival } = roundNumbers(
+    atEp(system, route.ep),
+    measured,
+    system.unit ?? (system.decimals ? 0.5 : 1),
+  );
   const { aim: aimLimit, fit } = system.tolerance;
   if (
-    Math.abs(measured.start - start) > aimLimit ||
+    Math.abs(measured.start - start) > (system.tolerance.start ?? aimLimit) ||
     Math.abs(measured.aim - aim) > aimLimit ||
     Math.abs(measured.arrival - arrival) > fit
   )
@@ -108,6 +115,23 @@ function choices(system) {
       aims: [8, 10, 12, 15, 18, 20, 25],
       arrivals: [2, 3, 5, 8, 10],
     };
+  // Thang đổi bước ở góc bàn nên chọn tay, để số đề bài tròn và dễ đánh.
+  if (system.id === "a-bang-dai")
+    return { starts: [3, 3.5, 4, 4.5, 5, 6], arrivals: [5, 6, 7, 8] };
+  if (system.id === "nhan-khong-ep")
+    return { starts: [3, 3.5, 4, 4.5, 5], arrivals: [5, 6, 7, 8] };
+  if (system.id === "ba-bang-con")
+    return {
+      starts: [3, 3.5, 4, 4.5, 5, 5.5, 6, 7],
+      aims: [1, 1.5, 2, 2.5, 3, 3.5, 4, 5],
+      arrivals: [0.5, 1, 1.5, 2, 2.5],
+    };
+  if (system.id === "tuzul-mol")
+    return {
+      starts: [15, 17.5, 20, 25],
+      aims: [10, 15, 20, 25, 30, 35],
+      arrivals: [10, 15, 20, 25, 30],
+    };
   const spread = (segments) => {
     const [low, high] = scaleRange(segments);
     return [0.3, 0.45, 0.6, 0.75].map((t) =>
@@ -125,6 +149,8 @@ const BALL_FIRST = {
   "bo-50": { x: [10, 40], y: [35, 78], back: [2, -14], down: [10, 40] },
   "tuzul-ngan": { x: [15, 50], y: [12, 60], back: [-4, -22], down: [-25, 25] },
   "tuzul-goc": { x: [76, 95], y: [25, 70], back: [9, -9], down: [14, 42] },
+  "ba-bang-con": { x: [45, 92], y: [25, 72], back: [9, -9], down: [14, 42] },
+  "tuzul-mol": { x: [48, 78], y: [12, 50], back: [-4, -22], down: [-25, 20] },
 };
 const ELSEWHERE = { x: [40, 80], y: [35, 80], back: [2, -14], down: [10, 40] };
 
@@ -159,13 +185,16 @@ export function layoutMaker(random) {
   function railFirst(base, orientation) {
     const ep = pickEp(base);
     const system = atEp(base, ep);
-    const { starts, aims } = choices(system);
+    const { starts, aims, arrivals } = choices(system);
     const start = pick(starts);
-    const aim = pick(aims);
+    const aim = givesAim(system)
+      ? aimFor(system, start, pick(arrivals))
+      : pick(aims);
     const from = positionOf(system.scales.start, start),
       to = positionOf(system.scales.aim, aim);
-    const a = railPointAt(from.rail, from.position),
-      b = railPointAt(to.rail, to.position);
+    if (!from || !to) return null;
+    const a = railPointAt(from.rail, from.position, from.read),
+      b = railPointAt(to.rail, to.position, to.read);
     const t = between(0.15, 0.6);
     const cue = tidy({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
     if (!inside(cue)) return null;
@@ -176,8 +205,8 @@ export function layoutMaker(random) {
       targetBall: "one",
       cutAngle: 0,
       force: system.conditions.force + 5,
-      english: solved.spinSide * ep,
-      vertical: 0,
+      english: solved.spinSide * ep || 0,
+      vertical: system.conditions.vertical || 0,
       delivery: "Vừa",
       aimPoint: { x: r1(solved.aimPoint.x), y: r1(solved.aimPoint.y) },
     };

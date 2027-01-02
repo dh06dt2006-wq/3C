@@ -40,7 +40,7 @@ function label({ role, read, inside, rail, value, point }, active) {
   if (rail === "long-bottom") y += push;
   if (rail === "short-left") x -= push;
   if (rail === "short-right") x += push;
-  const text = String(value).replace(".", ",");
+  const text = String(value).replace("-", "−").replace(".", ",");
   return `<text class="tv-so tv-${role}${active ? " is-active" : ""}" x="${n(x)}" y="${n(y + 3)}">${text}</text>`;
 }
 /**
@@ -48,6 +48,7 @@ function label({ role, read, inside, rail, value, point }, active) {
  * @param {Object} options.balls ba bi, tọa độ 0–100
  * @param {Array} [options.labels] nhãn từ scaleLabels()
  * @param {{from,to}} [options.ray] tia đi
+ * @param {{from,to}} [options.guide] đường kẻ để đọc điểm đầu, khi khác tia đi
  * @param {Array<Array<{x,y}>>} [options.paths] đường bi, mỗi đường một mảng điểm
  * @param {Array<{point,role,text}>} [options.marks] số đang dùng, vẽ nổi
  */
@@ -56,6 +57,7 @@ export function tableSvg({
   balls,
   labels = [],
   ray = null,
+  guide = null,
   paths = [],
   marks = [],
   draggable = [],
@@ -85,11 +87,13 @@ ${diamonds()}${labels
     )
     .join("")}
 ${paths.map((points, index) => `<polyline class="tv-duong tv-duong-${index}" points="${points.map((p) => `${px(p)},${py(p)}`).join(" ")}"/>`).join("")}
-${ray ? `<line class="tv-tia" x1="${px(ray.from)}" y1="${py(ray.from)}" x2="${px(ray.to)}" y2="${py(ray.to)}"/>` : ""}
+${guide ? lineSvg("tv-ke", guide) : ""}${ray ? lineSvg("tv-tia", ray) : ""}
 ${marks.map(markSvg).join("")}
 ${ballNodes}</svg>`;
 }
 
+const lineSvg = (css, { from, to }) =>
+  `<line class="${css}" x1="${px(from)}" y1="${py(from)}" x2="${px(to)}" y2="${py(to)}"/>`;
 /** Đĩa số trên băng; số có phần lẻ như "36,1" thì chữ nhỏ lại cho vừa đĩa. */
 function markSvg({ role, point, text, value }) {
   const label = String(text ?? value).replace(".", ",");

@@ -141,8 +141,15 @@ export function render(ctx) {
   const { known, drafts } = groupSystems(ctx);
   const selected = ctx.selectedSystem();
   const button = (s) => systemButton(ctx, s, s.id === selected.id);
-  return `<section class="page-head"><h1>Tính đường bi bằng số</h1><p>Bắt đầu từ các bộ có nguồn. Bộ chưa kiểm chứng để riêng, chỉ dùng tham khảo.</p></section>
-<div class="learn-layout"><aside class="system-list">${known.length ? `<b>Bắt đầu từ đây</b>${known.map(button).join("")}` : '<p class="empty-note">Đang tải bộ số có nguồn…</p>'}<details${drafts.includes(selected) ? " open" : ""}><summary>Chưa kiểm chứng (${drafts.length})</summary>${drafts.map(button).join("")}</details></aside><article class="system-detail">${detailHtml(ctx, selected)}</article></div>
+  // Bộ tập được trên bàn đứng trước; hai nhóm sau gập lại cho danh sách ngắn.
+  const folded = (title, list) =>
+    list.length
+      ? `<details${list.includes(selected) ? " open" : ""}><summary>${title} (${list.length})</summary><div class="system-group">${list.map(button).join("")}</div></details>`
+      : "";
+  const playable = known.filter(isPlayable),
+    numbers = known.filter((s) => !isPlayable(s));
+  return `<section class="page-head"><h1>Tính đường bi bằng số</h1><p>Các bộ đầu có thế mẫu để tập trên bàn. Các bộ khác để riêng, chỉ dùng tính số hoặc tham khảo.</p></section>
+<div class="learn-layout"><aside class="system-list">${known.length ? `<b>Tập được trên Bàn 3D</b>${playable.map(button).join("")}` : '<p class="empty-note">Đang tải bộ số có nguồn…</p>'}${folded("Chỉ tính số", numbers)}${folded("Chưa kiểm chứng", drafts)}</aside><article class="system-detail">${detailHtml(ctx, selected)}</article></div>
 ${ctx.state.content.lessons.length ? `<section class="lessons-section"><h2>Đọc thêm</h2>${ctx.state.content.lessons.map((l) => lessonHtml(ctx, l)).join("")}</section>` : ""}`;
 }
 export function bind(ctx) {

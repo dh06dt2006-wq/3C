@@ -37,7 +37,7 @@ const toPercent = (p) => ({
   x: (p.x / L + 0.5) * 100,
   y: (p.z / W + 0.5) * 100,
 });
-const text = (value) => String(value).replace(".", ",");
+const text = (value) => String(value).replace("-", "−").replace(".", ",");
 const labelFont = (size) =>
   `700 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
 

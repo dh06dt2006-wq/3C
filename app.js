@@ -1128,6 +1128,10 @@ function bindCommon() {
       (el.onclick = () => {
         state.selectedSystemId = el.dataset.system;
         render();
+        // Trên điện thoại bài nằm dưới danh sách, nên đưa bài lên tầm mắt.
+        const detail = document.querySelector(".system-detail");
+        if (detail?.getBoundingClientRect().top > innerHeight / 2)
+          detail.scrollIntoView({ block: "start" });
       }),
   );
   document.querySelectorAll("[data-pattern]").forEach(

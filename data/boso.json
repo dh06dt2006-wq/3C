@@ -2312,6 +2312,10 @@
         {
           "title": "Murat Tüzül, bản tiếng Việt: không áp phê (Dead Ball)",
           "url": "https://daychoibia.blogspot.com/2014/02/he-thong-nut-so-tuzul-dead-ballkhog-ap.html"
+        },
+        {
+          "title": "vncarom: bộ nút số 0 3 6, phần bi chủ ở băng ngắn",
+          "url": "https://vncarom.com/bo-nut-so-0-3-6-ngan-dai-ngan-khong-ep-phe"
         }
       ],
       "sourceNote": "Bàn mô phỏng chạy dài hơn công thức trung bình 4,8 điểm, gần nửa nút, nên bộ này chỉ dùng để tính số.",
@@ -2593,7 +2597,8 @@
       "route": [
         "long-bottom",
         "short-right",
-        "long-bottom"
+        "long-bottom",
+        "short-left"
       ],
       "home": {
         "x": 0,
@@ -2613,7 +2618,7 @@
           20
         ],
         "notes": [
-          "Băng dài gần, băng ngắn xa, rồi lại băng dài đó; điểm trúng đọc ở băng ngắn phía mình, sau ba lần chạm băng",
+          "Băng dài gần, băng ngắn xa, lại băng dài đó, rồi về băng ngắn phía mình",
           "Ép phê về phía băng dài: 2 EP tính 20, 3 EP tính 30",
           "Hợp với hai bi nằm sát băng ngắn phía mình, gần góc"
         ]
@@ -2707,13 +2712,139 @@
       "examples": []
     },
     {
-      "id": "boso-0-3-6",
-      "version": "1.1.0",
-      "name": "Hệ 0-3-6",
-      "category": "Băng trước",
+      "id": "a-bang-dai",
+      "version": "1.0.0",
+      "name": "A băng chạm dài",
+      "aliases": [
+        "Bộ nhân a băng",
+        "A băng dài"
+      ],
+      "category": "A băng",
       "difficulty": "Trung cấp",
-      "description": "Hệ kinh điển tính điểm đến trên băng ngắn đối diện: xuất phát − ngắm = đến.",
-      "rule": "Điểm xuất phát − điểm ngắm = điểm đến",
+      "railOnly": true,
+      "description": "Đánh thẳng vào băng dài rồi đưa bi về một điểm chọn trước trên băng ngắn. Dùng lại số của Bộ 50, chỉ nhân hai số với nhau.",
+      "rule": "Điểm đầu × điểm trúng = điểm đánh",
+      "sources": [
+        {
+          "title": "vncarom: bộ nút số a băng chạm dài",
+          "url": "https://vncarom.com/bo-nut-so-a-bang-dai"
+        }
+      ],
+      "sourceNote": "Nguồn lấy ví dụ 5 × 6 = 30. Trên bàn mô phỏng với 3 và 4 EP, bi về lệch công thức khoảng 0,4, tức một phần năm nút.",
+      "route": [
+        "long-top",
+        "short-right"
+      ],
+      "tableEp": [
+        3,
+        4
+      ],
+      "conditions": {
+        "spin": "running",
+        "runningSide": "right",
+        "ep": [
+          3,
+          4
+        ],
+        "force": 60,
+        "standardStart": [
+          3,
+          6
+        ],
+        "notes": [
+          "Bi chủ chạm băng dài trước, điểm trúng đọc trên băng ngắn kế tiếp",
+          "Ép phê thuận 4 EP; cú xuôi theo băng dài, điểm đánh nhỏ, thì 3 EP",
+          "Điểm trúng là chỗ đường bi sẽ tới, dù có bi nằm chắn trước đó"
+        ]
+      },
+      "tolerance": {
+        "aim": 2,
+        "start": 0.1,
+        "fit": 0.4,
+        "near": 0.8
+      },
+      "decimals": 1,
+      "unit": 0.5,
+      "aimStep": 1,
+      "aimSlack": 2,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 0,
+            "to": 6,
+            "value": 5,
+            "step": -0.5
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 4,
+            "to": 2,
+            "value": 5,
+            "step": 1
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 2,
+            "to": 1,
+            "value": 7,
+            "step": 2
+          }
+        ],
+        "aim": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 8,
+            "to": 3,
+            "value": 0,
+            "step": 10
+          },
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 3,
+            "to": 1,
+            "value": 50,
+            "step": 20
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 1,
+            "to": 4,
+            "value": 4,
+            "step": 2
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "×"
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        }
+      ],
       "legacy": {
         "diamonds": [
           10,
@@ -2722,112 +2853,461 @@
           40,
           50
         ],
-        "aim": 45
+        "aim": 20
       },
-      "railLabels": [
+      "force": "55–65/100",
+      "lesson": {
+        "theory": "Điểm đầu là số Bộ 50 chia cho 10: góc bàn là 5, mỗi nút trên băng dài bớt 0,5, lên băng ngắn thì 6, 7, 9. Điểm đánh giữ nguyên số của Bộ 50. Điểm trúng trên băng ngắn là 4 ở nút thứ nhất, mỗi nửa nút thêm 1, tới 10 ở góc dưới.",
+        "setup": "Nhìn xem đường bi sau băng dài phải đi về đâu trên băng ngắn thì chạm được bi. Đọc số ở đó rồi nhân với điểm đầu.",
+        "execution": "Ép phê thuận nhiều, ra cơ đều. Xuất phát từ góc bàn, muốn về 6 thì đánh vào 30.",
+        "errors": "Ép phê ít hơn 3 EP; đọc điểm trúng theo chỗ bi vàng nằm thay vì kéo dài tới băng; nhân nhầm với số Bộ 50 chưa chia 10.",
+        "drill": "Từ góc bàn, đánh lần lượt vào 25, 30, 35, 40. Bi phải về 5, 6, 7, 8 trên băng ngắn."
+      },
+      "examples": [
         {
-          "rail": "long-top",
-          "position": 8,
-          "value": "0",
-          "role": "startPoint"
+          "id": "a-bang-dai-vd1",
+          "name": "5 × 5 = 25 · đánh băng trước",
+          "notes": "Điểm đầu 5, đánh vào 25, bi về 5. Ép phê thuận 4 EP, lực 65.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 24.9,
+              "y": 62.3
+            },
+            "one": {
+              "x": 20.3,
+              "y": 53.2
+            },
+            "two": {
+              "x": 19.4,
+              "y": 37.4
+            }
+          },
+          "numbers": {
+            "start": 5,
+            "aim": 25,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": 4,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 64.7,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "long-top",
-          "position": 6,
-          "value": "2",
-          "role": "startPoint"
+          "id": "a-bang-dai-vd2",
+          "name": "5 × 5 = 25 · đánh băng trước",
+          "notes": "Điểm đầu 5, đánh vào 25, bi về 5. Ép phê thuận 3 EP, lực 65.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 30.1,
+              "y": 54.2
+            },
+            "one": {
+              "x": 46.7,
+              "y": 77
+            },
+            "two": {
+              "x": 36.2,
+              "y": 82.7
+            }
+          },
+          "numbers": {
+            "start": 5,
+            "aim": 25,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 64.7,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "long-top",
-          "position": 4,
-          "value": "4",
-          "role": "startPoint"
+          "id": "a-bang-dai-vd3",
+          "name": "4,5 × 5 = 22,5 · đánh băng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 22,5, bi về 5. Ép phê thuận 4 EP, lực 65.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 76.8,
+              "y": 86.1
+            },
+            "one": {
+              "x": 76.5,
+              "y": 40.9
+            },
+            "two": {
+              "x": 88.2,
+              "y": 40.5
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 22.5,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": -4,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 31.5,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "long-top",
-          "position": 2,
-          "value": "6",
-          "role": "startPoint"
+          "id": "a-bang-dai-vd4",
+          "name": "4 × 6 = 24 · đánh băng trước",
+          "notes": "Điểm đầu 4, đánh vào 24, bi về 6. Ép phê thuận 4 EP, lực 65.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 60.3,
+              "y": 30.4
+            },
+            "one": {
+              "x": 72.8,
+              "y": 71.9
+            },
+            "two": {
+              "x": 81.2,
+              "y": 70.8
+            }
+          },
+          "numbers": {
+            "start": 4,
+            "aim": 24,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": 4,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 32.5,
+              "y": 100
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "long-top",
-          "position": 0,
-          "value": "8",
-          "role": "startPoint"
+          "id": "a-bang-dai-vd5",
+          "name": "4,5 × 5 = 22,5 · đánh băng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 22,5, bi về 5. Ép phê thuận 4 EP, lực 65.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 26.3,
+              "y": 19.8
+            },
+            "one": {
+              "x": 41.6,
+              "y": 30.8
+            },
+            "two": {
+              "x": 42.9,
+              "y": 39.5
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 22.5,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": -4,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 68.5,
+              "y": 100
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "short-right",
-          "position": 4,
-          "value": "0",
-          "role": "aimPoint"
+          "id": "a-bang-dai-vd6",
+          "name": "6 × 6 = 36 · đánh băng trước",
+          "notes": "Điểm đầu 6, đánh vào 36, bi về 6. Ép phê thuận 3 EP, lực 65.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 16.3,
+              "y": 52.2
+            },
+            "one": {
+              "x": 52.8,
+              "y": 14
+            },
+            "two": {
+              "x": 48.1,
+              "y": 39.5
+            }
+          },
+          "numbers": {
+            "start": 6,
+            "aim": 36,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": -3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 50.5,
+              "y": 100
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "short-right",
-          "position": 3,
-          "value": "2",
-          "role": "aimPoint"
+          "id": "a-bang-dai-vd7",
+          "name": "4,5 × 6 = 27 · đánh băng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 27, bi về 6. Ép phê thuận 4 EP, lực 65.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 30.7,
+              "y": 68.3
+            },
+            "one": {
+              "x": 31,
+              "y": 41.9
+            },
+            "two": {
+              "x": 20.1,
+              "y": 41
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 27,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": 4,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 63.3,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
         },
         {
-          "rail": "short-right",
-          "position": 2,
-          "value": "4",
-          "role": "aimPoint"
-        },
+          "id": "a-bang-dai-vd8",
+          "name": "4 × 6 = 24 · đánh băng trước",
+          "notes": "Điểm đầu 4, đánh vào 24, bi về 6. Ép phê thuận 3 EP, lực 65.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 65.3,
+              "y": 17.8
+            },
+            "one": {
+              "x": 68.1,
+              "y": 63.8
+            },
+            "two": {
+              "x": 70.1,
+              "y": 72.4
+            }
+          },
+          "numbers": {
+            "start": 4,
+            "aim": 24,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 65,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 32.5,
+              "y": 100
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "nhan-khong-ep",
+      "version": "1.0.0",
+      "name": "Ngắn–dài–ngắn nhân",
+      "aliases": [
+        "Bộ nhân không ép phê",
+        "Falsosuz 3 bant"
+      ],
+      "category": "A băng",
+      "difficulty": "Trung cấp",
+      "railOnly": true,
+      "description": "Đường ngắn → dài → ngắn không ép phê, xuất phát từ nửa bàn phía mình trên băng dài. Chỉ nhân hai số.",
+      "rule": "Điểm đầu × điểm trúng = điểm đánh",
+      "sources": [
         {
-          "rail": "short-right",
-          "position": 1,
-          "value": "6",
-          "role": "aimPoint"
-        },
-        {
-          "rail": "short-right",
-          "position": 0,
-          "value": "8",
-          "role": "aimPoint"
-        },
-        {
-          "rail": "short-left",
-          "position": 0,
-          "value": "0",
-          "role": "arrivalPoint"
-        },
-        {
-          "rail": "short-left",
-          "position": 1,
-          "value": "2",
-          "role": "arrivalPoint"
-        },
-        {
-          "rail": "short-left",
-          "position": 2,
-          "value": "4",
-          "role": "arrivalPoint"
-        },
-        {
-          "rail": "short-left",
-          "position": 3,
-          "value": "6",
-          "role": "arrivalPoint"
-        },
-        {
-          "rail": "short-left",
-          "position": 4,
-          "value": "8",
-          "role": "arrivalPoint"
+          "title": "Bilardomax (tiếng Thổ Nhĩ Kỳ): 3 băng không ép phê",
+          "url": "https://bilardomax.net/diger-sistemler/"
         }
       ],
+      "sourceNote": "Nguồn lấy ví dụ 3 × 7 = 21. Trên bàn mô phỏng, bi về lệch công thức khoảng 0,3, tức một phần sáu nút. Tüzül không ép phê và Hệ 0-3-6 cho số khác ở cùng đường băng này, nên hãy thử trên bàn thật trước khi chọn một bộ để dùng.",
+      "route": [
+        "short-right",
+        "long-bottom",
+        "short-left"
+      ],
+      "home": {
+        "x": 35,
+        "y": 5
+      },
+      "tableEp": [
+        0,
+        0
+      ],
+      "conditions": {
+        "spin": "none",
+        "runningSide": "right",
+        "ep": [
+          0,
+          0
+        ],
+        "vertical": 1,
+        "force": 65,
+        "standardStart": [
+          3,
+          5
+        ],
+        "notes": [
+          "Băng ngắn xa trước, rồi băng dài, rồi về băng ngắn phía mình",
+          "Không ép phê, đầu cơ trên tâm bi",
+          "Điểm đầu nằm trên băng dài, từ giữa bàn về góc phía mình"
+        ]
+      },
+      "tolerance": {
+        "aim": 1,
+        "start": 0.1,
+        "fit": 0.4,
+        "near": 0.8
+      },
+      "decimals": 1,
+      "unit": 0.5,
+      "aimStep": 1,
+      "aimSlack": 2,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-top",
+            "read": "edge",
+            "from": 0,
+            "to": 4,
+            "value": 5,
+            "step": -0.5
+          }
+        ],
+        "aim": [
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 0,
+            "to": 4,
+            "value": 0,
+            "step": 10
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "short-left",
+            "read": "edge",
+            "from": 4,
+            "to": 3,
+            "value": 4,
+            "step": 1
+          },
+          {
+            "rail": "short-left",
+            "read": "edge",
+            "from": 3,
+            "to": 1,
+            "value": 5,
+            "step": 2
+          }
+        ]
+      },
       "formulaTemplate": [
         {
           "kind": "value",
-          "roleId": "startPoint"
+          "roleId": "start"
         },
         {
           "kind": "operator",
-          "op": "−"
+          "op": "×"
         },
         {
           "kind": "value",
-          "roleId": "aimPoint"
+          "roleId": "arrival"
         },
         {
           "kind": "operator",
@@ -2835,23 +3315,2571 @@
         },
         {
           "kind": "value",
-          "roleId": "arrivalPoint"
+          "roleId": "aim"
         }
       ],
-      "english": {
-        "side": 0,
-        "vertical": 0
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
       },
-      "force": "50–65/100",
+      "force": "60–70/100",
       "lesson": {
-        "theory": "Đánh băng dài trước rồi hai băng ngắn: điểm xuất phát trên băng dài trừ điểm ngắm trên băng ngắn phải cho điểm đến trên băng ngắn kia.",
-        "setup": "Bi chủ ở nửa dưới, chọn băng dài đầu tiên; bi ca-de mở để có đường bi qua giữa bàn.",
-        "execution": "Ra cơ vừa, giữ đường bi chủ đi băng đầu ở điểm ngắm đã tính; chỉ tăng ép phê khi cần mở góc bật.",
-        "errors": "Nhầm hướng đánh số trên băng ngắn; dùng lực quá mạnh làm góc bật mở thêm.",
-        "drill": "10 thế với điểm xuất phát từ 2 đến 8, ghi lại điểm đến thực tế so với tính toán."
+        "theory": "Điểm đầu trên băng dài phía bi chủ: góc phía mình là 5, mỗi nút về giữa bàn bớt 0,5, tới 3 ở giữa bàn. Điểm đánh trên băng ngắn xa bắt đầu từ 0 ở góc cùng phía bi chủ, mỗi nút 10. Điểm trúng trên băng ngắn phía mình là 4 ở góc đối diện, rồi 5, 7, 9.",
+        "setup": "Chọn điểm trúng trước. Ước lượng điểm đầu, nhân ra điểm đánh, rồi xem đường cơ có đi qua đúng điểm đầu đó không. Lệch thì chỉnh lại một lần.",
+        "execution": "Đánh giữa bi theo chiều ngang, đầu cơ cao hơn tâm một chút, lực vừa.",
+        "errors": "Vô tình có ép phê; đọc điểm đầu theo chỗ bi nằm thay vì chỗ đường cơ cắt băng; chọn điểm đầu ở nửa bàn bên kia, nơi bộ này không có số.",
+        "drill": "Điểm đầu 3, muốn về 7: 3 × 7 = 21. Đánh vào 21 rồi xem bi có về nút giữa băng ngắn không."
       },
-      "sources": [],
-      "sourceNote": "Chưa tìm được tài liệu xác nhận công thức này."
+      "examples": [
+        {
+          "id": "nhan-khong-ep-vd1",
+          "name": "3,5 × 6 = 21 · đánh băng trước",
+          "notes": "Điểm đầu 3,5, đánh vào 21, bi về 6. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 56.6,
+              "y": 15.3
+            },
+            "one": {
+              "x": 19.3,
+              "y": 36.7
+            },
+            "two": {
+              "x": 21.6,
+              "y": 15.9
+            }
+          },
+          "numbers": {
+            "start": 3.5,
+            "aim": 21,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 50
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd2",
+          "name": "3,5 × 7 = 24,5 · đánh băng trước",
+          "notes": "Điểm đầu 3,5, đánh vào 24,5, bi về 7. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 50.1,
+              "y": 11.7
+            },
+            "one": {
+              "x": 33.6,
+              "y": 6.7
+            },
+            "two": {
+              "x": 38.7,
+              "y": 18.8
+            }
+          },
+          "numbers": {
+            "start": 3.5,
+            "aim": 24.5,
+            "arrival": 7
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 58.3
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 4
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd3",
+          "name": "4,5 × 6 = 27 · đánh băng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 27, bi về 6. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 38.7,
+              "y": 36.3
+            },
+            "one": {
+              "x": 81.7,
+              "y": 35.6
+            },
+            "two": {
+              "x": 76.4,
+              "y": 11.4
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 27,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 0,
+              "y": 65.1
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd4",
+          "name": "4,5 × 5 = 22,5 · đánh băng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 22,5, bi về 5. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 40,
+              "y": 70.5
+            },
+            "one": {
+              "x": 82.2,
+              "y": 48.4
+            },
+            "two": {
+              "x": 83.5,
+              "y": 39.6
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 22.5,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 0,
+              "y": 45.7
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd5",
+          "name": "3,5 × 7 = 24,5 · đánh băng trước",
+          "notes": "Điểm đầu 3,5, đánh vào 24,5, bi về 7. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 67.7,
+              "y": 71.9
+            },
+            "one": {
+              "x": 8.7,
+              "y": 70.2
+            },
+            "two": {
+              "x": 18.5,
+              "y": 72.9
+            }
+          },
+          "numbers": {
+            "start": 3.5,
+            "aim": 24.5,
+            "arrival": 7
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 41.8
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd6",
+          "name": "4 × 5 = 20 · đánh băng trước",
+          "notes": "Điểm đầu 4, đánh vào 20, bi về 5. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 63.1,
+              "y": 75.6
+            },
+            "one": {
+              "x": 35.3,
+              "y": 68.5
+            },
+            "two": {
+              "x": 32.9,
+              "y": 58.9
+            }
+          },
+          "numbers": {
+            "start": 4,
+            "aim": 20,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 52
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd7",
+          "name": "3,5 × 6 = 21 · đánh băng trước",
+          "notes": "Điểm đầu 3,5, đánh vào 21, bi về 6. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 57.7,
+              "y": 16.1
+            },
+            "one": {
+              "x": 19.1,
+              "y": 30.9
+            },
+            "two": {
+              "x": 32,
+              "y": 33
+            }
+          },
+          "numbers": {
+            "start": 3.5,
+            "aim": 21,
+            "arrival": 6
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 49.9
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "nhan-khong-ep-vd8",
+          "name": "4,5 × 5 = 22,5 · đánh băng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 22,5, bi về 5. Không ép phê, đầu cơ hơi trên tâm, lực 70.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 69.4,
+              "y": 88.8
+            },
+            "one": {
+              "x": 79.1,
+              "y": 45.9
+            },
+            "two": {
+              "x": 76.1,
+              "y": 69.7
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 22.5,
+            "arrival": 5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 0,
+            "vertical": 1,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 0,
+              "y": 45.7
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "ba-bang-con",
+      "version": "1.0.0",
+      "name": "Ba băng con không ép phê",
+      "aliases": [
+        "Bộ chuyên trị ba băng con"
+      ],
+      "category": "Đường ngắn",
+      "difficulty": "Nhập môn",
+      "description": "Đường dài → ngắn → dài ở một đầu bàn, không ép phê. Mỗi nút trên băng phía mình là 1, mỗi nút trên băng đối diện là 2.",
+      "rule": "Điểm đầu − điểm đánh = điểm trúng",
+      "sources": [
+        {
+          "title": "vncarom: bộ nút số chuyên trị ba băng con",
+          "url": "https://vncarom.com/bo-nut-so-chuyen-tri-ba-bang-con"
+        }
+      ],
+      "sourceNote": "Nguồn lấy ví dụ 4 − 3 = 1. Trên bàn mô phỏng, bi về lệch công thức khoảng 0,25, tức một phần tư nút, với điểm đầu từ 3 tới 7.",
+      "route": [
+        "long-top",
+        "short-right",
+        "long-bottom"
+      ],
+      "home": {
+        "x": 70,
+        "y": 100
+      },
+      "tableEp": [
+        0,
+        0
+      ],
+      "conditions": {
+        "spin": "none",
+        "runningSide": "right",
+        "ep": [
+          0,
+          0
+        ],
+        "force": 55,
+        "standardStart": [
+          3,
+          7
+        ],
+        "notes": [
+          "Băng dài đối diện trước, rồi băng ngắn, rồi về băng dài phía mình",
+          "Không ép phê; cần thêm ép phê thì chuyển sang Tüzül ¼ bàn, mỗi EP đẩy bi thêm nửa nút",
+          "Nguồn ghi bộ này chính xác khi điểm trúng từ 0 tới 3"
+        ]
+      },
+      "tolerance": {
+        "aim": 0.3,
+        "start": 0.15,
+        "fit": 0.2,
+        "near": 0.4
+      },
+      "decimals": 1,
+      "unit": 0.5,
+      "aimStep": 0.25,
+      "aimSlack": 0.5,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 8,
+            "to": 0,
+            "value": 0,
+            "step": 1
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 4,
+            "to": 3,
+            "value": 8,
+            "step": 1
+          }
+        ],
+        "aim": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 8,
+            "to": 0,
+            "value": 0,
+            "step": 2
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 8,
+            "to": 4,
+            "value": 0,
+            "step": 1
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "50–60/100",
+      "lesson": {
+        "theory": "Số 0 của cả ba thang nằm ở hai góc cùng phía với băng ngắn mà bi sẽ chạm. Băng phía mình đếm mỗi nút 1, băng đối diện đếm mỗi nút 2. Khi không ép phê, bi bật gần như soi gương nên phép tính rất gọn.",
+        "setup": "Chạm bi trước thì lấy chỗ bi chủ đứng lúc chạm bi, kéo dài đường ngắm về băng phía mình để đọc điểm đầu.",
+        "execution": "Ra cơ nhẹ, không ép phê. Ví dụ điểm đầu 4, muốn về 1 thì đánh vào 3.",
+        "errors": "Nhầm thang 1 và thang 2; có ép phê ngoài ý muốn; dùng khi điểm trúng quá 3, lúc đó góc dốc và sai số lớn dần.",
+        "drill": "Điểm đầu 5: đánh lần lượt vào 4,5, rồi 4, rồi 3. Bi phải về 0,5, 1 và 2."
+      },
+      "examples": [
+        {
+          "id": "ba-bang-con-vd1",
+          "name": "3,5 − 2,5 = 1 · đánh băng trước",
+          "notes": "Điểm đầu 3,5, đánh vào 2,5, bi về 1. Không ép phê, lực 60.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 66.4,
+              "y": 65.7
+            },
+            "one": {
+              "x": 81.9,
+              "y": 78.3
+            },
+            "two": {
+              "x": 73.3,
+              "y": 78.6
+            }
+          },
+          "numbers": {
+            "start": 3.5,
+            "aim": 2.5,
+            "arrival": 1
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 60,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 82.8,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd2",
+          "name": "6 − 5 = 1 · đánh băng trước",
+          "notes": "Điểm đầu 6, đánh vào 5, bi về 1. Không ép phê, lực 60.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 63.3,
+              "y": 76.2
+            },
+            "one": {
+              "x": 21.6,
+              "y": 78.2
+            },
+            "two": {
+              "x": 28.1,
+              "y": 83.1
+            }
+          },
+          "numbers": {
+            "start": 6,
+            "aim": 5,
+            "arrival": 1
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 60,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 33.7,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd3",
+          "name": "3 − 2 = 1 · đánh băng trước",
+          "notes": "Điểm đầu 3, đánh vào 2, bi về 1. Không ép phê, lực 60.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 32.7,
+              "y": 84.8
+            },
+            "one": {
+              "x": 23.6,
+              "y": 72.8
+            },
+            "two": {
+              "x": 22.7,
+              "y": 59.8
+            }
+          },
+          "numbers": {
+            "start": 3,
+            "aim": 2,
+            "arrival": 1
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 60,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 13.9,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd4",
+          "name": "3,5 − 2 = 1,5 · đánh băng trước",
+          "notes": "Điểm đầu 3,5, đánh vào 2, bi về 1,5. Không ép phê, lực 60.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 35,
+              "y": 74.9
+            },
+            "one": {
+              "x": 21.7,
+              "y": 81.1
+            },
+            "two": {
+              "x": 26.3,
+              "y": 86.4
+            }
+          },
+          "numbers": {
+            "start": 3.5,
+            "aim": 2,
+            "arrival": 1.5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 60,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 14.2,
+              "y": 0
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd5",
+          "name": "3 − 1,5 = 1,5 · chạm bi vàng trước",
+          "notes": "Điểm đầu 3, đánh vào 1,5, bi về 1,5. Không ép phê, lực 75.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 78.4,
+              "y": 89.6
+            },
+            "one": {
+              "x": 72.5,
+              "y": 60.9
+            },
+            "two": {
+              "x": 74.1,
+              "y": 80.1
+            }
+          },
+          "numbers": {
+            "start": 3,
+            "aim": 1.5,
+            "arrival": 1.5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -33.5,
+            "force": 75,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd6",
+          "name": "2,5 − 1 = 1,5 · chạm bi vàng trước",
+          "notes": "Điểm đầu 2,5, đánh vào 1, bi về 1,5. Không ép phê, lực 75.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 12.1,
+              "y": 27.2
+            },
+            "one": {
+              "x": 19.5,
+              "y": 59.1
+            },
+            "two": {
+              "x": 21.4,
+              "y": 11.1
+            }
+          },
+          "numbers": {
+            "start": 2.5,
+            "aim": 1,
+            "arrival": 1.5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -30.5,
+            "force": 75,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd7",
+          "name": "4 − 2,5 = 1,5 · chạm bi vàng trước",
+          "notes": "Điểm đầu 4, đánh vào 2,5, bi về 1,5. Không ép phê, lực 75.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 71.1,
+              "y": 28.1
+            },
+            "one": {
+              "x": 66.8,
+              "y": 60.1
+            },
+            "two": {
+              "x": 79,
+              "y": 15.8
+            }
+          },
+          "numbers": {
+            "start": 4,
+            "aim": 2.5,
+            "arrival": 1.5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 37.1,
+            "force": 75,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd8",
+          "name": "5,5 − 4,5 = 1 · chạm bi vàng trước",
+          "notes": "Điểm đầu 5,5, đánh vào 4,5, bi về 1. Không ép phê, lực 75.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 47.1,
+              "y": 25.9
+            },
+            "one": {
+              "x": 48,
+              "y": 51.1
+            },
+            "two": {
+              "x": 80.9,
+              "y": 16.1
+            }
+          },
+          "numbers": {
+            "start": 5.5,
+            "aim": 4.5,
+            "arrival": 1
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 55.9,
+            "force": 75,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd9",
+          "name": "5,5 − 4,5 = 1 · chạm bi vàng trước",
+          "notes": "Điểm đầu 5,5, đánh vào 4,5, bi về 1. Không ép phê, lực 75.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 49.5,
+              "y": 71.4
+            },
+            "one": {
+              "x": 50.5,
+              "y": 43.5
+            },
+            "two": {
+              "x": 65.5,
+              "y": 53.1
+            }
+          },
+          "numbers": {
+            "start": 5.5,
+            "aim": 4.5,
+            "arrival": 1
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -56,
+            "force": 75,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "ba-bang-con-vd10",
+          "name": "4,5 − 3,5 = 1 · chạm bi vàng trước",
+          "notes": "Điểm đầu 4,5, đánh vào 3,5, bi về 1. Không ép phê, lực 75.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 47.2,
+              "y": 6
+            },
+            "one": {
+              "x": 44.9,
+              "y": 43.2
+            },
+            "two": {
+              "x": 41.1,
+              "y": 59.1
+            }
+          },
+          "numbers": {
+            "start": 4.5,
+            "aim": 3.5,
+            "arrival": 1
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -63,
+            "force": 75,
+            "english": 0,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "tuzul-mol",
+      "version": "1.0.0",
+      "name": "Tüzül MOL",
+      "aliases": [
+        "MOL",
+        "Hệ Mol",
+        "Ngắn dài dài"
+      ],
+      "category": "Đường 3 băng",
+      "difficulty": "Nâng cao",
+      "description": "Đường ngắn → dài → dài: bi vòng qua góc xa rồi chạy chéo cả bàn về băng dài bên kia. Phép tính dùng giá trị riêng của bàn, bàn chuẩn là 25.",
+      "rule": "Điểm đầu + giá trị bàn − điểm đánh = điểm trúng",
+      "sources": [
+        {
+          "title": "Murat Tüzül, bản tiếng Việt: hệ MOL",
+          "url": "https://daychoibia.blogspot.com/2014/02/he-thong-nut-so-tuzul-mol-bida-carom-3.html"
+        }
+      ],
+      "sourceNote": "Trên bàn mô phỏng, với điểm đầu từ 15 tới 25, bi về lệch công thức khoảng 1,7, chưa tới một phần năm nút. Điểm đầu nhỏ hơn 15 thì bi về thiếu 3 tới 5 điểm.",
+      "route": [
+        "short-right",
+        "long-bottom",
+        "long-top"
+      ],
+      "home": {
+        "x": 70,
+        "y": 15
+      },
+      "tableEp": [
+        3,
+        3
+      ],
+      "conditions": {
+        "spin": "running",
+        "runningSide": "right",
+        "ep": [
+          3,
+          3
+        ],
+        "force": 65,
+        "standardStart": [
+          15,
+          25
+        ],
+        "notes": [
+          "Băng ngắn xa trước, sát góc, rồi hai băng dài",
+          "Ép phê thuận gần hết mức, khoảng 3 EP, lực vừa",
+          "Giá trị bàn: 25 với bàn chuẩn, 23 với nỉ mới trơn, 27–28 với nỉ cũ"
+        ]
+      },
+      "tolerance": {
+        "aim": 2,
+        "start": 0.8,
+        "fit": 2,
+        "near": 4
+      },
+      "decimals": 1,
+      "unit": 2.5,
+      "aimStep": 1,
+      "aimSlack": 3,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 0,
+            "to": 1,
+            "value": 0,
+            "step": 2.5
+          },
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 1,
+            "to": 4.5,
+            "value": 2.5,
+            "step": 5
+          },
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 4.5,
+            "to": 5,
+            "value": 20,
+            "step": 10
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 0,
+            "to": 1,
+            "value": 0,
+            "step": -5
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 1,
+            "to": 3,
+            "value": -5,
+            "step": -10
+          }
+        ],
+        "aim": [
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 4,
+            "to": 1.5,
+            "value": 0,
+            "step": 20
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "long-top",
+            "read": "edge",
+            "from": 0,
+            "to": 3.5,
+            "value": 0,
+            "step": 10
+          },
+          {
+            "rail": "long-top",
+            "read": "edge",
+            "from": 3.5,
+            "to": 4.25,
+            "value": 35,
+            "step": 20
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "+"
+        },
+        {
+          "kind": "value",
+          "roleId": "factor",
+          "value": 25,
+          "name": "Giá trị bàn"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "60–70/100",
+      "lesson": {
+        "theory": "Điểm đầu và điểm trúng cùng nằm trên băng dài phía bi chủ nhưng hai hàng số khác nhau. Điểm đầu: góc 0, nút thứ nhất 2,5, rồi mỗi nút thêm 5. Điểm trúng: mỗi nút 10, từ giữa bàn trở đi số dày gấp đôi. Xuất phát từ băng ngắn thì điểm đầu là số âm.",
+        "setup": "Chọn điểm trúng trên băng dài phía mình. Lấy điểm đầu cộng 25, trừ điểm trúng là ra điểm đánh trên băng ngắn xa.",
+        "execution": "Đường này dài, một sai lệch nhỏ ở băng đầu thành lệch lớn ở băng thứ ba. Ngắm kỹ, ra cơ giống nhau mọi lần.",
+        "errors": "Lẫn hai hàng số trên cùng một băng; ép phê ít; dùng giá trị 25 trên bàn chạy khác hẳn.",
+        "drill": "Điểm đầu 20: đánh vào 30, bi phải về 15. Bi về số khác thì cộng hoặc trừ phần lệch vào 25 để ra giá trị của bàn bạn."
+      },
+      "examples": [
+        {
+          "id": "tuzul-mol-vd1",
+          "name": "17,5 + 25 − 20 = 22,5 · đánh băng trước",
+          "notes": "Điểm đầu 17,5, đánh vào 20, bi về 22,5. Ép phê thuận 3 EP, lực 70.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 62.8,
+              "y": 13.2
+            },
+            "one": {
+              "x": 14.1,
+              "y": 19
+            },
+            "two": {
+              "x": 4.9,
+              "y": 12.8
+            }
+          },
+          "numbers": {
+            "start": 17.5,
+            "aim": 20,
+            "arrival": 22.5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 70.1
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "tuzul-mol-vd2",
+          "name": "17,5 + 25 − 10 = 32,5 · đánh băng trước",
+          "notes": "Điểm đầu 17,5, đánh vào 10, bi về 32,5. Ép phê thuận 3 EP, lực 70.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 61.3,
+              "y": 14.2
+            },
+            "one": {
+              "x": 7.2,
+              "y": 65.9
+            },
+            "two": {
+              "x": 10.1,
+              "y": 60.7
+            }
+          },
+          "numbers": {
+            "start": 17.5,
+            "aim": 10,
+            "arrival": 32.5
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 100,
+              "y": 84.9
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 4
+          }
+        },
+        {
+          "id": "tuzul-mol-vd3",
+          "name": "20 + 25 − 15 = 30 · đánh băng trước",
+          "notes": "Điểm đầu 20, đánh vào 15, bi về 30. Ép phê thuận 3 EP, lực 70.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 35.9,
+              "y": 8.6
+            },
+            "one": {
+              "x": 84.3,
+              "y": 34.8
+            },
+            "two": {
+              "x": 94.4,
+              "y": 31.9
+            }
+          },
+          "numbers": {
+            "start": 20,
+            "aim": 15,
+            "arrival": 30
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 0,
+            "force": 70,
+            "english": -3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": {
+              "x": 0,
+              "y": 76.8
+            }
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "tuzul-mol-vd4",
+          "name": "7,5 + 25 − 12,5 = 20 · chạm bi vàng trước",
+          "notes": "Điểm đầu 7,5, đánh vào 12,5, bi về 20. Ép phê thuận 3 EP, lực 75.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 53.5,
+              "y": 67.1
+            },
+            "one": {
+              "x": 39.6,
+              "y": 70.5
+            },
+            "two": {
+              "x": 93.4,
+              "y": 79.5
+            }
+          },
+          "numbers": {
+            "start": 7.5,
+            "aim": 12.5,
+            "arrival": 20
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -48.7,
+            "force": 75,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 3
+          }
+        },
+        {
+          "id": "tuzul-mol-vd5",
+          "name": "12,5 + 25 − 17,5 = 20 · chạm bi vàng trước",
+          "notes": "Điểm đầu 12,5, đánh vào 17,5, bi về 20. Ép phê thuận 3 EP, lực 75.",
+          "orientation": "doc",
+          "balls": {
+            "cue": {
+              "x": 38.3,
+              "y": 86.3
+            },
+            "one": {
+              "x": 57.2,
+              "y": 87.6
+            },
+            "two": {
+              "x": 15.9,
+              "y": 61.8
+            }
+          },
+          "numbers": {
+            "start": 12.5,
+            "aim": 17.5,
+            "arrival": 20
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 50.4,
+            "force": 75,
+            "english": -3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 4
+          }
+        },
+        {
+          "id": "tuzul-mol-vd6",
+          "name": "15 + 25 − 15 = 25 · chạm bi vàng trước",
+          "notes": "Điểm đầu 15, đánh vào 15, bi về 25. Ép phê thuận 3 EP, lực 75.",
+          "orientation": "goc",
+          "balls": {
+            "cue": {
+              "x": 62.2,
+              "y": 27.2
+            },
+            "one": {
+              "x": 73.1,
+              "y": 30.5
+            },
+            "two": {
+              "x": 21,
+              "y": 61.2
+            }
+          },
+          "numbers": {
+            "start": 15,
+            "aim": 15,
+            "arrival": 25
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -60,
+            "force": 75,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 4
+          }
+        },
+        {
+          "id": "tuzul-mol-vd7",
+          "name": "10 + 25 − 15 = 20 · chạm bi vàng trước",
+          "notes": "Điểm đầu 10, đánh vào 15, bi về 20. Ép phê thuận 3 EP, lực 75.",
+          "orientation": "cheo",
+          "balls": {
+            "cue": {
+              "x": 55.8,
+              "y": 88
+            },
+            "one": {
+              "x": 49.9,
+              "y": 87.9
+            },
+            "two": {
+              "x": 77.7,
+              "y": 51.2
+            }
+          },
+          "numbers": {
+            "start": 10,
+            "aim": 15,
+            "arrival": 20
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": -58.1,
+            "force": 75,
+            "english": 3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 4
+          }
+        },
+        {
+          "id": "tuzul-mol-vd8",
+          "name": "0 + 25 − 15 = 10 · chạm bi vàng trước",
+          "notes": "Điểm đầu 0, đánh vào 15, bi về 10. Ép phê thuận 3 EP, lực 75.",
+          "orientation": "ngang",
+          "balls": {
+            "cue": {
+              "x": 62.6,
+              "y": 35.1
+            },
+            "one": {
+              "x": 48.1,
+              "y": 36.1
+            },
+            "two": {
+              "x": 95.5,
+              "y": 14.3
+            }
+          },
+          "numbers": {
+            "start": 0,
+            "aim": 15,
+            "arrival": 10
+          },
+          "shot": {
+            "targetBall": "one",
+            "cutAngle": 67.8,
+            "force": 75,
+            "english": -3,
+            "vertical": 0,
+            "delivery": "Vừa",
+            "aimPoint": null
+          },
+          "expected": {
+            "scored": true,
+            "cushions": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "boso-0-3-6",
+      "version": "2.0.0",
+      "name": "Hệ 0-3-6",
+      "aliases": [
+        "Bộ 0 3 6",
+        "Ngắn dài ngắn không ép phê"
+      ],
+      "category": "A băng",
+      "difficulty": "Nhập môn",
+      "simulated": false,
+      "railOnly": true,
+      "description": "Đường ngắn → dài → ngắn không ép phê, xuất phát trên băng dài. Tên gọi lấy từ ba số 0, 3, 6 trên nửa băng ngắn phải đánh vào.",
+      "rule": "Điểm đầu − điểm đánh = điểm trúng",
+      "sources": [
+        {
+          "title": "vncarom: bộ nút số 0 3 6",
+          "url": "https://vncarom.com/bo-nut-so-0-3-6-ngan-dai-ngan-khong-ep-phe"
+        }
+      ],
+      "sourceNote": "Bàn mô phỏng đưa bi về số nhỏ hơn công thức trung bình 1 điểm, tức nửa nút, nên bộ này chỉ dùng để tính số.",
+      "route": [
+        "short-left",
+        "long-bottom",
+        "short-right"
+      ],
+      "home": {
+        "x": 55,
+        "y": 10
+      },
+      "conditions": {
+        "spin": "none",
+        "runningSide": "left",
+        "ep": [
+          0,
+          0
+        ],
+        "force": 65,
+        "standardStart": [
+          3,
+          8
+        ],
+        "notes": [
+          "Băng ngắn xa trước, rồi băng dài, rồi về băng ngắn phía mình",
+          "Không ép phê, ra cơ thẳng, không kéo hay đẩy cơ sang bên",
+          "Hợp với a băng; chạm bi trước thì bi có thêm xoáy và số sẽ lệch"
+        ]
+      },
+      "tolerance": {
+        "aim": 0.5,
+        "fit": 0.4,
+        "near": 0.8
+      },
+      "decimals": 1,
+      "unit": 0.1,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 0,
+            "to": 8,
+            "value": 0,
+            "step": 1
+          }
+        ],
+        "aim": [
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 2,
+            "to": 4,
+            "value": 0,
+            "step": 3
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 0,
+            "to": 4,
+            "value": 0,
+            "step": 2
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "Vừa, đủ để bi đi hết ba băng",
+      "lesson": {
+        "theory": "Điểm đầu đếm trên băng dài từ 0 ở góc xa tới 8 ở góc phía mình. Điểm đánh chỉ dùng nửa băng ngắn xa: giữa băng là 0, nút kế là 3, góc là 6. Điểm trúng trên băng ngắn phía mình đếm mỗi nút 2.",
+        "setup": "Chọn điểm trúng, tìm cặp điểm đầu và điểm đánh có hiệu đúng bằng số đó mà đường nối đi qua bi chủ.",
+        "execution": "Cú đánh không xoáy nên đường cơ phải thẳng. Ví dụ muốn về 2 thì dùng đường 6 và 4.",
+        "errors": "Đếm điểm đánh từ góc thay vì từ giữa băng; chèo cơ làm bi có xoáy; dùng cho cú chạm bi trước.",
+        "drill": "Đánh ba đường 6–4, 7–5, 5–3. Cả ba phải về cùng số 2."
+      },
+      "examples": []
+    },
+    {
+      "id": "ngan-hai-dai",
+      "version": "1.0.0",
+      "name": "A băng ngắn, hai dài",
+      "aliases": [
+        "Hệ SID",
+        "Ngắn hai dài",
+        "A băng ngắn 2 dài"
+      ],
+      "category": "A băng",
+      "difficulty": "Trung cấp",
+      "simulated": false,
+      "railOnly": true,
+      "description": "Đánh dọc bàn vào băng ngắn xa, bi bật về băng dài rồi chạy sát băng đó để ăn hai bi nằm cạnh băng.",
+      "rule": "(Điểm đầu + ép phê) × điểm trúng = điểm đánh",
+      "sources": [
+        {
+          "title": "vncarom: a băng ngắn 2 dài, đủ các loại ép phê",
+          "url": "https://vncarom.com/bo-sung-bo-nut-so-a-bang-ngan-2-dai"
+        },
+        {
+          "title": "Bilardomax (tiếng Thổ Nhĩ Kỳ): hệ SID, không ép phê",
+          "url": "https://bilardomax.net/diger-sistemler/"
+        }
+      ],
+      "sourceNote": "Bàn mô phỏng lệch công thức khoảng 0,3 khi không ép phê và lệch nhiều dần tới 0,9 ở 4 EP, nên bộ này chỉ dùng để tính số.",
+      "route": [
+        "short-left",
+        "long-top"
+      ],
+      "home": {
+        "x": 100,
+        "y": 35
+      },
+      "spinValue": 1,
+      "conditions": {
+        "spin": "running",
+        "runningSide": "right",
+        "ep": [
+          0,
+          4
+        ],
+        "force": 50,
+        "standardStart": [
+          0.5,
+          3
+        ],
+        "notes": [
+          "Băng ngắn xa trước, điểm trúng đọc trên băng dài kế tiếp",
+          "Dùng được từ 0 tới 4 EP, mỗi EP cộng 1 vào điểm đầu",
+          "Hợp với hai bi nằm sát cùng một băng dài"
+        ]
+      },
+      "tolerance": {
+        "aim": 1,
+        "fit": 0.2,
+        "near": 0.4
+      },
+      "decimals": 1,
+      "unit": 0.1,
+      "scales": {
+        "start": [
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 0,
+            "to": 4,
+            "value": 0,
+            "step": 1
+          }
+        ],
+        "aim": [
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 0,
+            "to": 4,
+            "value": 0,
+            "step": 10
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 0,
+            "to": 2,
+            "value": 0,
+            "step": 1
+          },
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 2,
+            "to": 8,
+            "value": 2,
+            "step": 0.5
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "+"
+        },
+        {
+          "kind": "value",
+          "roleId": "spin"
+        },
+        {
+          "kind": "operator",
+          "op": "×"
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "Vừa phải, khoảng 40–50/100",
+      "lesson": {
+        "theory": "Điểm đầu trên băng ngắn phía mình: 0 ở góc cùng phía băng dài cần tới, mỗi nút thêm 1. Điểm đánh trên băng ngắn xa mỗi nút 10. Điểm trúng trên băng dài: nút thứ nhất 1, nút thứ hai 2, từ đó mỗi nút chỉ thêm 0,5.",
+        "setup": "Chọn chỗ bi cần chạm băng dài, hơi trước bi đầu tiên. Cộng điểm đầu với số ép phê rồi nhân với điểm trúng.",
+        "execution": "Ví dụ điểm đầu 2, điểm trúng 4: không ép phê đánh vào 8, 1 EP đánh vào 12, 2 EP đánh vào 16.",
+        "errors": "Quên rằng thang điểm trúng đổi bước sau nút thứ hai; cộng ép phê sau khi đã nhân.",
+        "drill": "Đứng ở điểm đầu 2, giữ điểm trúng 4, đánh đủ năm mức ép phê từ 0 tới 4 và xem bi có về cùng một chỗ không."
+      },
+      "examples": []
+    },
+    {
+      "id": "dai-hai-ngan",
+      "version": "1.0.0",
+      "name": "A băng dài, hai ngắn",
+      "aliases": [
+        "Chicago End Rail",
+        "Hệ góc Chicago"
+      ],
+      "category": "A băng",
+      "difficulty": "Trung cấp",
+      "simulated": false,
+      "railOnly": true,
+      "description": "Bản thu nhỏ của bộ a băng ngắn hai dài, dùng ở một đầu bàn: đánh ngang vào băng dài rồi bi chạy sát băng ngắn.",
+      "rule": "Điểm đầu × điểm trúng = điểm đánh",
+      "sources": [
+        {
+          "title": "Bilardomax (tiếng Thổ Nhĩ Kỳ): Chicago End Rail, không ép phê",
+          "url": "https://bilardomax.net/diger-sistemler/"
+        }
+      ],
+      "sourceNote": "Bàn mô phỏng lệch công thức khoảng 0,55, hơn nửa nút, nên bộ này chỉ dùng để tính số.",
+      "route": [
+        "long-top",
+        "short-right"
+      ],
+      "home": {
+        "x": 100,
+        "y": 100
+      },
+      "conditions": {
+        "spin": "none",
+        "runningSide": "right",
+        "ep": [
+          0,
+          0
+        ],
+        "vertical": 1,
+        "force": 45,
+        "standardStart": [
+          1,
+          4
+        ],
+        "notes": [
+          "Băng dài đối diện trước, điểm trúng đọc trên băng ngắn kế tiếp",
+          "Không ép phê, đầu cơ trên tâm bi",
+          "Bi chủ nằm trong khoảng hai nút tính từ góc, hai bi kia nằm sát băng ngắn"
+        ]
+      },
+      "tolerance": {
+        "aim": 1,
+        "fit": 0.4,
+        "near": 0.8
+      },
+      "decimals": 1,
+      "unit": 0.1,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 8,
+            "to": 6,
+            "value": 0,
+            "step": 2
+          }
+        ],
+        "aim": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 8,
+            "to": 7,
+            "value": 0,
+            "step": 20
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 0,
+            "to": 1,
+            "value": 0,
+            "step": 2
+          },
+          {
+            "rail": "short-right",
+            "read": "ray",
+            "from": 1,
+            "to": 4,
+            "value": 2,
+            "step": 1
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "×"
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "Nhẹ, khoảng 40/100",
+      "lesson": {
+        "theory": "Mỗi nửa nút trên băng dài phía mình là 1, mỗi nửa nút trên băng dài đối diện là 10. Trên băng ngắn, nửa nút đầu là 1, hết nút là 2, từ đó mỗi nút thêm 1.",
+        "setup": "Chọn chỗ bi cần chạm băng ngắn, hơi trước bi đầu tiên, rồi nhân với điểm đầu.",
+        "execution": "Ví dụ điểm đầu 2, điểm trúng 4 thì đánh vào 8. Quãng đường ngắn nên đánh nhẹ.",
+        "errors": "Dùng thang của bộ cả bàn; đánh mạnh; bi có ép phê ngoài ý muốn.",
+        "drill": "Giữ điểm đầu 2, đánh lần lượt vào 6, 8, 9. Theo sách bi về 3, 4, 4,5."
+      },
+      "examples": []
+    },
+    {
+      "id": "tuzul-doi-goc",
+      "version": "1.0.0",
+      "name": "Tüzül double ¼ bàn",
+      "aliases": [
+        "Double băng ¼ bàn",
+        "Double góc bàn"
+      ],
+      "category": "Đường ngược",
+      "difficulty": "Nâng cao",
+      "simulated": false,
+      "description": "Bản thu nhỏ của bộ hai lần băng dài: bi chạm băng ngắn, băng dài xa, rồi quay lại đúng băng ngắn đó và về băng dài phía mình.",
+      "rule": "Giá trị ép phê − điểm đầu − điểm đánh = điểm trúng",
+      "sources": [
+        {
+          "title": "Murat Tüzül, bản tiếng Việt: double băng trong ¼ bàn",
+          "url": "https://daychoibia.blogspot.com/2014/02/he-thong-nut-so-tuzul-double-bang-trong.html"
+        }
+      ],
+      "sourceNote": "Bàn mô phỏng không theo được đường này: ở 3 EP phần lớn cú đi sai thứ tự băng, nên bộ này chỉ dùng để tính số.",
+      "route": [
+        "short-left",
+        "long-top",
+        "short-left",
+        "long-bottom"
+      ],
+      "home": {
+        "x": 0,
+        "y": 100
+      },
+      "spinValue": 5,
+      "conditions": {
+        "spin": "reverse",
+        "runningSide": "left",
+        "ep": [
+          2,
+          3
+        ],
+        "force": 55,
+        "standardStart": [
+          4,
+          10
+        ],
+        "notes": [
+          "Băng ngắn gần, băng dài xa, lại băng ngắn đó, rồi về băng dài phía mình",
+          "Ép phê về phía băng ngắn: 2 EP tính 10, 3 EP tính 15",
+          "Ở bản ¼ bàn, giá trị ép phê không nhân đôi như bản cả bàn"
+        ]
+      },
+      "tolerance": {
+        "aim": 1,
+        "fit": 1.5,
+        "near": 3
+      },
+      "decimals": 0,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 0,
+            "to": 2,
+            "value": 0,
+            "step": 10
+          }
+        ],
+        "aim": [
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 0,
+            "to": 2,
+            "value": 0,
+            "step": 10
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "long-bottom",
+            "read": "edge",
+            "from": 0,
+            "to": 2,
+            "value": 0,
+            "step": 10
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "spin"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "Êm, vì quãng đường ngắn",
+      "lesson": {
+        "theory": "Tổng ba số điểm đầu, điểm đánh, điểm trúng đúng bằng giá trị ép phê. Điểm đánh đếm trên băng ngắn từ góc xa về, mỗi nút 10.",
+        "setup": "Lấy giá trị ép phê trừ điểm đầu, trừ tiếp điểm trúng là ra điểm đánh. Kết quả âm nghĩa là thế này không đánh được.",
+        "execution": "Ví dụ 3 EP, điểm đầu 7, muốn về 2 thì đánh vào 6. Ép phê nhiều, ra cơ êm.",
+        "errors": "Nhân đôi giá trị ép phê như bản cả bàn; đánh mạnh làm mất xoáy.",
+        "drill": "Điểm đầu 5, 3 EP: đánh vào 2 rồi 5. Theo sách bi về 8 và 5."
+      },
+      "examples": []
+    },
+    {
+      "id": "bo-50-bon-bang",
+      "version": "1.0.0",
+      "name": "Bộ 50 bốn băng",
+      "aliases": [
+        "4 Bant Diamond",
+        "Bộ 50 về băng 4"
+      ],
+      "category": "Đường nhiều băng",
+      "difficulty": "Nâng cao",
+      "simulated": false,
+      "description": "Bộ 50 kéo dài tới băng thứ tư, cho thế hai bi nằm ở góc băng ngắn phía mình. Thêm một số bù theo điểm đầu.",
+      "rule": "Điểm đầu − điểm đánh − số bù = điểm trúng",
+      "sources": [
+        {
+          "title": "Bilardomax (tiếng Thổ Nhĩ Kỳ): 4 băng, xuất phát băng dài và băng ngắn",
+          "url": "https://bilardomax.net/diger-sistemler/"
+        }
+      ],
+      "sourceNote": "Bàn mô phỏng đưa bi về số lớn hơn công thức trung bình 12 tới 16 điểm ở băng thứ tư, nên bộ này chỉ dùng để tính số.",
+      "route": [
+        "long-top",
+        "short-right",
+        "long-bottom",
+        "short-left"
+      ],
+      "startTable": {
+        "points": [
+          [
+            30,
+            4
+          ],
+          [
+            50,
+            0
+          ],
+          [
+            65,
+            0
+          ],
+          [
+            70,
+            -5
+          ],
+          [
+            80,
+            -7
+          ],
+          [
+            90,
+            -10
+          ]
+        ]
+      },
+      "conditions": {
+        "spin": "running",
+        "runningSide": "right",
+        "ep": [
+          2,
+          3
+        ],
+        "force": 70,
+        "standardStart": [
+          30,
+          70
+        ],
+        "notes": [
+          "Đường của Bộ 50, đi tiếp một băng nữa về băng ngắn phía mình",
+          "Số bù: điểm đầu 30 là 4, 35 là 3, 40 là 2, 45 là 1, từ 50 là 0; điểm đầu 70 trở lên thì bù âm",
+          "Đánh mạnh hơn Bộ 50 một chút để bi đủ sức tới băng thứ tư"
+        ]
+      },
+      "tolerance": {
+        "aim": 2,
+        "fit": 3,
+        "near": 6
+      },
+      "decimals": 0,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 0,
+            "to": 4,
+            "value": 50,
+            "step": -5
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 4,
+            "to": 2,
+            "value": 50,
+            "step": 10
+          },
+          {
+            "rail": "short-left",
+            "read": "ray",
+            "from": 2,
+            "to": 1,
+            "value": 70,
+            "step": 20
+          }
+        ],
+        "aim": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 8,
+            "to": 3,
+            "value": 0,
+            "step": 10
+          },
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 3,
+            "to": 1,
+            "value": 50,
+            "step": 20
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "short-left",
+            "read": "edge",
+            "from": 0,
+            "to": 1,
+            "value": 20,
+            "step": 10
+          },
+          {
+            "rail": "short-left",
+            "read": "edge",
+            "from": 1,
+            "to": 2,
+            "value": 30,
+            "step": 20
+          },
+          {
+            "rail": "short-left",
+            "read": "edge",
+            "from": 2,
+            "to": 3,
+            "value": 50,
+            "step": 40
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "extra",
+          "name": "Số bù"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "65–75/100",
+      "lesson": {
+        "theory": "Điểm đầu và điểm đánh giữ nguyên như Bộ 50. Điểm trúng đọc trên băng ngắn phía mình: góc đối diện bi chủ là 20, nút thứ nhất 30, nút giữa 50, nút thứ ba 90. Điểm đầu càng nhỏ thì đường bi càng dài nên phải trừ thêm số bù.",
+        "setup": "Chọn điểm trúng trên băng ngắn. Lấy điểm đầu trừ điểm trúng, trừ tiếp số bù.",
+        "execution": "Ví dụ điểm đầu 35, số bù 3, muốn về 30 thì đánh vào 2. Điểm đầu 70, số bù −5, muốn về 30 thì đánh vào 45.",
+        "errors": "Quên số bù; đánh yếu làm bi dừng trước băng thứ tư; đọc điểm trúng theo băng thứ ba như Bộ 50.",
+        "drill": "Từ góc bàn, điểm đầu 50, đánh vào 20 rồi 30. Theo sách bi về 30 và 20."
+      },
+      "examples": []
+    },
+    {
+      "id": "he-3-6-9",
+      "version": "1.0.0",
+      "name": "Hệ 3-6-9",
+      "aliases": [
+        "Bộ 3 6 9",
+        "Dài ngắn ngắn"
+      ],
+      "category": "Đường ngắn",
+      "difficulty": "Trung cấp",
+      "simulated": false,
+      "railOnly": true,
+      "description": "Đường dài → ngắn rồi chạy sát băng ngắn để ăn hai bi nằm cạnh băng đó. Điểm đầu kẻ từ góc bàn qua bi chủ nên không đổi theo điểm đánh.",
+      "rule": "Điểm đầu ÷ 2 − điểm trúng = điểm đánh",
+      "sources": [
+        {
+          "title": "Dạy chơi bi-a: hệ thống 3-6-9",
+          "url": "https://daychoibia.blogspot.com/2014/02/bo-nut-so-bida-billiard-carom-3-bang-he.html"
+        },
+        {
+          "title": "Carom 3 băng niềm đam mê: hệ thống 3-6-9",
+          "url": "https://caromhiengo.blogspot.com/"
+        }
+      ],
+      "sourceNote": "Bàn mô phỏng đưa bi về số lớn hơn công thức trung bình 1,3 điểm, gần nửa nút, nên bộ này chỉ dùng để tính số.",
+      "route": [
+        "long-top",
+        "short-right"
+      ],
+      "home": {
+        "x": 80,
+        "y": 100
+      },
+      "startCorner": {
+        "rail": "long-top",
+        "position": 8
+      },
+      "conditions": {
+        "spin": "none",
+        "runningSide": "right",
+        "ep": [
+          0,
+          0
+        ],
+        "vertical": 1,
+        "force": 50,
+        "standardStart": [
+          10,
+          40
+        ],
+        "notes": [
+          "Băng dài đối diện trước, điểm trúng đọc trên băng ngắn kế tiếp",
+          "Không ép phê, đầu cơ trên tâm bi",
+          "Điểm đầu dưới 20 thì tính (điểm đầu − điểm trúng) ÷ 2",
+          "Điểm đầu trên 30 thì trừ thêm 1,25 hoặc 2,5; trên 35 thì trừ 2,5 hoặc 5; số lớn dùng khi điểm trúng quá 8"
+        ]
+      },
+      "tolerance": {
+        "aim": 1,
+        "fit": 0.6,
+        "near": 1.2
+      },
+      "decimals": 2,
+      "unit": 1,
+      "scales": {
+        "start": [
+          {
+            "rail": "long-bottom",
+            "read": "ray",
+            "from": 8,
+            "to": 4,
+            "value": 0,
+            "step": 10
+          }
+        ],
+        "aim": [
+          {
+            "rail": "long-top",
+            "read": "ray",
+            "from": 8,
+            "to": 4,
+            "value": 0,
+            "step": 10
+          }
+        ],
+        "arrival": [
+          {
+            "rail": "short-right",
+            "read": "edge",
+            "from": 3,
+            "to": 1,
+            "value": 3,
+            "step": 3
+          }
+        ]
+      },
+      "formulaTemplate": [
+        {
+          "kind": "value",
+          "roleId": "start"
+        },
+        {
+          "kind": "operator",
+          "op": "÷"
+        },
+        {
+          "kind": "value",
+          "roleId": "half",
+          "value": 2
+        },
+        {
+          "kind": "operator",
+          "op": "−"
+        },
+        {
+          "kind": "value",
+          "roleId": "arrival"
+        },
+        {
+          "kind": "operator",
+          "op": "="
+        },
+        {
+          "kind": "value",
+          "roleId": "aim"
+        }
+      ],
+      "formulas": [
+        {
+          "start": [
+            20,
+            30
+          ],
+          "template": [
+            {
+              "kind": "value",
+              "roleId": "start"
+            },
+            {
+              "kind": "operator",
+              "op": "÷"
+            },
+            {
+              "kind": "value",
+              "roleId": "half",
+              "value": 2
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "arrival"
+            },
+            {
+              "kind": "operator",
+              "op": "="
+            },
+            {
+              "kind": "value",
+              "roleId": "aim"
+            }
+          ]
+        },
+        {
+          "start": [
+            0,
+            20
+          ],
+          "template": [
+            {
+              "kind": "value",
+              "roleId": "start"
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "arrival"
+            },
+            {
+              "kind": "operator",
+              "op": "÷"
+            },
+            {
+              "kind": "value",
+              "roleId": "half",
+              "value": 2
+            },
+            {
+              "kind": "operator",
+              "op": "="
+            },
+            {
+              "kind": "value",
+              "roleId": "aim"
+            }
+          ]
+        },
+        {
+          "start": [
+            30,
+            35
+          ],
+          "arrival": [
+            3,
+            8
+          ],
+          "template": [
+            {
+              "kind": "value",
+              "roleId": "start"
+            },
+            {
+              "kind": "operator",
+              "op": "÷"
+            },
+            {
+              "kind": "value",
+              "roleId": "half",
+              "value": 2
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "arrival"
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "factor",
+              "value": 1.25,
+              "name": "Trừ thêm"
+            },
+            {
+              "kind": "operator",
+              "op": "="
+            },
+            {
+              "kind": "value",
+              "roleId": "aim"
+            }
+          ]
+        },
+        {
+          "start": [
+            30,
+            35
+          ],
+          "arrival": [
+            8,
+            9
+          ],
+          "template": [
+            {
+              "kind": "value",
+              "roleId": "start"
+            },
+            {
+              "kind": "operator",
+              "op": "÷"
+            },
+            {
+              "kind": "value",
+              "roleId": "half",
+              "value": 2
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "arrival"
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "factor",
+              "value": 2.5,
+              "name": "Trừ thêm"
+            },
+            {
+              "kind": "operator",
+              "op": "="
+            },
+            {
+              "kind": "value",
+              "roleId": "aim"
+            }
+          ]
+        },
+        {
+          "start": [
+            35,
+            40
+          ],
+          "arrival": [
+            3,
+            8
+          ],
+          "template": [
+            {
+              "kind": "value",
+              "roleId": "start"
+            },
+            {
+              "kind": "operator",
+              "op": "÷"
+            },
+            {
+              "kind": "value",
+              "roleId": "half",
+              "value": 2
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "arrival"
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "factor",
+              "value": 2.5,
+              "name": "Trừ thêm"
+            },
+            {
+              "kind": "operator",
+              "op": "="
+            },
+            {
+              "kind": "value",
+              "roleId": "aim"
+            }
+          ]
+        },
+        {
+          "start": [
+            35,
+            40
+          ],
+          "arrival": [
+            8,
+            9
+          ],
+          "template": [
+            {
+              "kind": "value",
+              "roleId": "start"
+            },
+            {
+              "kind": "operator",
+              "op": "÷"
+            },
+            {
+              "kind": "value",
+              "roleId": "half",
+              "value": 2
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "arrival"
+            },
+            {
+              "kind": "operator",
+              "op": "−"
+            },
+            {
+              "kind": "value",
+              "roleId": "factor",
+              "value": 5,
+              "name": "Trừ thêm"
+            },
+            {
+              "kind": "operator",
+              "op": "="
+            },
+            {
+              "kind": "value",
+              "roleId": "aim"
+            }
+          ]
+        }
+      ],
+      "legacy": {
+        "diamonds": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "aim": 20
+      },
+      "force": "Nhẹ tới vừa",
+      "lesson": {
+        "theory": "Kẻ một đường từ góc bàn đối diện, góc nằm giữa hai băng bi sẽ chạm, qua tâm bi chủ tới băng dài phía mình: số ở đó là điểm đầu, góc là 0, mỗi nút 10. Điểm đánh cũng đếm mỗi nút 10 từ góc. Trên băng ngắn, ba nút lần lượt là 9, 6, 3.",
+        "setup": "Ước lượng chỗ bi cần chạm băng ngắn, đọc số giữa 3 và 9. Điểm đầu từ 20 tới 30 thì lấy một nửa rồi trừ điểm trúng.",
+        "execution": "Ví dụ điểm đầu 26, điểm trúng 8 thì đánh vào 5. Điểm đầu 14, điểm trúng 6 thì đánh vào 4.",
+        "errors": "Đọc điểm đầu theo đường cơ như các bộ khác; quên đổi công thức khi điểm đầu dưới 20; dùng khi bi chủ nằm xa băng dài phía mình.",
+        "drill": "Đặt bi chủ cho điểm đầu 24, đánh vào 3 rồi 6. Theo sách bi về 9 và 6."
+      },
+      "examples": []
     },
     {
       "id": "boso-corner",
@@ -3509,7 +6537,7 @@
     {
       "id": "the-tu-do-3",
       "name": "Bi đỏ trước, băng ngắn → băng dài → băng ngắn",
-      "notes": "Không ép phê, bi tự có xoáy thuận sau khi chạm bi. Đường băng giống Tüzül ngắn–dài–ngắn nhưng điểm trúng lệch 7 so với công thức; nên đánh theo cảm giác. Lực 85.",
+      "notes": "Không ép phê, bi tự có xoáy thuận sau khi chạm bi. Đường băng giống Tüzül ngắn–dài–ngắn nhưng bộ đó không tính cho cú không ép phê; nên đánh theo cảm giác. Lực 85.",
       "balls": {
         "cue": {
           "x": 15,

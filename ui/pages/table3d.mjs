@@ -36,6 +36,7 @@ import {
 import { createAttempt } from "../skill-model.mjs";
 import { animateShot, bindTable, cuePath, tableSvg } from "../table-view.mjs";
 import {
+  arrivalRail,
   equationHtml,
   legendHtml,
   numberMarks,
@@ -122,6 +123,7 @@ function setSystem(ctx, systemId) {
   v.systemId = systemId;
   if (systemId === FREE) v.mode = "mau";
   v.place.arrival = null;
+  if (systemOf(ctx)?.railOnly) v.place.first = "rail";
   startMode(ctx);
 }
 function startMode(ctx) {
@@ -428,7 +430,7 @@ function drillHtml(ctx) {
         : controlHtml(ctx);
   const route = `${factsHtml(shot, system)}${system ? `<p class="hint">${routeName(system, orientationById(v.drill.orientation))}</p>` : ""}`;
   const task = system
-    ? `Đưa bi chủ về <b class="tv-arrival">${vi(numbers.arrival, system.decimals)}</b> ở băng thứ ba. Đánh vào số mấy?`
+    ? `Đưa bi chủ về <b class="tv-arrival">${vi(numbers.arrival, system.decimals)}</b> ở ${arrivalRail(system)}. Đánh vào số mấy?`
     : "Chỉnh cú đánh để bi chủ đi đủ ba băng rồi ăn cả hai bi.";
   return `${pickerHtml(ctx)}<p class="ban-task">${task}</p>${v.phase === "xong" ? "" : route}${control}<div id="banActions">${actionsHtml(ctx)}</div>`;
 }
@@ -437,15 +439,20 @@ function placeHtml(ctx) {
   const system = systemOf(ctx);
   const { place, placed } = v;
   const [low, high] = scaleRange(system.scales.arrival);
+  const levels = placeLevels(system);
   return `<p class="ban-task">Kéo ba bi tới chỗ bạn muốn. App tính ngay điểm đánh.</p>
-${tabs(FIRSTS, place.first, "first", 'aria-label="Cú đánh"')}
+${system.railOnly ? "" : tabs(FIRSTS, place.first, "first", 'aria-label="Cú đánh"')}
 <div class="ban-aim"><label for="banArrival">Điểm trúng</label><div><output id="banArrivalValue" class="tv-arrival" for="banArrival">${vi(place.arrival, system.decimals)}</output></div><input id="banArrival" type="range" min="${low}" max="${high}" step="${system.decimals ? 0.5 : 1}" value="${place.arrival}"/></div>
-<label class="ban-ep">Ép phê<select id="banEp">${placeLevels(system)
-    .map(
-      (ep) =>
-        `<option value="${ep}"${place.ep === ep ? " selected" : ""}>${ep} EP</option>`,
-    )
-    .join("")}</select></label>
+${
+  levels.length > 1
+    ? `<label class="ban-ep">Ép phê<select id="banEp">${levels
+        .map(
+          (ep) =>
+            `<option value="${ep}"${place.ep === ep ? " selected" : ""}>${ep} EP</option>`,
+        )
+        .join("")}</select></label>`
+    : ""
+}
 <div id="banLive" role="status">${placeLiveHtml(ctx)}</div>
 <div id="banActions">${v.phase === "chay" ? actionsHtml(ctx) : `<div class="actions"><button type="button" class="button" data-shoot${placed.ok ? "" : " disabled"}>Đánh thử</button><button type="button" class="button ghost" data-reset-balls>Đặt lại bi</button></div>`}</div>`;
 }
@@ -458,7 +465,7 @@ function placeLiveHtml(ctx) {
       ? `<p class="is-wrong">${ctx.escape(placed.reason)}</p>`
       : '<p class="hint">Thả bi để app tính điểm đánh.</p>';
   const after = result
-    ? `<p class="${result.scored ? "is-ok" : ""}">${result.arrival === null ? "Bi chủ không đi đủ ba băng theo bộ số." : `Bi về ${vi(result.arrival, 1)}.`} ${result.scored ? "Có điểm." : "Chưa ăn đủ hai bi."}</p>`
+    ? `<p class="${result.scored ? "is-ok" : ""}">${result.arrival === null ? "Bi chủ không đi đúng đường băng của bộ số." : `Bi về ${vi(result.arrival, 1)}.`} ${result.scored ? "Có điểm." : "Chưa ăn đủ hai bi."}</p>`
     : "";
   const thickness = placed.shot.aimPoint
     ? ""

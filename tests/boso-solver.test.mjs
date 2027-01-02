@@ -5,13 +5,12 @@ import {
   DIAMOND_INSET,
   ORIENTATIONS,
   arrivalPoint,
-  correctionAt,
+  aimAt,
   flipPoint,
   flipRail,
   matchOrientation,
   orientationById,
   positionOf,
-  predict,
   railPointAt,
   readNumbers,
   runningSide,
@@ -30,11 +29,15 @@ import {
 import { measure } from "../scripts/calibrate-systems.mjs";
 import { cueRoute, measureRoute, runShot } from "../physics/route.mjs";
 import {
+  aimFor,
   atEp,
+  correctionAt,
   epChoices,
   formulaText,
   isPlayable,
   placeLevels,
+  predict,
+  roundNumbers,
   tableLevels,
   validateBosoDoc,
 } from "../ui/boso-model.mjs";
@@ -351,11 +354,49 @@ test("every worked example printed in the sources comes out of the formula", () 
       [2, 10, 5, 5],
       [3, 20, 5, 5],
     ],
+    "a-bang-dai": [[4, 5, 30, 6]],
+    "nhan-khong-ep": [[0, 3, 21, 7]],
+    "ba-bang-con": [[0, 4, 3, 1]],
+    "tuzul-mol": [
+      [3, 0, 0, 25],
+      [3, 7.5, 22.5, 10],
+      [3, 20, 30, 15],
+      [3, 25, 15, 35],
+      [3, -5, 10, 10],
+    ],
+    "boso-0-3-6": [[0, 6, 4, 2]],
+    "ngan-hai-dai": [
+      [0, 2, 8, 4],
+      [1, 2, 12, 4],
+      [2, 2, 16, 4],
+      [3, 2, 20, 4],
+      [4, 2, 24, 4],
+      [0, 3, 10.5, 3.5],
+    ],
+    "dai-hai-ngan": [[0, 2, 8, 4]],
+    "tuzul-doi-goc": [
+      [3, 7, 6, 2],
+      [3, 5, 2, 8],
+      [3, 7, 5, 3],
+      [2, 8, 0, 2],
+    ],
+    "bo-50-bon-bang": [
+      [2, 35, 2, 30],
+      [2, 70, 45, 30],
+    ],
+    "he-3-6-9": [
+      [0, 26, 5, 8],
+      [0, 14, 4, 6],
+      [0, 33, 5, 9],
+      [0, 32, 8.75, 6],
+      [0, 40, 6, 9],
+    ],
   };
   for (const [id, rows] of Object.entries(printed))
     for (const [ep, start, aim, arrival] of rows) {
       const system = atEp(byId(id), ep);
       near(predict(system, start, aim), arrival, 1e-9, `${id} ${start}`);
+      near(aimFor(system, start, arrival), aim, 1e-9, `${id} ${start}`);
       for (const [role, value] of Object.entries({ start, aim, arrival }))
         assert.ok(positionOf(system.scales[role], value), `${id}: ${value}`);
     }
@@ -380,6 +421,18 @@ test("scales sit where the sources print them", () => {
   near(at("tuzul-goc", "aim", 20).position, 7, 1e-9);
   near(at("tuzul-khong-ep", "aim", 20).position, 3, 1e-9);
   near(at("tuzul-hai-lan", "aim", 20).position, 4, 1e-9);
+  // Bộ nhân: số Bộ 50 chia 10 ở điểm đầu; điểm trúng 10 nằm ở góc dưới.
+  near(at("a-bang-dai", "start", 5).position, 0, 1e-9);
+  near(at("a-bang-dai", "arrival", 10).position, 4, 1e-9);
+  near(at("nhan-khong-ep", "arrival", 7).position, 2, 1e-9);
+  near(at("ba-bang-con", "aim", 2).position, 7, 1e-9);
+  // MOL: điểm đầu âm nằm trên băng ngắn phía mình.
+  assert.equal(at("tuzul-mol", "start", -5).rail, "short-left");
+  near(at("tuzul-mol", "start", 17.5).position, 4, 1e-9);
+  near(at("boso-0-3-6", "aim", 0).position, 2, 1e-9);
+  near(at("ngan-hai-dai", "arrival", 4).position, 6, 1e-9);
+  near(at("bo-50-bon-bang", "arrival", 50).position, 2, 1e-9);
+  near(at("he-3-6-9", "arrival", 9).position, 1, 1e-9);
   // Góc bàn có hai số khác nhau thì hai nhãn không chồng lên nhau.
   const labels = scaleLabels(byId("tuzul-ngan")).filter(
     (label) => label.role === "start",
@@ -414,10 +467,109 @@ test("the value of english belongs to the equation, level by level", () => {
     "tuzul-khong-ep": [0],
     "tuzul-khong-ep-goc": [0],
     "tuzul-hai-lan": [2, 3],
+    "a-bang-dai": [3, 4],
+    "nhan-khong-ep": [0],
+    "ba-bang-con": [0],
+    "tuzul-mol": [3],
+    "boso-0-3-6": [0],
+    "ngan-hai-dai": [0, 1, 2, 3, 4],
+    "dai-hai-ngan": [0],
+    "tuzul-doi-goc": [2, 3],
+    "bo-50-bon-bang": [2, 3],
+    "he-3-6-9": [0],
   });
   assert.deepEqual(tableLevels(BO_50), [2]);
   assert.deepEqual(placeLevels(BO_50), [1, 2, 3, 4]);
   assert.deepEqual(placeLevels(byId("tuzul-goc")), [1, 2]);
+});
+
+test("equations bracket sums before a product and negative terms", () => {
+  const text = (id, ep, numbers) => formulaText(atEp(byId(id), ep), numbers);
+  const shot = (start, aim, arrival) => ({ start, aim, arrival });
+  assert.equal(text("ngan-hai-dai", 1, shot(2, 12, 4)), "(2 + 1) × 4 = 12");
+  assert.equal(text("he-3-6-9", 0, shot(14, 4, 6)), "(14 − 6) ÷ 2 = 4");
+  assert.equal(text("he-3-6-9", 0, shot(26, 5, 8)), "26 ÷ 2 − 8 = 5");
+  assert.equal(
+    text("he-3-6-9", 0, shot(32, 8.75, 6)),
+    "32 ÷ 2 − 6 − 1,25 = 8,75",
+  );
+  assert.equal(
+    text("bo-50-bon-bang", 2, shot(70, 45, 30)),
+    "70 − 45 − (−5) = 30",
+  );
+  assert.equal(text("tuzul-mol", 3, shot(-5, 10, 10)), "−5 + 25 − 10 = 10");
+});
+
+test("the 3-6-9 formula changes with the start, and has gaps it admits", () => {
+  const system = byId("he-3-6-9");
+  // Hai công thức gặp nhau ở điểm đầu 20 thì dùng công thức của khoảng 20–30.
+  near(predict(system, 20, 4), 6, 1e-9);
+  near(predict(system, 30, 9), 6, 1e-9);
+  // Điểm đầu 33: đánh 6 thì về 9,25 hoặc 8, không số nào nằm đúng khoảng của nó.
+  assert.equal(predict(system, 33, 5.5), 8.5);
+  assert.equal(predict(system, 33, 6.5), null);
+  // Điểm đầu đọc từ góc bàn nên không đổi khi đổi điểm đánh.
+  const origin = { x: 76, y: 80 };
+  const [a, b] = [3, 8].map((aim) => aimAt({ system, origin, aim }));
+  near(a.start, b.start, 1e-9);
+  const solved = solveSystem({ system, origin, arrival: 6 });
+  assert.ok(solved.ok);
+  near(predict(system, solved.start, solved.aim), 6, 1e-6);
+  // Đường kẻ từ góc qua bi chủ tới điểm đầu, để người học thấy cách đọc.
+  const { from, to } = solved.guide;
+  assert.ok(from.x > 100 && from.y < 0 && to.y > 100);
+  const at = from.x + ((to.x - from.x) * (origin.y - from.y)) / (to.y - from.y);
+  near(at, origin.x, 1e-6);
+});
+
+test("rounded numbers still satisfy the formula", () => {
+  const check = (id, ep, measured, unit, expected) => {
+    const system = atEp(byId(id), ep);
+    const numbers = roundNumbers(system, measured, unit);
+    assert.deepEqual(numbers, expected, id);
+    near(predict(system, numbers.start, numbers.aim), numbers.arrival, 1e-9);
+  };
+  check("a-bang-dai", 4, { start: 4.1, aim: 24.3 }, 0.5, {
+    start: 4,
+    aim: 24,
+    arrival: 6,
+  });
+  check("ba-bang-con", 0, { start: 4.4, aim: 3.1 }, 0.5, {
+    start: 4.5,
+    aim: 3,
+    arrival: 1.5,
+  });
+  check("bo-50", 2, { start: 49.8, aim: 30.2 }, 1, {
+    start: 50,
+    aim: 30,
+    arrival: 20,
+  });
+});
+
+test("arrival is read on the last rail of the route, second to fourth", () => {
+  const rails = (id) => byId(id).route.length;
+  assert.equal(rails("a-bang-dai"), 2);
+  assert.equal(rails("bo-50-bon-bang"), 4);
+  const system = atEp(byId("a-bang-dai"), 4);
+  const cue = onRay(system, 5, 30, 0.2);
+  const solved = solveSystem({ system, origin: cue, arrival: 6 });
+  const shot = {
+    force: 60,
+    english: 4,
+    targetBall: "one",
+    cutAngle: 0,
+    aimPoint: solved.aimPoint,
+  };
+  const route = cueRoute(runShot({ cue, one: { x: 1.6, y: 3.2 } }, shot));
+  const measured = measureRoute(system, route);
+  near(measured.start, 5, 0.05);
+  near(measured.aim, 30, 0.3);
+  near(measured.arrival, 6, system.tolerance.near);
+  // Bộ dành cho cú a băng bỏ qua đường chạm bi trước; bộ không ép phê bỏ qua
+  // cú có ép phê.
+  const ball = { ...route, leg: { ...route.leg, ballFirst: 1 } };
+  assert.equal(measureRoute(system, ball), null);
+  assert.equal(measureRoute(byId("ba-bang-con"), route), null);
 });
 
 test("one more level of english moves the aim by its value, in every orientation", () => {
@@ -474,6 +626,8 @@ test("systems kept off the table say so and carry no layouts", () => {
   assert.match(text, /tuzul-khong-ep: Bộ chưa mô phỏng được/);
   assert.match(text, /tuzul-ngan: Công thức và giá trị ép phê/);
   assert.match(text, /tuzul-goc: Mức ép phê trên bàn mô phỏng/);
-  for (const system of systems.filter((s) => s.simulated === false))
+  const apart = systems.filter((s) => s.simulated === false);
+  assert.equal(apart.length, 9);
+  for (const system of apart)
     assert.match(system.sourceNote, /mô phỏng/, system.id);
 });

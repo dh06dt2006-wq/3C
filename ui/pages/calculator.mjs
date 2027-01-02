@@ -1,9 +1,14 @@
 /** Máy tính bộ số: kéo bi, chọn điểm trúng, xem điểm đầu và điểm đánh. */
-import { atEp, epChoices, isPlayable } from "../boso-model.mjs";
+import {
+  aimFor,
+  atEp,
+  epChoices,
+  isPlayable,
+  predict,
+} from "../boso-model.mjs";
 import {
   ORIENTATIONS,
   orientationById,
-  predict,
   scaleLabels,
   scaleRange,
   solveSystem,
@@ -19,6 +24,7 @@ import { bindTable, cuePath, tableSvg } from "../table-view.mjs";
 import { contactDescription } from "../replay-model.mjs";
 import { MIN_REFERENCE_SHOTS, tableOffset } from "../profile-model.mjs";
 import {
+  arrivalRail,
   badgeHtml,
   equationHtml,
   legendHtml,
@@ -91,6 +97,96 @@ const DEFAULTS = {
     arrival: 7,
     ep: 3,
   },
+  "a-bang-dai": {
+    balls: {
+      cue: { x: 40.1, y: 72.4 },
+      one: { x: 39, y: 52.7 },
+      two: { x: 39.8, y: 61.5 },
+    },
+    arrival: 5,
+    ep: 4,
+  },
+  "nhan-khong-ep": {
+    balls: {
+      cue: { x: 48.6, y: 10.3 },
+      one: { x: 11.7, y: 21.9 },
+      two: { x: 18.7, y: 20.8 },
+    },
+    arrival: 7,
+    ep: 0,
+  },
+  "ba-bang-con": {
+    balls: {
+      cue: { x: 65.4, y: 82.8 },
+      one: { x: 62.7, y: 60.8 },
+      two: { x: 79.4, y: 86.8 },
+    },
+    arrival: 1.5,
+    ep: 0,
+  },
+  "tuzul-mol": {
+    balls: {
+      cue: { x: 64.4, y: 14.9 },
+      one: { x: 75.9, y: 17.6 },
+      two: { x: 7.6, y: 16.5 },
+    },
+    arrival: 15,
+    ep: 3,
+  },
+  "boso-0-3-6": {
+    balls: {
+      cue: { x: 46, y: 24 },
+      one: { x: 84, y: 30 },
+      two: { x: 90, y: 18 },
+    },
+    arrival: 2,
+    ep: 0,
+  },
+  "ngan-hai-dai": {
+    balls: {
+      cue: { x: 82, y: 42 },
+      one: { x: 60, y: 8 },
+      two: { x: 72, y: 8 },
+    },
+    arrival: 4,
+    ep: 1,
+  },
+  "dai-hai-ngan": {
+    balls: {
+      cue: { x: 90, y: 72 },
+      one: { x: 96, y: 30 },
+      two: { x: 96, y: 46 },
+    },
+    arrival: 3,
+    ep: 0,
+  },
+  "tuzul-doi-goc": {
+    balls: {
+      cue: { x: 4, y: 80 },
+      one: { x: 10, y: 40 },
+      two: { x: 20, y: 92 },
+    },
+    arrival: 5,
+    ep: 3,
+  },
+  "bo-50-bon-bang": {
+    balls: {
+      cue: { x: 14, y: 80 },
+      one: { x: 30, y: 40 },
+      two: { x: 6, y: 30 },
+    },
+    arrival: 30,
+    ep: 2,
+  },
+  "he-3-6-9": {
+    balls: {
+      cue: { x: 76, y: 78 },
+      one: { x: 95, y: 40 },
+      two: { x: 95, y: 56 },
+    },
+    arrival: 6,
+    ep: 0,
+  },
 };
 export function calcState(systemId = "bo-50") {
   return {
@@ -110,6 +206,10 @@ const systemOf = (ctx) =>
   usableSystems(ctx).find((s) => s.id === ctx.state.calc.systemId) ||
   usableSystems(ctx)[0];
 
+/** Bộ chỉ tính số và bộ chỉ dành cho cú a băng thì luôn đọc từ bi chủ. */
+const takesBall = (system) => isPlayable(system) && !system.railOnly;
+const hitsBall = (system, calc) => calc.mode === "ball" && takesBall(system);
+
 function solve(ctx) {
   const { calc, tableOffsets } = ctx.state;
   const system = atEp(systemOf(ctx), calc.ep);
@@ -126,7 +226,7 @@ function solve(ctx) {
     useCorrection: calc.useCorrection,
     tableOffset: offset,
   };
-  if (calc.mode === "rail" || !isPlayable(system))
+  if (!hitsBall(system, calc))
     return {
       system,
       orientation,
@@ -158,8 +258,8 @@ const shotOf = (solved, calc) =>
         targetBall: "one",
         cutAngle: 0,
         force: solved.system.conditions.force,
-        english: solved.result.spinSide * calc.ep,
-        vertical: 0,
+        english: solved.result.spinSide * calc.ep || 0,
+        vertical: solved.system.conditions.vertical || 0,
         delivery: "Vừa",
         aimPoint: solved.result.aimPoint,
       };
@@ -173,7 +273,7 @@ const PARKING = [
   { x: 98.4, y: 50 },
 ];
 /** Đánh băng trước thì chỉ mô phỏng bi chủ, gác bi vàng ở chỗ không cản đường. */
-function runAlone(cue, shot, tableProfile) {
+function runAlone(cue, shot, tableProfile, rails) {
   const far = PARKING.filter(
     (spot) => Math.hypot((spot.x - cue.x) * 2, spot.y - cue.y) > 12,
   );
@@ -181,23 +281,24 @@ function runAlone(cue, shot, tableProfile) {
   for (const one of far) {
     last = runShot({ cue, one }, shot, tableProfile);
     const route = cueRoute(last);
-    if (!route.steps.slice(0, 3).some((step) => step.kind === "ball"))
+    if (!route.steps.slice(0, rails).some((step) => step.kind === "ball"))
       return last;
   }
   return last;
 }
 export function simulate(ctx, solved = solve(ctx)) {
   const { calc } = ctx.state;
-  const shot = (calc.mode === "rail" ? runAlone : runShot)(
-    calc.mode === "rail" ? calc.balls.cue : calc.balls,
-    shotOf(solved, calc),
-    ctx.tableProfile(),
-  );
+  const { system } = solved;
+  const config = shotOf(solved, calc),
+    profile = ctx.tableProfile();
+  const shot = hitsBall(system, calc)
+    ? runShot(calc.balls, config, profile)
+    : runAlone(calc.balls.cue, config, profile, system.route.length);
   const route = cueRoute(shot);
-  const third = route.leg?.rails[2];
+  const last = route.leg?.rails[system.route.length - 1];
   return {
-    measured: measureRoute(solved.system, route),
-    path: cuePath(shot, third ? third.time + 0.6 : Infinity),
+    measured: measureRoute(system, route),
+    path: cuePath(shot, last ? last.time + 0.6 : Infinity),
   };
 }
 
@@ -210,9 +311,9 @@ function answerHtml(ctx, solved) {
   const d = system.decimals;
   const adjusted = result.correction || offset;
   const numbers = shownNumbers(system, result, adjusted);
-  // Điểm đánh tăng thì điểm trúng giảm ở bộ trừ, và ngược lại ở bộ cộng.
-  const lowers =
-    predict(system, result.start, 1) < predict(system, result.start, 0);
+  // Điểm đánh tăng thì điểm trúng giảm ở bộ trừ, và ngược lại ở bộ cộng, bộ nhân.
+  const aimed = (arrival) => aimFor(system, result.start, arrival);
+  const lowers = aimed(result.arrival + 0.01) < aimed(result.arrival);
   const steps = [];
   if (result.correction)
     steps.push(
@@ -226,7 +327,9 @@ function answerHtml(ctx, solved) {
   const facts = [
     shot.english
       ? `Ép phê ${sideName(shot.english)} ${Math.abs(shot.english)} EP`
-      : "Không ép phê, đầu cơ hơi trên tâm",
+      : system.conditions.vertical
+        ? "Không ép phê, đầu cơ hơi trên tâm"
+        : "Không ép phê, đánh giữa bi",
     isPlayable(system) ? `Lực khoảng ${shot.force}/100` : system.force,
     ball
       ? `Chạm bi vàng ${contactDescription(shot.cutAngle)}`
@@ -241,14 +344,14 @@ ${ball && Math.abs(ball.measured.residual) > system.tolerance.near ? `<p class="
 ${ball?.kiss ? '<p class="calc-note is-warning">Mô phỏng thấy nguy cơ đá bi ở đường này.</p>' : ""}
 ${
   calc.simulated
-    ? `<p class="calc-note" role="status">${measured?.arrival !== undefined ? `Mô phỏng: bi chạm băng ba ở ${vi(measured.arrival, d)}, công thức tính ${vi(result.arrival, d)}.` : "Mô phỏng: bi chủ không đi đủ ba băng của bộ số từ vị trí này."}</p>`
+    ? `<p class="calc-note" role="status">${measured?.arrival !== undefined ? `Mô phỏng: bi chạm ${arrivalRail(system)} ở ${vi(measured.arrival, d)}, công thức tính ${vi(result.arrival, d)}.` : "Mô phỏng: bi chủ không đi đúng đường băng của bộ số từ vị trí này."}</p>`
     : ""
 }`;
 }
 function tableHtml(ctx, solved) {
   const { calc } = ctx.state;
   const { system, orientation, result } = solved;
-  const ballMode = calc.mode === "ball" && isPlayable(system);
+  const ballMode = hitsBall(system, calc);
   return tableSvg({
     id: "calcTable",
     balls: ballMode ? calc.balls : { cue: calc.balls.cue },
@@ -262,6 +365,7 @@ function tableHtml(ctx, solved) {
         )
       : [],
     ray: result.ok ? result.ray : null,
+    guide: result.ok ? result.guide : null,
     paths: calc.simulated ? [calc.simulated.path] : [],
     title: `Bàn tính ${system.name}, kéo bi để đổi thế`,
   });
@@ -274,7 +378,7 @@ function offsetHtml(ctx, solved) {
   const table = own.find((t) => t.name === calc.tableName);
   const value = table ? tableOffset(table) : null;
   return `<details class="card calc-offset"${table ? " open" : ""}><summary>Bù theo bàn bạn hay tập</summary>
-<p>Đánh ít nhất ${MIN_REFERENCE_SHOTS} cú mốc trên bàn thật rồi nhập nơi bi chạm băng ba. App lấy độ lệch giữa của các cú đó để bù cho mọi phép tính sau.</p>
+<p>Đánh ít nhất ${MIN_REFERENCE_SHOTS} cú mốc trên bàn thật rồi nhập nơi bi chạm ${arrivalRail(system)}. App lấy độ lệch giữa của các cú đó để bù cho mọi phép tính sau.</p>
 <form id="offsetForm" class="inline-form"><label>Tên bàn<input name="name" list="offsetTables" required value="${ctx.escape(calc.tableName)}" placeholder="Ví dụ: Bàn 3, CLB quen"/><datalist id="offsetTables">${own.map((t) => `<option value="${ctx.escape(t.name)}"></option>`).join("")}</datalist></label>
 <label>Điểm đầu<input name="start" type="number" step="0.5" required/></label><label>Điểm đánh<input name="aim" type="number" step="0.5" required/></label><label>Điểm trúng thật<input name="actual" type="number" step="0.5" required/></label><button class="button">Thêm cú mốc</button></form>
 ${
@@ -295,7 +399,7 @@ export function render(ctx) {
   const [low, high] = scaleRange(system.scales.arrival);
   const correction = system.corrections?.[0];
   const own = ctx.state.tableOffsets.filter((t) => t.systemId === system.id);
-  return `<section class="page-head"><h1>Kéo bi, đọc số</h1><p>Đặt bi chủ như ngoài bàn, chọn nơi cần chạm trên băng thứ ba. App tính điểm đánh và vẽ đường ngắm.</p></section>
+  return `<section class="page-head"><h1>Kéo bi, đọc số</h1><p>Đặt bi chủ như ngoài bàn, chọn nơi bi cần tới trên ${arrivalRail(system)}. App tính điểm đánh và vẽ đường ngắm.</p></section>
 <section class="calc-layout"><div class="calc-stage">${tableHtml(ctx, solved)}${legendHtml()}<div class="calc-answer" aria-live="polite">${answerHtml(ctx, solved)}</div>
 ${playable ? `<div class="actions"><button type="button" class="button" id="calcSimulate"${solved.result.ok ? "" : " disabled"}>Chạy thử mô phỏng</button><button type="button" class="button ghost" id="calcPractice"${solved.result.ok ? "" : " disabled"}>Mở ở Đánh tự do</button></div>` : '<p class="calc-note">Số tính theo sách. Bàn mô phỏng của app chưa chạy đúng đường này nên chưa xem thử được, hãy kiểm bằng cú mốc trên bàn thật.</p>'}</div>
 <aside class="calc-controls card"><label>Bộ số<select id="calcSystem">${usableSystems(
@@ -306,7 +410,7 @@ ${playable ? `<div class="actions"><button type="button" class="button" id="calc
         `<option value="${s.id}"${s.id === system.id ? " selected" : ""}>${ctx.escape(s.name)}</option>`,
     )
     .join("")}</select></label>${badgeHtml(ctx, system)}
-${playable ? `<fieldset><legend>Cú đánh</legend><label class="choice"><input type="radio" name="calcMode" value="rail"${calc.mode === "rail" ? " checked" : ""}/> Đánh băng trước</label><label class="choice"><input type="radio" name="calcMode" value="ball"${calc.mode === "ball" ? " checked" : ""}/> Chạm bi vàng trước</label></fieldset>` : '<p class="hint">Chạm bi trước thì kéo bi chủ tới đúng chỗ nó đứng lúc chạm bi đó, rồi đọc số.</p>'}
+${takesBall(system) ? `<fieldset><legend>Cú đánh</legend><label class="choice"><input type="radio" name="calcMode" value="rail"${calc.mode === "rail" ? " checked" : ""}/> Đánh băng trước</label><label class="choice"><input type="radio" name="calcMode" value="ball"${calc.mode === "ball" ? " checked" : ""}/> Chạm bi vàng trước</label></fieldset>` : system.railOnly ? '<p class="hint">Bộ này dành cho cú chạm băng trước.</p>' : '<p class="hint">Chạm bi trước thì kéo bi chủ tới đúng chỗ nó đứng lúc chạm bi đó, rồi đọc số.</p>'}
 <label>Điểm trúng <output id="calcArrivalValue">${vi(calc.arrival, system.decimals)}</output><input id="calcArrival" type="range" min="${low}" max="${high}" step="${system.decimals ? 0.5 : 1}" value="${calc.arrival}"/></label>
 <label>Hướng đánh<select id="calcOrientation"><option value="auto">Tự chọn theo vị trí bi chủ</option>${ORIENTATIONS.map((o) => `<option value="${o.id}"${calc.orientation === o.id ? " selected" : ""}>${routeName(system, o)}</option>`).join("")}</select></label>
 <p class="hint" id="calcRoute">Đang tính: ${routeName(system, solved.orientation)}</p>
@@ -417,6 +521,10 @@ export function bind(ctx) {
     const start = Number(data.start),
       aim = Number(data.aim);
     const expected = predict(atEp(system, calc.ep), start, aim);
+    if (expected === null) {
+      ctx.toast("Công thức không có số cho cặp điểm đầu, điểm đánh này");
+      return;
+    }
     ctx.state.tableOffsets = addReferenceShot(ctx.state.tableOffsets, {
       name: data.name.trim(),
       systemId: system.id,
