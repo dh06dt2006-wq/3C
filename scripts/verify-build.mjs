@@ -37,6 +37,7 @@ for (const path of [
   "style.css",
   "ui/game3d.css",
   "ui/learning.css",
+  "ui/online.css",
 ])
   assert.ok((await stat(resolve(root, path))).size > 0);
 // Nội dung học: sai định dạng, thiếu nguồn hoặc video giả thì không cho build.

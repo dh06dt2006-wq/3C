@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler.json",
+  "name": "3c-phong",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "RoomObject" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomObject"] }],
+  "vars": {
+    // Chỉ những trang này được mở phòng. Đổi tên miền thì sửa ở đây.
+    "ALLOWED_ORIGINS": "https://dh06dt2006-wq.github.io,http://localhost:4173,http://127.0.0.1:4173"
+  }
+}

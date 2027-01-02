@@ -48,11 +48,11 @@ const listen=async t=>{
 const send=(url,method,value)=>fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
 test('server only serves what the app needs',async t=>{
   const base=await listen(t);
-  for(const path of ['/','/app.js','/style.css','/ui/learning.css','/ui/shell.mjs','/ui/fonts/be-vietnam-pro-latin-400-normal.woff2','/ui/pages/calculator.mjs','/physics/engine.mjs','/data/boso.json','/data/videos.json','/data/technique.json','/data/quiz.json','/node_modules/three/build/three.module.js']){
+  for(const path of ['/','/app.js','/style.css','/ui/learning.css','/ui/shell.mjs','/ui/fonts/be-vietnam-pro-latin-400-normal.woff2','/ui/pages/calculator.mjs','/physics/engine.mjs','/data/boso.json','/data/videos.json','/data/technique.json','/data/quiz.json','/data/online.json','/relay/room.mjs','/node_modules/three/build/three.module.js']){
     const response=await fetch(base+path);await response.arrayBuffer();
     assert.equal(response.status,200,path);
   }
-  for(const path of ['/data/profile.json','/data/systems.json','/.git/config','/package.json','/server.mjs','/CLAUDE.md','/tests/server.test.mjs','/node_modules/eslint/package.json','/ui','/khong-co','/%E0%A4%A']){
+  for(const path of ['/data/profile.json','/data/systems.json','/.git/config','/package.json','/server.mjs','/CLAUDE.md','/rooms.mjs','/relay/worker.mjs','/relay/wrangler.jsonc','/tests/server.test.mjs','/node_modules/eslint/package.json','/ui','/khong-co','/%E0%A4%A']){
     const response=await fetch(base+path);await response.arrayBuffer();
     assert.equal(response.status,404,path);
   }

@@ -48,12 +48,20 @@ import {
   validateVideoDoc,
 } from "./ui/content-model.mjs";
 import { mountAdvisorPanel } from "./ui/advisor-panel.mjs";
+import {
+  ROOM_PAGES,
+  cleanServer,
+  currentRoom,
+  onRoomChange,
+} from "./ui/online/session.mjs";
 import { orientationById } from "./ui/boso-solver.mjs";
 import { numberMarks } from "./ui/pages/shared.mjs";
 import { tableSvg } from "./ui/table-view.mjs";
 import * as calculatorPage from "./ui/pages/calculator.mjs";
 import * as coursePage from "./ui/pages/course.mjs";
+import * as duelPage from "./ui/pages/duel.mjs";
 import * as learnPage from "./ui/pages/learn.mjs";
+import * as lessonPage from "./ui/pages/lesson.mjs";
 import * as managePage from "./ui/pages/manage.mjs";
 import * as progressPage from "./ui/pages/progress.mjs";
 import * as quizPage from "./ui/pages/quiz.mjs";
@@ -522,6 +530,8 @@ const state = {
     videos: [],
     technique: [],
     quiz: [],
+    // Địa chỉ máy chủ phòng của trang; undefined là chưa đọc xong.
+    online: undefined,
   },
   calc: calculatorPage.calcState(),
   quiz: null,
@@ -624,7 +634,16 @@ function drawShell(page) {
   visited.set(sectionOf(page).name, location.hash || "#home");
   document.querySelector("#dock").innerHTML = dockHtml(page, visited);
   const bar = document.querySelector("#bar");
-  bar.innerHTML = barHtml(page, { query: state.query, escape });
+  const room = currentRoom();
+  const home = room && ROOM_PAGES[room.client.kind];
+  bar.innerHTML = barHtml(page, {
+    query: state.query,
+    escape,
+    room:
+      home && home !== page && room.client.status !== "closed"
+        ? { href: `#${home}/${room.code}`, code: room.code }
+        : null,
+  });
   bindBar(bar, {
     onType: (query) => (state.query = query),
     onSubmit: () => {
@@ -691,6 +710,24 @@ const ctx = {
   selectedSystem,
   tableProfile: tableProfileId,
   recordAttempt,
+  /**
+   * Máy chủ phòng để dạy và đấu online. App chạy bằng server của mình thì dùng
+   * luôn server đó; trang tĩnh thì theo data/online.json, hoặc địa chỉ người
+   * dùng tự dán. `own` khác null khi người được mời cũng cần biết địa chỉ này.
+   */
+  roomServer(invited = null) {
+    if (invited) return { server: invited, own: invited };
+    if (hasServer)
+      return { server: location.origin.replace(/^http/, "ws"), own: null };
+    const listed = cleanServer(state.content.online);
+    if (listed) return { server: listed, own: null };
+    const own = cleanServer(stored("3c-room-server", null));
+    return own && { server: own, own };
+  },
+  roomsReady: () => state.content.online !== undefined,
+  setRoomServer(server) {
+    localStorage.setItem("3c-room-server", JSON.stringify(server));
+  },
   countExample: () => recordGamification("examplesPlayed"),
   completeLesson(id) {
     state.progress[id] = new Date().toISOString();
@@ -1865,6 +1902,8 @@ const PAGES = {
   course: showPage(coursePage),
   calc: showPage(calculatorPage),
   ban: showPage(table3dPage),
+  dau: showPage(duelPage),
+  lop: showPage(lessonPage),
   quiz: showPage(quizPage),
   technique: showPage(techniquePage),
   library,
@@ -1877,6 +1916,7 @@ const PAGES = {
   profile,
 };
 let lastPage;
+const pageOf = () => (location.hash || "#home").slice(1).split("/")[0];
 function render() {
   game3D?.dispose();
   game3D = null;
@@ -1904,6 +1944,7 @@ function render() {
 }
 if (app) {
   addEventListener("hashchange", render);
+  onRoomChange(() => drawShell(PAGES[pageOf()] ? pageOf() : "home"));
   render();
   const load = (path) =>
     fetch(path)
@@ -1928,11 +1969,15 @@ if (app) {
       "data/videos.json",
       "data/technique.json",
       "data/quiz.json",
+      "data/online.json",
     ].map(load),
-  ]).then(([[profile, custom], boso, videos, technique, quiz]) => {
+  ]).then(([[profile, custom], boso, videos, technique, quiz, online]) => {
+    state.content.online = online?.server || "";
     if (profile) Object.assign(state, pickProfile(profile));
     useContent(boso, validateBosoDoc, (doc) => {
       state.content.systems = doc.systems;
+      // Bộ số có sẵn ở mọi máy; bộ tự thêm chỉ có ở máy này.
+      state.content.official = doc.systems;
       state.content.lessons = doc.lessons || [];
       state.content.courses = doc.courses || [];
       state.content.layouts = doc.layouts || [];

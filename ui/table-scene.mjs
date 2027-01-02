@@ -47,6 +47,9 @@ export async function mountTableScene(
   {
     onAimDrag = () => {},
     onBallDrag = () => {},
+    onPoint = () => {},
+    onContact = () => {},
+    onPen = () => {},
     onHit = () => {},
     onFail = () => {},
     renderer: wanted,
@@ -142,6 +145,16 @@ export async function mountTableScene(
   };
   const setBalls = (next, roll = false) => {
     for (const id of Object.keys(balls)) placeBall(id, next[id], roll);
+    wake();
+  };
+  /** Thi đấu: người cầm bi vàng thì bi chủ màu vàng, bi trắng là bi mục tiêu. */
+  let swapped = false;
+  const setLook = ({ swap = false } = {}) => {
+    if (swap === swapped) return;
+    swapped = swap;
+    const { cue: a, one: b } = balls;
+    [a.material, b.material] = [b.material, a.material];
+    [a.userData.soft, b.userData.soft] = [b.userData.soft, a.userData.soft];
     wake();
   };
 
@@ -401,6 +414,89 @@ export async function mountTableScene(
     );
     ghost = swap(ghost, group);
   };
+  /**
+   * Đường ngắm của bàn đấu: nét liền tới bi mờ ở chỗ chạm đầu tiên. Chạm bi thì
+   * thêm chấm đúng chỗ hai bi chạm nhau và hướng bi kia sẽ rời đi.
+   * @param {{from:Object, contact:Object, ball:Object|null, color:number,
+   *   grip:boolean}|null} sight `grip`: kéo được bi mờ
+   */
+  let sight = null,
+    gripSpot = null;
+  const setSight = (next) => {
+    gripSpot = next?.grip ? at(next.contact, R) : null;
+    if (!next) {
+      sight = swap(sight, null);
+      return;
+    }
+    const group = new THREE.Group();
+    const from = at(next.from, 0),
+      to = at(next.contact, 0);
+    group.add(
+      // Viền tối bên dưới để nét trắng nổi trên nỉ và trên đường bi cũ.
+      ribbon([from, to], 0.021, 0.0022, 0x06120e, 0.45),
+      ribbon([from, to], 0.011, 0.0028, 0xffffff, 1),
+    );
+    const flat = (inner, outer, color, opacity) => {
+      const geometry = new THREE.RingGeometry(inner, outer, 40);
+      geometry.rotateX(-Math.PI / 2);
+      const ring = new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      );
+      // Ngang tâm bi, để nhìn nghiêng vòng vẫn ôm quanh bi mờ.
+      ring.position.copy(to).setY(R);
+      return ring;
+    };
+    const bead = (radius, color, opacity) =>
+      new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 24, 16),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      );
+    const ghostBall = bead(R, 0xffffff, 0.45);
+    ghostBall.position.copy(gripSpot || at(next.contact, R));
+    group.add(ghostBall);
+    if (next.grip) group.add(flat(R * 1.5, R * 1.85, 0xdcab4f, 0.95));
+    if (next.ball) {
+      const other = at(next.ball, 0);
+      const away = other.clone().sub(to).normalize();
+      const reach = (start, speed, half) =>
+        Math.abs(speed) < 1e-9
+          ? Infinity
+          : (Math.sign(speed) * half - start) / speed;
+      const far = Math.min(
+        0.5,
+        reach(other.x, away.x, L / 2 - R),
+        reach(other.z, away.z, W / 2 - R),
+      );
+      if (far > 0.06)
+        group.add(
+          dashes(
+            other.clone().addScaledVector(away, R),
+            other.clone().addScaledVector(away, far),
+            0.009,
+            0.0026,
+            next.color,
+            0.95,
+          ),
+        );
+      const touch = bead(R * 0.3, 0xdcab4f, 1);
+      touch.position.copy(to).addScaledVector(away, R).setY(R);
+      group.add(touch);
+    }
+    sight = swap(sight, group);
+  };
   /** Vòng sáng tại nơi đề bài cần bi chủ chạm băng. */
   const setTarget = (point) => {
     if (!point) {
@@ -450,6 +546,84 @@ export async function mountTableScene(
     return mark;
   };
 
+  // ---- Nét vẽ và con trỏ của thầy trò ----
+  const board = new THREE.Group();
+  scene.add(board);
+  const drawn = new Map();
+  /** @param {{id:string,color:string,line?:boolean,points:{x,y}[]}[]} list */
+  const setStrokes = (list) => {
+    const keep = new Set((list || []).map((stroke) => stroke.id));
+    for (const [id, old] of drawn)
+      if (!keep.has(id)) {
+        disposeTree(old.group);
+        board.remove(old.group);
+        drawn.delete(id);
+      }
+    for (const { id, color, line, points } of list || []) {
+      const key = `${color}:${points.length}:${JSON.stringify(points.at(-1))}`;
+      const old = drawn.get(id);
+      // Đang vẽ thì chỉ dựng lại nét vừa dài thêm.
+      if (old?.key === key) continue;
+      if (old) {
+        disposeTree(old.group);
+        board.remove(old.group);
+      }
+      const group = new THREE.Group();
+      const spots = points.map((p) => at(p, 0));
+      if (spots.length > 1) group.add(ribbon(spots, 0.012, 0.004, color, 0.95));
+      const [before, end] = spots.slice(-2);
+      if (line && end && before.distanceTo(end) > 0.02) {
+        // Mũi tên: hai cánh ngắn chếch về phía sau.
+        const back = before.clone().sub(end).normalize().multiplyScalar(0.07);
+        for (const turn of [0.45, -0.45]) {
+          const wing = back.clone();
+          wing.x = back.x * Math.cos(turn) - back.z * Math.sin(turn);
+          wing.z = back.x * Math.sin(turn) + back.z * Math.cos(turn);
+          group.add(
+            ribbon([end, end.clone().add(wing)], 0.012, 0.004, color, 0.95),
+          );
+        }
+      }
+      board.add(group);
+      drawn.set(id, { key, group });
+    }
+    wake();
+  };
+  let pointerMark = null;
+  /** Chấm sáng nơi người kia đang chỉ. */
+  const setPointer = (point, color = "#ff5a4f") => {
+    if (pointerMark) {
+      disposeTree(pointerMark);
+      board.remove(pointerMark);
+      pointerMark = null;
+    }
+    if (point) {
+      pointerMark = new THREE.Group();
+      for (const [inner, outer, opacity] of [
+        [0, 0.016, 1],
+        [0.026, 0.036, 0.75],
+      ]) {
+        const geometry = new THREE.RingGeometry(inner, outer, 32);
+        geometry.rotateX(-Math.PI / 2);
+        pointerMark.add(
+          new THREE.Mesh(
+            geometry,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity,
+              depthWrite: false,
+              toneMapped: false,
+            }),
+          ),
+        );
+      }
+      pointerMark.position.copy(at(point, 0.005));
+      board.add(pointerMark);
+    }
+    wake();
+  };
+
   // ---- Cơ ----
   let aimLine = null;
   const setCue = (from, toward, shot) => {
@@ -471,7 +645,7 @@ export async function mountTableScene(
     poseCue(0.05);
     // Góc nhìn sau cơ đi theo cơ, trừ lúc đang kéo điểm đánh vì bàn sẽ xoay
     // ngay dưới ngón tay.
-    if (view === "co" && (turned || pulledBack) && grab?.kind !== "aim") {
+    if (view === "co" && (turned || pulledBack) && !steering()) {
       pulledBack = false;
       applyView();
     }
@@ -627,9 +801,19 @@ export async function mountTableScene(
   };
 
   // ---- Chạy cú đánh ----
-  let play = null;
+  let play = null,
+    // ca: cả đường, để lại sau cú đánh · theo: đuôi ngắn bám sau bi · tat
+    trailMode = "ca";
+  /** Đuôi của kiểu "theo" dài bằng quãng bi chủ đi trong ngần này giây. */
+  const TAIL = 0.35;
+  const setTrail = (mode) => {
+    trailMode = mode;
+    if (!play && mode !== "ca") trail = swap(trail, null);
+    wake();
+  };
   const stop = () => {
     play = null;
+    if (trailMode !== "ca") trail = swap(trail, null);
     wake();
   };
   /**
@@ -638,6 +822,7 @@ export async function mountTableScene(
    */
   const run = (shot, { decidedAt, onDecided, onDone, speed = 1 }) => {
     trail = swap(trail, null);
+    setSight(null);
     const points = timedCuePath(shot).map((p) => ({
       ...toWorld(p),
       time: p.time,
@@ -685,16 +870,21 @@ export async function mountTableScene(
     setBalls(framePositions(interpolateShot(shot.frames, play.time)), true);
     if (play.time > 0.25) cue.visible = false;
     const { stamps } = play.line.userData;
-    let shown = stamps.findIndex((stamp) => stamp > play.time);
-    if (shown < 0) shown = stamps.length;
-    play.line.geometry.setDrawRange(0, Math.max(0, shown - 1) * 6);
+    const reached = (time) => {
+      const index = stamps.findIndex((stamp) => stamp > time);
+      return Math.max(0, (index < 0 ? stamps.length : index) - 1);
+    };
+    const head = trailMode === "tat" ? 0 : reached(play.time),
+      tail =
+        trailMode === "theo" ? Math.min(head, reached(play.time - TAIL)) : 0;
+    play.line.geometry.setDrawRange(tail * 6, (head - tail) * 6);
     for (; play.event < shot.events.length; play.event++) {
       const event = shot.events[play.event];
       if (event.time > play.time) break;
       onHit(event);
       if (event.type === "cushion" && event.ball === 0 && play.hits < 3) {
         play.hits++;
-        trail.add(hitMark(play.hits, event.at));
+        if (trailMode === "ca") trail.add(hitMark(play.hits, event.at));
       }
     }
     if (play.onDecided && play.time >= play.decidedAt) {
@@ -706,6 +896,7 @@ export async function mountTableScene(
     if (play.time >= play.total) {
       const { onDone } = play;
       play = null;
+      if (trailMode !== "ca") trail = swap(trail, null);
       onDone?.();
     }
   };
@@ -774,12 +965,22 @@ export async function mountTableScene(
 
   // ---- Thao tác ----
   let movable = [],
-    aimable = false;
+    aimable = false,
+    // Chạm vào mặt nỉ để ngắm tới đó; cầm bút thì chạm là vẽ.
+    pointing = false,
+    pen = false;
   const setInput = (options) => {
     movable = options.balls || [];
     aimable = Boolean(options.aim);
+    pointing = Boolean(options.point);
     canvas.classList.toggle("is-aimable", aimable);
   };
+  const setPen = (on) => {
+    pen = Boolean(on);
+    canvas.classList.toggle("is-pen", pen);
+  };
+  /** Đang kéo hướng ngắm thì máy quay đứng yên, kẻo bàn xoay dưới ngón tay. */
+  const steering = () => ["aim", "point", "contact"].includes(grab?.kind);
   const raycaster = new THREE.Raycaster(),
     pointer = new THREE.Vector2(),
     plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -807,6 +1008,17 @@ export async function mountTableScene(
   };
   /** Vật dưới con trỏ: đĩa điểm đánh trước, rồi tới bi dời được. */
   const pick = (event) => {
+    if (pen) {
+      const spot = ground(event, 0);
+      const margin = { x: 5, y: 10 };
+      return spot &&
+        spot.x > -margin.x &&
+        spot.x < 100 + margin.x &&
+        spot.y > -margin.y &&
+        spot.y < 100 + margin.y
+        ? { kind: "pen" }
+        : null;
+    }
     if (play) return null;
     const handle = marks.children.find((m) => m.userData.role === "aim");
     if (aimable && handle && pixelsTo(event, handle.position) < PICK_PIXELS)
@@ -814,13 +1026,38 @@ export async function mountTableScene(
     const near = movable
       .map((id) => ({ id, d: pixelsTo(event, balls[id].position) }))
       .sort((a, b) => a.d - b.d)[0];
-    return near && near.d < PICK_PIXELS ? { kind: "ball", id: near.id } : null;
+    const grip = gripSpot ? pixelsTo(event, gripSpot) : Infinity;
+    if (pointing && grip < PICK_PIXELS && grip < (near?.d ?? Infinity))
+      return { kind: "contact", from: ground(event, 0) };
+    if (near && near.d < PICK_PIXELS) return { kind: "ball", id: near.id };
+    if (!pointing) return null;
+    const spot = ground(event, 0);
+    return spot && spot.x > 0 && spot.x < 100 && spot.y > 0 && spot.y < 100
+      ? { kind: "point" }
+      : null;
   };
   const touches = new Map();
   let grab = null,
     pinch = 0;
   const report = (event, done) => {
-    if (grab.kind === "aim") {
+    if (grab.kind === "pen" || grab.kind === "point") {
+      const point = ground(event, 0);
+      if (!point) {
+        if (done && grab.kind === "pen") onPen(null, "end");
+        return;
+      }
+      if (grab.kind === "point") onPoint(point, done);
+      else {
+        onPen(point, done ? "end" : grab.begun ? "move" : "start");
+        grab.begun = true;
+      }
+    } else if (grab.kind === "contact") {
+      const point = ground(event, 0);
+      if (!point || !grab.from) return;
+      const { from } = grab;
+      onContact({ x: point.x - from.x, y: point.y - from.y }, !grab.begun);
+      grab.begun = true;
+    } else if (grab.kind === "aim") {
       const point = ground(event, 0.1);
       if (point) onAimDrag(point, done);
     } else {
@@ -849,17 +1086,21 @@ export async function mountTableScene(
     touches.set(event.pointerId, event);
     canvas.setPointerCapture(event.pointerId);
     if (touches.size > 1) {
+      // Đặt ngón thứ hai để phóng thì bỏ nét vừa chớm vẽ.
+      if (grab?.kind === "pen") onPen(null, "cancel");
       grab = null;
       pinch = 0;
       return;
     }
     grab = pick(event) || { kind: "turn", x: event.clientX, y: event.clientY };
     canvas.classList.toggle("is-grabbing", true);
+    if (grab.kind === "pen" || grab.kind === "point") report(event, false);
   });
   canvas.addEventListener("pointermove", (event) => {
     if (!touches.has(event.pointerId)) {
       if (event.pointerType === "mouse")
-        canvas.style.cursor = pick(event) ? "grab" : "";
+        canvas.style.cursor =
+          { point: "crosshair", undefined: "" }[pick(event)?.kind] ?? "grab";
       return;
     }
     touches.set(event.pointerId, event);
@@ -889,7 +1130,8 @@ export async function mountTableScene(
     if (!touches.delete(event.pointerId)) return;
     if (grab && grab.kind !== "turn" && event.type === "pointerup")
       report(event, true);
-    const aimed = grab?.kind === "aim";
+    else if (grab?.kind === "pen") onPen(null, "cancel");
+    const aimed = steering();
     grab = null;
     pinch = 0;
     canvas.classList.toggle("is-grabbing", false);
@@ -929,10 +1171,16 @@ export async function mountTableScene(
     /** Đang dùng bản vẽ nhẹ bằng Canvas thay cho WebGL. */
     isSoft: Boolean(renderer.isSoft),
     setBalls,
+    setLook,
+    setStrokes,
+    setPointer,
+    setPen,
     setNumbers,
     setMarks,
     setRay,
     setGhost,
+    setSight,
+    setTrail,
     setTarget,
     setCue,
     setView,
@@ -943,6 +1191,11 @@ export async function mountTableScene(
     },
     clearTrail: () => {
       trail = swap(trail, null);
+    },
+    /** Đường của cú trước mờ đi để không lẫn với đường ngắm cú này. */
+    fadeTrail() {
+      trail?.traverse((o) => o.material && (o.material.opacity *= 0.4));
+      wake();
     },
     run,
     stop,

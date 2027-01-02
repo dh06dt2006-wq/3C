@@ -6,18 +6,20 @@ Khung app là thành bàn. Thanh điều hướng là gỗ, có dải cao su xan
 
 ## Điều hướng
 
-Trước đây có 9 mục ngang hàng, trên điện thoại giấu sau nút ☰. Nay gom thành 5 nhóm, luôn nhìn thấy; trang con là hàng tab ở đầu trang.
+Trước đây có 9 mục ngang hàng, trên điện thoại giấu sau nút ☰. Nay gom thành 6 nhóm, luôn nhìn thấy; trang con là hàng tab ở đầu trang.
 
 | Nhóm | Trang con |
 | --- | --- |
 | Hôm nay | `#home` |
 | Học | `#course`, `#learn`, `#technique`, `#library` |
 | Bàn tập | `#ban`, `#practice`, `#quiz` |
+| Cùng chơi | `#dau`, `#lop` (xem `ONLINE.md`) |
 | Tính số | `#calc` |
 | Tiến độ | `#analytics`, `#review`, `#profile` (và `#admin`) |
 
 - Mọi địa chỉ cũ vẫn mở được.
 - Bấm sang nhóm khác thì về đúng trang đang dở trong nhóm đó; bấm lại nhóm đang mở thì về trang đầu của nhóm.
+- Đang ở trong phòng mà mở trang khác thì cạnh ô tìm có nút "Phòng AB2CD3" để quay lại.
 - Tìm kiếm nằm trên hàng tab. Điện thoại chỉ hiện nút kính lúp, bấm vào mới mở ô nhập.
 
 ## Cách xếp
@@ -46,6 +48,7 @@ Trước đây có 9 mục ngang hàng, trên điện thoại giấu sau nút �
 | `style.css` | Font, biến màu, khung, thành phần chung, các trang trong `app.js` |
 | `ui/learning.css` | Các trang trong `ui/pages/` |
 | `ui/game3d.css`, `ui/table3d.css` | Đánh tự do, Bàn 3D |
+| `ui/online.css` | Phòng, thi đấu, lớp học, bảng ngắm |
 
 `style.css` được viết lại, bỏ các lớp không còn trang nào dùng.
 

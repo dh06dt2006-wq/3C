@@ -48,6 +48,7 @@ function label({ role, read, inside, rail, value, point }, active) {
  * @param {Object} options.balls ba bi, tọa độ 0–100
  * @param {Array} [options.labels] nhãn từ scaleLabels()
  * @param {{from,to}} [options.ray] tia đi
+ * @param {{color:string,points:{x,y}[]}[]} [options.strokes] nét vẽ tay
  * @param {{from,to}} [options.guide] đường kẻ để đọc điểm đầu, khi khác tia đi
  * @param {Array<Array<{x,y}>>} [options.paths] đường bi, mỗi đường một mảng điểm
  * @param {Array<{point,role,text}>} [options.marks] số đang dùng, vẽ nổi
@@ -59,6 +60,10 @@ export function tableSvg({
   ray = null,
   guide = null,
   paths = [],
+  strokes = [],
+  pointer = null,
+  sight = null,
+  swap = false,
   marks = [],
   draggable = [],
   title = "Bàn 3 băng",
@@ -70,7 +75,9 @@ export function tableSvg({
       const extra = movable
         ? ` tabindex="0" role="button" aria-label="${BALL_NAMES[key]}, dùng phím mũi tên để dời"`
         : ` aria-hidden="true"`;
-      return `<g class="tv-bi tv-${key}${movable ? " is-movable" : ""}" data-bi="${key}" transform="translate(${px(p)} ${py(p)})"${extra}>${movable ? '<circle class="tv-cham" r="16"/>' : ""}<circle r="${R}"/></g>`;
+      // Thi đấu: người cầm bi vàng thì bi chủ tô vàng, bi kia tô trắng.
+      const look = (swap && { cue: "one", one: "cue" }[key]) || key;
+      return `<g class="tv-bi tv-${look}${movable ? " is-movable" : ""}" data-bi="${key}" transform="translate(${px(p)} ${py(p)})"${extra}>${movable ? '<circle class="tv-cham" r="16"/>' : ""}<circle r="${R}"/></g>`;
     })
     .join("");
   // Bàn không ghi số thì cắt sát mép gỗ.
@@ -89,9 +96,11 @@ ${diamonds()}${labels
 ${paths.map((points, index) => `<polyline class="tv-duong tv-duong-${index}" points="${points.map((p) => `${px(p)},${py(p)}`).join(" ")}"/>`).join("")}
 ${guide ? lineSvg("tv-ke", guide) : ""}${ray ? lineSvg("tv-tia", ray) : ""}
 ${marks.map(markSvg).join("")}
-${ballNodes}</svg>`;
+${strokes.map(strokeSvg).join("")}${sight ? `${lineSvg("tv-ngam", { from: sight.from, to: sight.contact })}<circle class="tv-cham-bi" cx="${px(sight.contact)}" cy="${py(sight.contact)}" r="${R}"/>` : ""}${ballNodes}${pointer ? `<circle class="tv-tro" cx="${px(pointer)}" cy="${py(pointer)}" r="4"/>` : ""}</svg>`;
 }
 
+const strokeSvg = ({ color, points }) =>
+  `<polyline class="tv-net" stroke="${escape(color)}" points="${points.map((p) => `${px(p)},${py(p)}`).join(" ")}"/>`;
 const lineSvg = (css, { from, to }) =>
   `<line class="${css}" x1="${px(from)}" y1="${py(from)}" x2="${px(to)}" y2="${py(to)}"/>`;
 /** Đĩa số trên băng; số có phần lẻ như "36,1" thì chữ nhỏ lại cho vừa đĩa. */

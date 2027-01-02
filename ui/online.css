@@ -1,0 +1,608 @@
+/* Phòng online, thi đấu và lớp học. Khung bàn dùng chung ở ui/table3d.css. */
+.room-lobby {
+  max-width: 620px;
+}
+.room-lobby h1 {
+  margin: 0 0 12px;
+}
+.room-lobby > p {
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+.room-name,
+.chon-bo {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin: 18px 0 0;
+  color: var(--muted);
+}
+.room-name input,
+.chon-bo select {
+  min-height: 46px;
+  color: var(--ink);
+}
+.room-lobby .actions {
+  margin: 18px 0 0;
+}
+.room-lobby .actions .button {
+  flex: 0 1 auto;
+  min-width: 180px;
+}
+.room-join {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.room-join > div,
+.room-note form > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.room-join input,
+.room-note input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+}
+.room-join label,
+.room-note label {
+  color: var(--muted);
+}
+.room-join .button,
+.room-note .button {
+  flex: none;
+}
+.room-note {
+  margin: 20px 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.room-note h2 {
+  margin: 0 0 6px;
+}
+.room-note p {
+  margin: 0 0 12px;
+}
+.room-note a:not(.button) {
+  color: var(--gold);
+  text-decoration: underline;
+}
+.room-pill {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Chọn kiểu đấu */
+.chon {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.chon legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+}
+.chon .ban-tabs {
+  display: flex;
+  max-width: 480px;
+}
+.chon .ban-tabs button {
+  flex: 1 1 auto;
+  min-height: 42px;
+}
+
+/* Thanh phòng */
+.room-bar {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.room-bar > p {
+  flex: 1 1 200px;
+  margin: 6px 0;
+}
+.room-bar.is-closed {
+  background: #38211f;
+}
+.room-people {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.room-person {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.room-person b {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room-person small {
+  color: var(--muted);
+}
+.room-dot {
+  align-self: center;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7c857f;
+}
+.room-dot.is-on {
+  background: var(--start);
+}
+.room-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+.room-tools .button {
+  min-height: 40px;
+  padding: 6px 14px;
+}
+.room-bar .room-trouble {
+  flex: 1 1 100%;
+  margin: 2px 0 6px;
+  color: var(--arrival);
+  font-size: 15px;
+}
+.room-wait {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.room-wait p {
+  margin: 0;
+}
+.room-code {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.room-ready {
+  max-width: 620px;
+  padding: 24px 0;
+}
+
+/* Bảng điểm */
+.tran-diem {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tran-nguoi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 10px 14px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.tran-nguoi.is-on {
+  border-color: var(--gold);
+}
+.tran-nguoi p {
+  margin: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tran-nguoi p small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.tran-nguoi > b {
+  grid-area: 1 / 2 / span 2 / 2;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tran-nguoi > small {
+  color: var(--muted);
+}
+.tran-bi {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--ivory);
+}
+.tran-bi.is-yellow {
+  background: #e8b62e;
+}
+.tran-luot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin: 8px 2px 0;
+  color: var(--muted);
+}
+.tran-luot [role="status"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.tran-gio {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tran-gio.is-gap {
+  color: var(--arrival);
+  font-weight: 700;
+}
+.tran-tin {
+  min-height: 1.5em;
+  margin: 6px 2px 10px;
+}
+.dua-bo {
+  display: block;
+}
+.ban-task .dua-bo {
+  color: var(--ink);
+  font-size: 1em;
+}
+.tran-cu {
+  max-width: 620px;
+  margin-top: 36px;
+}
+.tran-cu ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tran-cu li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 0 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.tran-cu small {
+  grid-column: 2;
+  color: var(--muted);
+}
+.is-win {
+  color: var(--start);
+}
+
+/* Bảng ngắm */
+.ngam {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 20px;
+}
+.ngam-huong {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 6px 8px;
+}
+.ngam-huong output {
+  grid-column: 1 / -1;
+  min-height: 1.35em;
+  text-align: center;
+  line-height: 1.35;
+}
+/* Hình phóng to chỗ chạm, nhìn từ sau cơ */
+.ngam-hinh {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  border-radius: 10px;
+  background: #1f5fae;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.ngam-hinh[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.nh-vach path {
+  stroke: #ffffffa6;
+  stroke-width: 1.5;
+}
+.nh-vach text {
+  fill: #fff;
+  font-size: 12px;
+  text-anchor: middle;
+}
+.nh-bi.is-yellow {
+  fill: #e8b62e;
+}
+.nh-bi.is-white {
+  fill: #ece7d8;
+}
+.nh-bi.is-red {
+  fill: #b9303a;
+}
+.nh-chu {
+  stroke-width: 2.5;
+}
+.nh-chu.is-white {
+  fill: #ffffff5c;
+  stroke: #fff;
+}
+.nh-chu.is-yellow {
+  fill: #ffe57c5c;
+  stroke: #ffe57c;
+}
+.nh-tam {
+  stroke: #0b1f17;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.nh-go {
+  fill: #7a3b20;
+}
+.nh-bang {
+  fill: #2f78d0;
+}
+.nh-nut {
+  fill: #f6efe0;
+}
+.duong-bi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+.ngam-huong .ban-step {
+  flex: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ngam-choc {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 112px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+.ngam-luc label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.ngam-luc output {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ngam-luc input {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+/* Lớp học */
+.lop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.lop-bar > p {
+  margin: 0;
+}
+.lop-bar .button {
+  min-height: 42px;
+  padding: 6px 16px;
+}
+.lop-so {
+  position: relative;
+}
+.lop-so summary {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  color: var(--gold);
+  cursor: pointer;
+}
+.lop-so ol {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 300px;
+  margin: 0;
+  padding: 12px 16px;
+  overflow: auto;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 10px 30px #0008;
+  list-style: none;
+}
+.lop-so li + li {
+  margin-top: 8px;
+}
+.but {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #06120ecc;
+}
+.but button {
+  min-width: 42px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #c9d2cb;
+  font-size: 15px;
+}
+.but button:hover {
+  color: #fff;
+}
+.but button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
+}
+.lop .ban-tip {
+  bottom: 56px;
+}
+.ban-canvas canvas.is-pen {
+  cursor: crosshair;
+  touch-action: none;
+}
+/* Khung cao hơn rộng thì bàn dựng đứng và chừa trống hai bên (`table-scene.mjs`
+   cũng lật bàn ở tỉ lệ 1,1), nên bút vẽ xếp dọc để không che số. */
+.lop .ban-stage {
+  container-type: size;
+}
+@container (max-aspect-ratio: 11/10) {
+  .ban:not(.is-flat) .but {
+    right: auto;
+    left: 6px;
+    flex-direction: column;
+  }
+  .lop .ban:not(.is-flat) .ban-tip {
+    left: 62px;
+    bottom: 8px;
+  }
+}
+@media (min-width: 1021px) {
+  main:has(.room .ban) {
+    padding-top: 0;
+  }
+  .room .ban-stage {
+    height: clamp(420px, calc(100dvh - 200px), 960px);
+  }
+}
+/* Điện thoại dựng đứng: nhường chỗ cho hình phóng to, và giữ chiều cao để trang
+   không nhảy khi đổi lượt. */
+@media (max-width: 1020px) and (min-height: 521px) {
+  .tran-ngam .ban-stage {
+    height: clamp(240px, 43dvh, 560px);
+  }
+  .tran-ngam .ban-panel {
+    min-height: calc(100dvh - clamp(240px, 43dvh, 560px) - var(--dock));
+  }
+}
+@media (max-width: 1020px) {
+  .tran-nguoi {
+    padding: 6px 12px;
+  }
+  .tran-nguoi > b {
+    font-size: 32px;
+  }
+  .tran-tin {
+    margin: 4px 2px 6px;
+    font-size: 15px;
+  }
+  .tran-nguoi > small {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .room-bar {
+    padding: 4px 12px;
+  }
+  .ngam {
+    gap: 4px 16px;
+  }
+  .ngam-huong {
+    gap: 2px 8px;
+  }
+  .ngam-hinh {
+    max-height: 92px;
+  }
+  .ngam .ball-control {
+    width: 72px;
+    height: 72px;
+  }
+  .ngam-choc {
+    width: 96px;
+    gap: 2px;
+  }
+}
+@media (max-width: 640px) {
+  .room-join > div,
+  .room-note form > div {
+    flex-wrap: wrap;
+  }
+  .room-join input,
+  .room-note input {
+    flex-basis: 100%;
+  }
+  .lop-bar .ban-tabs {
+    flex: 1 1 auto;
+  }
+  .lop-bar .ban-tabs button {
+    flex: 1;
+  }
+  .but button {
+    min-width: 40px;
+    padding: 0 5px;
+    font-size: 14px;
+  }
+}
+/* Điện thoại nằm ngang: bảng bên phải chỉ cao chừng 380 px. */
+@media (max-width: 1020px) and (max-height: 520px) {
+  .tran-nguoi {
+    padding: 4px 10px;
+  }
+  .tran-nguoi > b {
+    font-size: 24px;
+  }
+  .tran-luot {
+    margin-top: 4px;
+  }
+  .tran-tin {
+    min-height: 0;
+  }
+  .ngam-hinh {
+    max-height: 76px;
+  }
+  .ngam .ball-control {
+    width: 60px;
+    height: 60px;
+  }
+}

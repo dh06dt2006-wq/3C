@@ -35,8 +35,15 @@ export function emptyProfile() {
     // Bộ số tự thêm khi app chạy không có server; có server thì ở systems.json.
     customSystems: [],
     quizLabels: {},
+    // Tên hiện cho người cùng phòng, và các trận đã đấu (mới nhất ở cuối).
+    roomName: "",
+    matches: [],
+    // Đường bi vẽ tới đâu ở bàn đấu và bàn bày tự do (`TRAILS` trong stage.mjs).
+    trails: { match: "theo", free: "ca" },
   };
 }
+/** Chỉ giữ ngần này trận gần nhất. */
+export const MAX_MATCHES = 100;
 export const PROFILE_KEYS = Object.keys(emptyProfile());
 
 /** Nâng hồ sơ cũ lên bản hiện tại; hồ sơ mới trả về nguyên nội dung. */
@@ -66,6 +73,19 @@ export function migrateProfile(profile) {
 const isList = Array.isArray;
 const isObject = (value) =>
   Boolean(value) && typeof value === "object" && !isList(value);
+const isPair = (value) =>
+  isList(value) && value.length === 2 && value.every(Number.isFinite);
+/** Một trận đã xong, nhìn từ phía người dùng: số của mình đứng trước. */
+const isMatchRecord = (item) =>
+  isObject(item) &&
+  ["tran", "dua"].includes(item.kind) &&
+  typeof item.rival === "string" &&
+  typeof item.ts === "string" &&
+  isPair(item.score) &&
+  [item.average, item.right, item.rounds].every(
+    (v) => v === undefined || Number.isFinite(v),
+  ) &&
+  [true, false, null].includes(item.won);
 /** Kiểm hồ sơ gửi lên server hoặc nhập từ file; thiếu trường mới vẫn hợp lệ. */
 export function validateProfile(profile) {
   if (!isObject(profile)) return ["Hồ sơ không hợp lệ"];
@@ -119,6 +139,20 @@ export function validateProfile(profile) {
     )
   )
     errors.push("Bộ số tự thêm không hợp lệ");
+  if (
+    !isList(profile.matches || []) ||
+    (profile.matches || []).some((item) => !isMatchRecord(item))
+  )
+    errors.push("Lịch sử trận đấu không hợp lệ");
+  if (
+    profile.trails !== undefined &&
+    !["match", "free"].every((key) =>
+      ["tat", "theo", "ca"].includes(profile.trails?.[key]),
+    )
+  )
+    errors.push("Kiểu đường bi không hợp lệ");
+  if (!["undefined", "string"].includes(typeof profile.roomName))
+    errors.push("Tên trong phòng không hợp lệ");
   for (const key of ["contentReviews", "quizLabels"])
     if (profile[key] !== undefined && !isObject(profile[key]))
       errors.push("Dữ liệu duyệt nội dung không hợp lệ");

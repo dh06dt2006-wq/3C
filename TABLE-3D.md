@@ -57,6 +57,10 @@ Chrome tắt tăng tốc đồ họa, máy ảo, máy điều khiển từ xa ho
 - `?3d=nhe` hoặc `?3d=gl` trước dấu `#` ép một bản, để so sánh hoặc tìm lỗi.
 - Trên laptop có thêm nút − / + và **Toàn màn hình**. Máy chạy chậm thì app tự giảm độ nét một lần (cả hai bản).
 
+## Dùng chung với lớp học và thi đấu
+
+Khung bàn nằm ở `ui/stage.mjs` (`stageHtml`, `mountStage`), dùng cho Bàn 3D, lớp học, trận đấu và đua bộ số. `bind(ctx, param, link)` của trang này nhận `link` để nối với máy kia; không có `link` thì trang chạy một mình như trước. Cảnh 3D có thêm nét vẽ (`setStrokes`), con trỏ (`setPointer`), đường ngắm kéo được (`setSight`) và ba kiểu đường bi (`setTrail`). Xem `ONLINE.md`.
+
 ## Giới hạn
 
 - Luôn dùng bàn thi đấu của engine v6, vì số của các thế mẫu được kiểm trên bàn đó. Chưa đo theo bàn thật.

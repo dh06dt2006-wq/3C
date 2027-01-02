@@ -1,4 +1,5 @@
 import { analyzePosition } from "../physics/coach.mjs";
+import { chooseShot } from "../physics/bot.mjs";
 import { advisePosition } from "../physics/system-advisor.mjs";
 self.onmessage = ({ data }) => {
   const onProgress = (progress) =>
@@ -6,9 +7,11 @@ self.onmessage = ({ data }) => {
   try {
     const { type, ...context } = data;
     const result =
-      type === "advise"
-        ? advisePosition({ ...context, onProgress })
-        : analyzePosition({ ...context, limit: 48, onProgress });
+      type === "bot"
+        ? chooseShot(context)
+        : type === "advise"
+          ? advisePosition({ ...context, onProgress })
+          : analyzePosition({ ...context, limit: 48, onProgress });
     self.postMessage({ type: "result", result });
   } catch {
     self.postMessage({

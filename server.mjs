@@ -3,6 +3,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, extname, join, normalize, sep } from "node:path";
 import { validateBosoSystem } from "./ui/boso-model.mjs";
 import { emptyProfile, validateProfile } from "./ui/profile-model.mjs";
+import { attachRooms } from "./rooms.mjs";
 
 const root = process.cwd();
 const dataDirectory = join(root, "data");
@@ -24,6 +25,8 @@ const PUBLIC_FILES = new Set([
   "data/videos.json",
   "data/technique.json",
   "data/quiz.json",
+  "data/online.json",
+  "relay/room.mjs",
 ]);
 const PUBLIC_FOLDERS = ["ui", "physics", join("node_modules", "three", "build")];
 const user = { id: "demo-duyen", name: "Duyen Le", role: "coach" };
@@ -77,7 +80,7 @@ function reply(res, status, value) {
 export function createAppServer({ storageDirectory = dataDirectory } = {}) {
   const profileFile = join(storageDirectory, "profile.json");
   const systemsFile = join(storageDirectory, "systems.json");
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/health")
       return reply(res, 200, { status: "ok" });
@@ -125,6 +128,8 @@ export function createAppServer({ storageDirectory = dataDirectory } = {}) {
       res.writeHead(404).end("Không tìm thấy trang");
     }
   });
+  attachRooms(server);
+  return server;
 }
 if (process.env.NODE_ENV !== "test") {
   const port = Number(process.env.PORT) || 4173;

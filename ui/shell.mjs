@@ -23,6 +23,13 @@ export const SECTIONS = [
       ["quiz", "Luyện mắt"],
     ],
   },
+  {
+    name: "Cùng chơi",
+    pages: [
+      ["dau", "Thi đấu"],
+      ["lop", "Lớp học"],
+    ],
+  },
   { name: "Tính số", pages: [["calc", "Máy tính bộ số"]] },
   {
     name: "Tiến độ",
@@ -59,7 +66,9 @@ export function dockHtml(page, visited = new Map()) {
     },
   ).join("")}</ul>`;
 }
-export function barHtml(page, { query = "", escape }) {
+/** @param {{query?:string, escape:Function, room?:{href:string,code:string}|null}} options
+ *   `room`: phòng đang mở mà người dùng đang ở trang khác */
+export function barHtml(page, { query = "", escape, room = null }) {
   const { pages } = sectionOf(page);
   const current = tabOf(page);
   const left =
@@ -71,7 +80,10 @@ export function barHtml(page, { query = "", escape }) {
           )
           .join("")}</nav>`
       : '<a class="brand" href="#home">3C Coach</a>';
-  return `${left}<form class="find" role="search"><button type="button" class="find-open" aria-label="Tìm" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button><input id="globalSearch" type="search" enterkeyhint="search" autocomplete="off" aria-label="Tìm thế bi, bộ số, bài học" placeholder="Tìm thế bi, bộ số, bài học" value="${escape(query)}"/></form>`;
+  const back = room
+    ? `<a class="room-pill" href="${room.href}">Phòng ${room.code}</a>`
+    : "";
+  return `${left}${back}<form class="find" role="search"><button type="button" class="find-open" aria-label="Tìm" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button><input id="globalSearch" type="search" enterkeyhint="search" autocomplete="off" aria-label="Tìm thế bi, bộ số, bài học" placeholder="Tìm thế bi, bộ số, bài học" value="${escape(query)}"/></form>`;
 }
 /** Hàng cuộn ngang trên điện thoại: đưa mục đang chọn vào giữa tầm nhìn. */
 export function centerActive(row) {

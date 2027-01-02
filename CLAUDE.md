@@ -36,9 +36,13 @@ Three layers, one engine:
 - **`ui/pages/table3d.mjs`** (`#ban`, "Bàn 3D") — number-system drills on the 3D table: `ui/drill-model.mjs` (pure: aim number → shot, grading, random layouts), `ui/table-scene.mjs` (Three.js stage), `ui/table-mesh.mjs` (table, balls, cue; shared with `ui/game3d.mjs`), `ui/soft-renderer.mjs` (`createRenderer`: WebGL, or a Canvas 2D painter of the same Three.js scene when there is no GPU — new meshes added to either scene must also look right there, test with `?3d=nhe`). See `TABLE-3D.md`.
 - **`ui/game3d.mjs`** — free-play Three.js scene (`#practice`, "Đánh tự do") mounted into `#table` by `mountGame3D`; `ui/coach-worker.mjs` runs `physics/coach.mjs` and `physics/system-advisor.mjs` in a Web Worker.
 
+### Online: lesson, match, race
+
+`#dau` (`ui/pages/duel.mjs`) and `#lop` (`ui/pages/lesson.mjs`), see `ONLINE.md`. The room server is a dumb relay plus one shared document with a revision number: `relay/room.mjs` (`Room`) is the core, hosted by `relay/worker.mjs` on Cloudflare Durable Objects and by `rooms.mjs` under `npm start`. Game rules live in the client as pure reducers (`ui/match-model.mjs`, `ui/race-model.mjs`, `ui/lesson-model.mjs`) passed to `RoomClient.update(run)`; `run` may be re-run on a newer document, so it must guard itself (turn, round) and never contain randomness. Only shots travel, each machine simulates them. Anything from the other machine must pass `isMatch`/`isRace`/`isLesson` before rendering and go through `ctx.escape`. `data/online.json` holds the public room server address (empty = none yet). Free aiming (`ui/aim-model.mjs`, `ui/aim-board.mjs`) is shared by the match and the lesson's free board; `ui/stage.mjs` is the shared 3D stage (also used by `table3d.mjs`); `physics/bot.mjs` is the computer opponent.
+
 ### App frame and CSS
 
-`ui/shell.mjs` owns navigation: `SECTIONS` (5 groups → sub-pages) renders the dock (`#dock`) and the sub-page bar with search (`#bar`); `app.js` `drawShell` redraws both when the hash changes. A new page needs an entry in `PAGES` **and** in `SECTIONS` (or `PARENTS`) — a test enforces it. CSS is mobile-first: `style.css` (fonts, tokens, shell, shared components, pages living in `app.js`), `ui/learning.css`, `ui/game3d.css`, `ui/table3d.css`. Desktop starts at 1021px; short landscape phones reuse the side dock. Anything sticky at the bottom must sit at `bottom: var(--dock)`. Use the colour tokens in `:root`; 2D and 3D tables share the same blue cloth. See `INTERFACE.md`.
+`ui/shell.mjs` owns navigation: `SECTIONS` (6 groups → sub-pages) renders the dock (`#dock`) and the sub-page bar with search (`#bar`); `app.js` `drawShell` redraws both when the hash changes. A new page needs an entry in `PAGES` **and** in `SECTIONS` (or `PARENTS`) — a test enforces it. CSS is mobile-first: `style.css` (fonts, tokens, shell, shared components, pages living in `app.js`), `ui/learning.css`, `ui/game3d.css`, `ui/table3d.css`, `ui/online.css`. Desktop starts at 1021px; short landscape phones reuse the side dock. Anything sticky at the bottom must sit at `bottom: var(--dock)`. Use the colour tokens in `:root`; 2D and 3D tables share the same blue cloth. See `INTERFACE.md`.
 
 ### Physics versioning (critical invariant)
 
@@ -70,8 +74,8 @@ Never mark content as coach-reviewed in the repo: `contentStatus` is draft (no s
 
 ## Conventions
 
-- Tests run under `node:test` + `node:assert/strict` in `tests/`; they import modules directly (no browser). `tests/server.test.mjs` starts real HTTP servers on port 0 with a tmpdir.
+- Tests run under `node:test` + `node:assert/strict` in `tests/`; they import modules directly (no browser). `tests/server.test.mjs` starts real HTTP servers on port 0 with a tmpdir; `tests/rooms.test.mjs` runs two room clients over real WebSockets.
 - Feature work is documented in top-level `*.md` files (e.g. `SPIN-PHYSICS.md`, `DIRECT-CONTACT.md`, `TACTICAL-COACH.md` — newest last), each recording what changed, the physics basis, limits, and verification evidence (test counts, browser logs, `docs/qa/` screenshots). Update the relevant doc when changing a feature.
 - The engine is a simplified coaching model, **not** calibrated to a real table; docs state limits explicitly (no squirt/swerve/massé/3D cushion deformation). Don't claim real-world accuracy in code comments or docs.
 - ESLint intentionally has no style rules; Prettier covers only part of the tree; typecheck covers only `ui/replay-model.mjs` (JSDoc types). Don't widen these gates casually.
-- Current suite: 241 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.
+- Current suite: 297 tests. Run `npm test && npm run lint && npm run typecheck && npm run format:check && npm run build` before claiming a change is done.

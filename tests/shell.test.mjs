@@ -49,7 +49,7 @@ test("thanh điều hướng sáng đúng một mục và nhớ chỗ đang dở
     ["Bàn tập", "#ban/bo-50"],
   ]);
   const html = dockHtml("ban", visited);
-  assert.equal(count(html, /<li>/g), 5);
+  assert.equal(count(html, /<li>/g), 6);
   assert.equal(count(html, /aria-current/g), 1);
   assert.match(html, /href="#ban" aria-current="true"/);
   assert.match(html, /href="#course\/bang-ghi-diem"/);
@@ -131,7 +131,7 @@ test("chỗ chọc bi chủ nói bằng lời", () => {
 test("font và mọi file index.html, CSS trỏ tới đều có trong app", async () => {
   const html = await text("index.html");
   const css = [...html.matchAll(/rel="stylesheet" href="([^"]+)"/g)];
-  assert.equal(css.length, 4);
+  assert.equal(css.length, 5);
   const files = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map((m) => m[1]);
   for (const [, name] of css)
     for (const [, url] of (await text(name)).matchAll(/url\("([^"]+)"\)/g))

@@ -75,7 +75,7 @@ Phần mềm đã có chỗ cho các việc này, nhưng dữ liệu phải đ�
 
 ## Kiểm chứng
 
-- `npm test`: 241 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
+- `npm test`: 297 test đạt, tăng từ 95. Lint, typecheck, formatter theo phạm vi cấu hình và build đều đạt.
 - Trình duyệt Chromium ở bề ngang 1280 và 360 px, mỗi cỡ 25 bước: kéo bi và phím mũi tên ở máy tính, chạy thử mô phỏng, bù theo bàn, mở sang bàn 3D có tia và ba số, chọn bộ số, trọn 10 thế luyện mắt, học xong một bài, thang lực, so ba mức lực, checklist, duyệt nội dung, gắn đáp án, thêm video, thêm bộ số, xuất và nhập dữ liệu, tải lại trang. Không có lỗi console. Mọi trang không tràn ngang ở 360 px.
 - Video tự quay: mở hai video cùng lúc, đổi tốc độ và tua từng nấc; không có yêu cầu mạng nào. Rời trang là video biến mất.
 - Chọn bộ số cho 104 thế luyện mắt (02/01/2027, tám bộ trên bàn): bộ trong đáp án dựng sẵn nằm trong tối đa ba gợi ý ở 93/104 thế. 11 thế còn lại app gợi ý bộ khác cũng ghi điểm được. Đáp án này do cùng engine dựng, **không thay được** đáp án của huấn luyện viên. Mỗi thế mất khoảng 7–9 giây trên máy kiểm tra.

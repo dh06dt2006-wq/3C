@@ -28,13 +28,9 @@ import {
   toDrill,
   turnedDrill,
 } from "../drill-model.mjs";
-import {
-  aimGeometry,
-  contactDescription,
-  interpolateShot,
-} from "../replay-model.mjs";
+import { aimGeometry, contactDescription } from "../replay-model.mjs";
 import { createAttempt } from "../skill-model.mjs";
-import { animateShot, bindTable, cuePath, tableSvg } from "../table-view.mjs";
+import { mountStage, stageHtml } from "../stage.mjs";
 import {
   arrivalRail,
   equationHtml,
@@ -59,7 +55,6 @@ const HELPS = {
   khong: ["Không số", "Giấu số và tia ngắm, như trên bàn thật."],
 };
 const FIRSTS = { rail: "Đánh băng trước", one: "Chạm bi vàng trước" };
-const VIEWS = { toan: "Toàn bàn", co: "Sau cơ", tren: "Trên cao" };
 /** Tìm thế ngẫu nhiên quá lâu thì lấy một thế mẫu rồi lật sang hướng khác. */
 const SEARCH_MS = 1200;
 
@@ -90,12 +85,12 @@ export const tableState = (systemId = "bo-50") => ({
 });
 const view = (ctx) => (ctx.state.ban ||= tableState());
 const systemsOf = (ctx) => ctx.state.content.systems.filter(isPlayable);
-const systemOf = (ctx) =>
+export const systemOf = (ctx) =>
   systemsOf(ctx).find((s) => s.id === view(ctx).systemId) || null;
 const drillsHere = (ctx) => drillsOf(ctx.state.content, view(ctx).systemId);
 const isFree = (ctx) => view(ctx).systemId === FREE;
 
-function setDrill(ctx, drill) {
+export function setDrill(ctx, drill) {
   const v = view(ctx);
   const system = systemOf(ctx);
   Object.assign(v, {
@@ -212,7 +207,7 @@ function solvePlace(ctx) {
 }
 
 /** Cú đánh ứng với lựa chọn hiện tại của người học. */
-function chosenShot(ctx) {
+export function chosenShot(ctx) {
   const v = view(ctx);
   if (v.mode === "tu-dat") return v.placed;
   if (!v.drill) return { ok: false, reason: "" };
@@ -307,7 +302,7 @@ const side = (english) =>
     ? `Ép phê ${english > 0 ? "phải" : "trái"} ${vi(Math.abs(english), 1)} EP`
     : "Không ép phê";
 const ballName = (id) => (id === "two" ? "đỏ" : "vàng");
-function factsHtml(shot, system) {
+export function factsHtml(shot, system) {
   const first = shot.aimPoint
     ? "Đánh băng trước"
     : `Chạm bi ${ballName(shot.targetBall)} trước`;
@@ -341,14 +336,14 @@ function pickerHtml(ctx) {
     )
     .join("")}</ol>`;
 }
-function aimText(ctx) {
+export function aimText(ctx) {
   const v = view(ctx);
   if (systemOf(ctx)) return vi(v.aim, systemOf(ctx).decimals ? 2 : 0);
   return freeControl(v.drill).kind === "cut"
     ? contactDescription(v.aim)
     : `${vi(v.aim, 1)} nút`;
 }
-function controlHtml(ctx) {
+export function controlHtml(ctx) {
   const v = view(ctx);
   const system = systemOf(ctx);
   const free = system ? null : freeControl(v.drill);
@@ -364,7 +359,7 @@ function controlHtml(ctx) {
 <div id="banLive">${liveHtml(ctx)}</div>`;
 }
 /** Dòng dưới điểm đánh, đổi theo từng nấc kéo. */
-function liveHtml(ctx) {
+export function liveHtml(ctx) {
   const v = view(ctx);
   const system = systemOf(ctx);
   if (v.phase !== "ngam" || !v.drill || !system) return "";
@@ -489,7 +484,8 @@ ${system ? `${legendHtml()}<p class="hint">${v.mode === "tu-dat" ? "" : `Cho ph�
 ${v.light ? '<p class="hint">Trình duyệt này đang tắt tăng tốc đồ họa nên app dùng bản 3D nhẹ, mọi bài tập vẫn như cũ. Muốn hình chi tiết hơn, bật "tăng tốc đồ họa" (hoặc "tăng tốc phần cứng") trong phần cài đặt của trình duyệt rồi mở lại.</p>' : ""}`;
 }
 
-export function render(ctx, param) {
+/** @param {{extra?:string}} [options] lớp phủ trên bàn, dùng trong lớp học */
+export function render(ctx, param, { extra = "" } = {}) {
   if (!systemsOf(ctx).length)
     return '<p class="empty-note">Chưa tải được dữ liệu bộ số.</p>';
   applyParam(ctx, param);
@@ -500,7 +496,7 @@ export function render(ctx, param) {
     setDrill(ctx, v.pending);
     v.pending = null;
   }
-  return `<section class="ban"><div class="ban-stage"><div class="ban-canvas" id="banCanvas"><p class="ban-loading" role="status">Đang dựng bàn…</p></div>${tabs(VIEWS, v.view, "view", 'aria-label="Góc nhìn"')}<div class="ban-tools"><button type="button" data-zoom="0.8" aria-label="Thu nhỏ">−</button><button type="button" data-zoom="1.25" aria-label="Phóng to">+</button><button type="button" data-full aria-pressed="false">Toàn màn hình</button></div><p class="ban-tip" id="banTip"></p></div><aside class="ban-panel" id="banPanel">${panelHtml(ctx)}</aside></section>`;
+  return `<section class="ban">${stageHtml({ view: v.view, extra })}<aside class="ban-panel" id="banPanel">${panelHtml(ctx)}</aside></section>`;
 }
 
 /**
@@ -515,89 +511,15 @@ export function revealOffset({ box, stage, side, bar, height }) {
   return box.bottom > bottom ? Math.min(box.bottom - bottom, box.top - top) : 0;
 }
 
-/** Bàn 2D thay thế, cùng các hàm mà trang gọi tới bàn 3D. */
-function flatTable(host, { onBallDrag }) {
-  let stop = null,
-    last = null,
-    paths = [];
-  const show = (model) => {
-    last = model;
-    host.innerHTML = tableSvg({
-      id: "banSvg",
-      balls: model.balls,
-      labels: model.labels,
-      marks: model.marks,
-      ray: model.ray,
-      paths,
-      draggable: model.movable,
-      title: "Bàn luyện tập",
-    });
-    bindTable(
-      host.querySelector("#banSvg"),
-      () => last.balls,
-      (id, point, done) => done && onBallDrag(id, point, done),
-    );
-  };
-  return {
-    flat: true,
-    show,
-    annotate(model) {
-      stop?.();
-      show(model);
-    },
-    run(shot, { onDecided, onDone }) {
-      paths = [cuePath(shot)];
-      show(last);
-      stop = animateShot(
-        host.querySelector("#banSvg"),
-        shot,
-        interpolateShot,
-        () => {
-          onDecided();
-          onDone();
-        },
-      );
-    },
-    clear() {
-      paths = [];
-    },
-    stop: () => stop?.(),
-    dispose: () => stop?.(),
-  };
-}
-/** Đưa `tableModel` lên bàn 3D. */
-function sceneTable(scene) {
-  /** Hiện số mà không động tới bi, dùng khi bi còn đang lăn. */
-  const annotate = (model) => {
-    const active = new Set(model.marks.map((m) => `${m.role}:${m.value}`));
-    scene.setNumbers(
-      model.labels.filter((l) => !active.has(`${l.role}:${l.value}`)),
-    );
-    scene.setMarks(model.marks);
-    scene.setTarget(model.target);
-    scene.setRay(model.ray, model.via);
-  };
-  return {
-    annotate,
-    show(model) {
-      scene.setBalls(model.balls);
-      annotate(model);
-      scene.setGhost(model.balls.cue, model.contact);
-      scene.setCue(model.toward && model.balls.cue, model.toward, model.shot);
-      scene.setInput({ balls: model.movable, aim: model.aimable });
-    },
-    run: scene.run,
-    stop: scene.stop,
-    skip: scene.skip,
-    clear: scene.clearTrail,
-    view: scene.setView,
-    zoom: scene.zoomBy,
-    light: scene.isSoft,
-    dispose: scene.dispose,
-  };
-}
-
-export function bind(ctx) {
+/**
+ * @param {Object} [link] nối bàn này với máy kia trong lớp học: `can()` cho biết
+ *   máy này có quyền điều khiển không, `changed(live)` báo vừa đổi gì đó,
+ *   `fired(sample)` báo vừa đánh, `finished(...)` báo kết quả một cú thật,
+ *   `settled()` báo bi của cú bất kỳ đã xong, `records()` cho biết có ghi vào
+ *   lịch sử tập của máy này không, `onPen` nhận nét vẽ. Hàm này gắn `link.api`
+ *   để lớp học đưa trạng thái của máy kia vào.
+ */
+export function bind(ctx, _param, link = null) {
   const panel = document.querySelector("#banPanel");
   if (!panel) return undefined;
   const v = view(ctx);
@@ -609,11 +531,18 @@ export function bind(ctx) {
     rest = 0,
     skip = null;
 
+  /** Xem máy kia điều khiển thì mọi thao tác trên bàn này đều khóa. */
+  const watching = () => Boolean(link && !link.can());
+  const changed = (live = false) => {
+    if (link && !watching()) link.changed(live);
+  };
   const paint = () => {
     // Bi đang chạy thì để yên bàn; bàn tự báo lại khi có kết quả.
     if (!table || v.phase === "chay") return;
     clearTimeout(rest);
     const model = tableModel(ctx);
+    if (model && watching())
+      Object.assign(model, { movable: [], aimable: false });
     if (v.phase === "xong") {
       table.annotate(model);
       tip.textContent = "";
@@ -640,6 +569,11 @@ export function bind(ctx) {
       : name &&
         `[data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${value}"]`;
     panel.innerHTML = panelHtml(ctx);
+    if (watching())
+      for (const field of panel.querySelectorAll(
+        "button:not([data-skip]), input, select",
+      ))
+        field.disabled = true;
     if (!active) return;
     const again =
       (key && panel.querySelector(`${key}:not(:disabled)`)) ||
@@ -650,10 +584,12 @@ export function bind(ctx) {
     if (gone) return;
     drawPanel();
     paint();
+    changed();
   };
   /** Đổi điểm đánh mà không dựng lại khung, để thanh trượt không bị nhả. */
-  const setAim = (value) => {
+  const setAim = (value, remote = false) => {
     if (v.phase !== "ngam" || !v.drill) return;
+    if (watching() && !remote) return;
     const slider = panel.querySelector("#banAim");
     const next = Math.max(
       Number(slider.min),
@@ -664,8 +600,10 @@ export function bind(ctx) {
     slider.value = String(next);
     panel.querySelector("#banAimValue").textContent = aimText(ctx);
     panel.querySelector("#banLive").innerHTML = liveHtml(ctx);
-    panel.querySelector("[data-shoot]").disabled = !chosenShot(ctx).ok;
+    panel.querySelector("[data-shoot]").disabled =
+      watching() || !chosenShot(ctx).ok;
     paint();
+    changed(true);
   };
   const reveal = () => {
     const box = panel.querySelector(".ban-result")?.getBoundingClientRect();
@@ -688,7 +626,8 @@ export function bind(ctx) {
   };
   const search = () => {
     clearTimeout(timer);
-    if (v.mode !== "ngau-nhien" || v.drill) return;
+    // Trong lớp học, chỉ máy đang điều khiển bày thế mới; máy kia nhận về.
+    if (v.mode !== "ngau-nhien" || v.drill || watching()) return;
     const system = systemOf(ctx);
     const begin = performance.now();
     const step = () => {
@@ -734,8 +673,10 @@ export function bind(ctx) {
     v.sample = false;
     if (placing || !watched) v.result = result;
     v.phase = placing || watched ? "ngam" : "xong";
+    if (!watched)
+      link?.finished({ system, drill, aim, result, shot: shot.replay });
     // Chỉ lần đánh đầu của mỗi thế được tính.
-    if (!placing && !watched && !v.counted)
+    if (!placing && !watched && !v.counted && (!link || link.records()))
       ctx.recordAttempt(
         createAttempt({
           kind: "ban3d",
@@ -749,6 +690,8 @@ export function bind(ctx) {
     // Xem mẫu rồi thì đáp án đã lộ, các lần sau chỉ để tập.
     if (!placing) v.counted = true;
     drawPanel();
+    changed();
+    link?.settled();
     if (v.phase !== "xong") return;
     paint();
     reveal();
@@ -763,6 +706,7 @@ export function bind(ctx) {
       return;
     }
     clearTimeout(rest);
+    if (!watching()) link?.fired(sample);
     table.stop();
     table.show(tableModel(ctx));
     tip.textContent = "";
@@ -791,7 +735,7 @@ export function bind(ctx) {
   const onDrag = {
     onAimDrag: (point) => {
       const system = systemOf(ctx);
-      if (!system || !v.drill) return;
+      if (!system || !v.drill || watching()) return;
       v.movedAim = true;
       const near = numberNear(
         system.scales.aim,
@@ -802,7 +746,7 @@ export function bind(ctx) {
       setAim(near.value);
     },
     onBallDrag: (id, point, done) => {
-      if (v.mode !== "tu-dat" || v.phase === "chay") return;
+      if (v.mode !== "tu-dat" || v.phase === "chay" || watching()) return;
       v.place.moved = true;
       const next = { ...v.place.balls, [id]: point };
       if (canPlace(next)) v.place.balls = next;
@@ -814,6 +758,7 @@ export function bind(ctx) {
         panel.querySelector("#banLive").innerHTML = placeLiveHtml(ctx);
         panel.querySelector("[data-shoot]").disabled = !v.placed.ok;
         paint();
+        changed(!done);
       };
       clearTimeout(timer);
       if (v.place.first === "rail") solvePlace(ctx);
@@ -834,6 +779,7 @@ export function bind(ctx) {
     const button = event.target.closest("button");
     if (!button || button.disabled) return;
     const { dataset } = button;
+    if (watching() && !("skip" in dataset)) return;
     if (dataset.mode) {
       table?.stop();
       table?.clear?.();
@@ -901,6 +847,7 @@ export function bind(ctx) {
       solvePlace(ctx);
       panel.querySelector("#banLive").innerHTML = placeLiveHtml(ctx);
       paint();
+      changed(true);
     }
   });
   panel.addEventListener("change", (event) => {
@@ -922,85 +869,54 @@ export function bind(ctx) {
     solvePlace(ctx);
     refresh();
   });
-  document.querySelectorAll("[data-view]").forEach((button) =>
-    button.addEventListener("click", () => {
-      v.view = button.dataset.view;
-      document
-        .querySelectorAll("[data-view]")
-        .forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-      table?.view?.(v.view);
-    }),
-  );
-
-  const page = canvasHost.closest(".ban");
-  document
-    .querySelectorAll("[data-zoom]")
-    .forEach((button) =>
-      button.addEventListener("click", () =>
-        table?.zoom?.(Number(button.dataset.zoom)),
-      ),
-    );
-  const fullButton = document.querySelector("[data-full]");
-  fullButton.hidden = !document.fullscreenEnabled;
-  fullButton.addEventListener("click", () =>
-    (document.fullscreenElement
-      ? document.exitFullscreen()
-      : page.requestFullscreen()
-    ).catch(() => ctx.toast("Trình duyệt không cho mở toàn màn hình")),
-  );
-  const onFullscreen = () => {
-    const full = document.fullscreenElement === page;
-    fullButton.setAttribute("aria-pressed", String(full));
-    fullButton.textContent = full ? "Thoát toàn màn hình" : "Toàn màn hình";
-    // Khung đổi cỡ thì canh lại cho thấy trọn bàn.
-    table?.view?.(v.view);
-  };
-  document.addEventListener("fullscreenchange", onFullscreen);
-
-  /** @param {"nhe"} [renderer] ép bản vẽ nhẹ khi card đồ họa bị ngắt hẳn */
-  const mount = (renderer) =>
-    import("../table-scene.mjs")
-      .then(({ mountTableScene }) =>
-        mountTableScene(canvasHost, {
-          ...onDrag,
-          renderer,
-          onFail: () => {
-            table?.dispose();
-            table = null;
-            // Cú đang chạy dở thì bỏ, người học đánh lại.
-            if (v.phase === "chay")
-              Object.assign(v, { phase: "ngam", sample: false });
-            mount("nhe");
-          },
-        }),
-      )
-      .catch((error) => {
-        console.error(error);
-        return null;
-      })
-      .then((scene) => {
-        if (gone) {
-          scene?.dispose();
-          return;
-        }
-        canvasHost.querySelector(".ban-loading")?.remove();
-        table = scene ? sceneTable(scene) : flatTable(canvasHost, onDrag);
-        v.light = Boolean(table.light);
-        page.classList.toggle("is-flat", !scene);
-        const model = tableModel(ctx);
-        if (model) table.show(model);
+  const stage = mountStage({
+    page: canvasHost.closest(".ban"),
+    view: v.view,
+    drag: { ...onDrag, onPen: link?.onPen },
+    toast: ctx.toast,
+    onView: (next) => (v.view = next),
+    onLost: () => {
+      table = null;
+      // Cú đang chạy dở thì bỏ, người học đánh lại.
+      if (v.phase === "chay")
+        Object.assign(v, { phase: "ngam", sample: false });
+    },
+    onTable: (next) => {
+      table = next;
+      v.light = Boolean(table.light);
+      const model = tableModel(ctx);
+      if (model) table.show(model);
+      link?.onTable?.(table);
+      refresh();
+      search();
+    },
+  });
+  if (link)
+    link.api = {
+      /** Trạng thái vừa nhận từ máy kia: vẽ lại, bỏ cú đang chạy dở. */
+      sync() {
+        table?.stop();
+        if (v.phase === "ngam" && !v.result) table?.clear?.();
         refresh();
-        table.view?.(v.view);
-        search();
-      });
-  mount();
+      },
+      aim: (value) => setAim(value, true),
+      place(balls) {
+        v.place.balls = balls;
+        paint();
+      },
+      shoot: (sample) => {
+        table?.clear?.();
+        shoot(sample);
+      },
+      running: () => v.phase === "chay",
+      search,
+    };
 
   return () => {
     gone = true;
-    document.removeEventListener("fullscreenchange", onFullscreen);
     clearTimeout(timer);
     clearTimeout(rest);
     if (v.phase === "chay") Object.assign(v, { phase: "ngam", sample: false });
-    table?.dispose();
+    stage.dispose();
   };
 }

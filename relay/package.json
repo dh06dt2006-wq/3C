@@ -1,0 +1,14 @@
+{
+  "name": "3c-phong",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Máy chủ phòng của 3C Coach: lớp học online và thi đấu hai người.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
